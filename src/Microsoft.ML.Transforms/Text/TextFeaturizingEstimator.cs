@@ -428,6 +428,10 @@ namespace Microsoft.ML.Transforms.Text
             if (options != null)
                 OptionalSettings = options;
 
+            _host.CheckUserArg(OptionalSettings.OutputTokensColumnName != OutputColumn,
+                nameof(Options.OutputTokensColumnName),
+                "The value of " + nameof(Options.OutputTokensColumnName) + " should not be the same as the output column name");
+
             _stopWordsRemover = OptionalSettings.StopWordsRemover;
             _dictionary = null;
             _wordFeatureExtractor = OptionalSettings.WordFeatureExtractorFactory;
