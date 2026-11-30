@@ -386,7 +386,7 @@ namespace Microsoft.ML.Trainers.FastTree
             : base(scoreTracker, labels, sortingAlgorithm)
         {
             Contracts.CheckParam(ndcgTruncation == 1 || ndcgTruncation == 3, nameof(ndcgTruncation),
-                Strings.FastNdcgTestOnlySupportsNDCG1NDCG3_5EB82E0D);
+                Strings.FastNDCGTestOnlySupportsNDCG1NDCG3);
             NdcgTruncation = ndcgTruncation;
         }
 

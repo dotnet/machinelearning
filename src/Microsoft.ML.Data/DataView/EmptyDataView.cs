@@ -78,7 +78,7 @@ namespace Microsoft.ML.Data
             /// <param name="column"> is the output column whose getter should be returned.</param>
             public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Ch.CheckParam(IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive_97996659);
+                Ch.CheckParam(IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive);
                 return (ref TValue value) => throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
             }
         }

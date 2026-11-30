@@ -1009,7 +1009,7 @@ namespace Microsoft.ML.Trainers
                 : base(data, opt)
             {
                 // Zero means that any non-negative integer value is fine.
-                Contracts.CheckParamValue(classCount >= 0, classCount, nameof(classCount), Strings.MustBeNonNegative_D3232D14);
+                Contracts.CheckParamValue(classCount >= 0, classCount, nameof(classCount), Strings.MustBeNonNegative);
                 _classCount = classCount;
             }
 

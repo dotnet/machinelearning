@@ -619,7 +619,7 @@ namespace Microsoft.ML.Transforms.Image
                 if (item.UseRed ?? options.UseRed) { ColorsToExtract |= ColorBits.Red; Planes++; }
                 if (item.UseGreen ?? options.UseGreen) { ColorsToExtract |= ColorBits.Green; Planes++; }
                 if (item.UseBlue ?? options.UseBlue) { ColorsToExtract |= ColorBits.Blue; Planes++; }
-                Contracts.CheckUserArg(Planes > 0, nameof(item.UseRed), Strings.NeedToUseAtLeastOneColorPlane_CA0FD930);
+                Contracts.CheckUserArg(Planes > 0, nameof(item.UseRed), Strings.NeedToUseAtLeastOneColorPlane);
 
                 OrderOfExtraction = item.Order ?? options.Order;
                 InterleavePixelColors = item.Interleave ?? options.Interleave;

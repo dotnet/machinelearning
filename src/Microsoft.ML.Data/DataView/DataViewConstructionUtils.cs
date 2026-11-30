@@ -428,7 +428,7 @@ namespace Microsoft.ML.Data
             /// <param name="column"> is the output column whose getter should be returned.</param>
             public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Host.CheckParam(column.Index <= _getters.Length && IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive_97996659);
+                Host.CheckParam(column.Index <= _getters.Length && IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive);
 
                 var getter = _getters[column.Index];
                 Contracts.AssertValue(getter);

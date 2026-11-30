@@ -74,19 +74,11 @@
   </data>
   <data name="MustBePositive" xml:space="preserve">
     <value>Must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImageType.cs:78.</comment>
-  </data>
-  <data name="MustBePositive_2123C015" xml:space="preserve">
-    <value> Must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImageType.cs:79.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImageType.cs:79. Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImageType.cs:78.</comment>
   </data>
   <data name="NeedToUseAtLeastOneColorPlane" xml:space="preserve">
     <value>Need to use at least one color plane.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImagePixelExtractor.cs:673.</comment>
-  </data>
-  <data name="NeedToUseAtLeastOneColorPlane_CA0FD930" xml:space="preserve">
-    <value>Need to use at least one color plane</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImagePixelExtractor.cs:622. Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/VectorToImageTransform.cs:512. Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/VectorToImageTransform.cs:631.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImagePixelExtractor.cs:673. Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImagePixelExtractor.cs:622. Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/VectorToImageTransform.cs:512. Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/VectorToImageTransform.cs:631.</comment>
   </data>
   <data name="ObjectIsDisposed" xml:space="preserve">
     <value>Object is disposed.</value>

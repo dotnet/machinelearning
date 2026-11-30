@@ -192,8 +192,8 @@ namespace Microsoft.ML.Data.IO
             Contracts.CheckValue(env, nameof(env));
             _host = env.Register("BinarySaver");
 
-            _host.CheckUserArg(!args.MaxRowsPerBlock.HasValue || args.MaxRowsPerBlock > 0, nameof(args.MaxRowsPerBlock), Strings.MustBePositive_E2C545B6);
-            _host.CheckUserArg(!args.MaxBytesPerBlock.HasValue || args.MaxBytesPerBlock > 0, nameof(args.MaxBytesPerBlock), Strings.MustBePositive_E2C545B6);
+            _host.CheckUserArg(!args.MaxRowsPerBlock.HasValue || args.MaxRowsPerBlock > 0, nameof(args.MaxRowsPerBlock), Strings.MustBePositive);
+            _host.CheckUserArg(!args.MaxBytesPerBlock.HasValue || args.MaxBytesPerBlock > 0, nameof(args.MaxBytesPerBlock), Strings.MustBePositive);
 
             _host.CheckUserArg(args.MaxRowsPerBlock.HasValue || args.MaxBytesPerBlock.HasValue, nameof(args.MaxBytesPerBlock),
                 Strings.EitherMaxRowsPerBlockOrMaxBytesPerBlockMustHaveAValue);

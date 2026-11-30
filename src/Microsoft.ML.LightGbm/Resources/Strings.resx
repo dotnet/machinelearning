@@ -98,10 +98,6 @@
   </data>
   <data name="ThePredictorCannotBeCreatedBeforeTrainingIsComplete" xml:space="preserve">
     <value>The predictor cannot be created before training is complete</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.LightGbm/LightGbmBinaryTrainer.cs:257. Exception or validation message. Source: src/Microsoft.ML.LightGbm/LightGbmRankingTrainer.cs:283. Exception or validation message. Source: src/Microsoft.ML.LightGbm/LightGbmRegressionTrainer.cs:219.</comment>
-  </data>
-  <data name="ThePredictorCannotBeCreatedBeforeTrainingIsComplete_F49669D4" xml:space="preserve">
-    <value>The predictor cannot be created before training is complete.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.LightGbm/LightGbmMulticlassTrainer.cs:220.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.LightGbm/LightGbmBinaryTrainer.cs:257. Exception or validation message. Source: src/Microsoft.ML.LightGbm/LightGbmRankingTrainer.cs:283. Exception or validation message. Source: src/Microsoft.ML.LightGbm/LightGbmRegressionTrainer.cs:219. Exception or validation message. Source: src/Microsoft.ML.LightGbm/LightGbmMulticlassTrainer.cs:220.</comment>
   </data>
 </root>

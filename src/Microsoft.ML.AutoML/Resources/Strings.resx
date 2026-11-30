@@ -84,8 +84,8 @@
     <value>{0}.{1} is not yet implemented.</value>
     <comment>Exception or validation message. Placeholders: {0}=nameof(ChannelMessageKind), {1}=e.Kind. Source: src/Microsoft.ML.AutoML/Experiment/Experiment.cs:111.</comment>
   </data>
-  <data name="LabelColumnIndexIsThanOfInferredColumns_C993ED4B" xml:space="preserve">
-    <value>Label column index ({0}) is &gt;= than # of inferred columns ({1}).</value>
+  <data name="LabelColumnIndexMustBeLessThanInferredColumnCount" xml:space="preserve">
+    <value>Label column index ({0}) must be less than the number of inferred columns ({1}).</value>
     <comment>Exception or validation message. Placeholders: {0}=args.LabelColumnIndex, {1}=cols.Count(). Source: src/Microsoft.ML.AutoML/ColumnInference/ColumnTypeInference.cs:387.</comment>
   </data>
   <data name="LengthDoesntMatch" xml:space="preserve">

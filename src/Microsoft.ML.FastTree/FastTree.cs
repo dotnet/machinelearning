@@ -2837,7 +2837,7 @@ namespace Microsoft.ML.Trainers.FastTree
             : base(env, name)
         {
             Host.CheckValue(trainedEnsemble, nameof(trainedEnsemble));
-            Host.CheckParam(numFeatures > 0, nameof(numFeatures), Strings.MustBePositive_C84D22D5);
+            Host.CheckParam(numFeatures > 0, nameof(numFeatures), Strings.MustBePositive);
             Host.CheckValueOrNull(innerArgs);
 
             // REVIEW: When we make the predictor wrapper, we may want to further "optimize"

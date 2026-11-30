@@ -263,7 +263,7 @@ namespace Microsoft.ML.Trainers
         {
             Contracts.CheckValue(options, nameof(options));
             Contracts.CheckUserArg(options.NumberOfIterations > 0, nameof(options.NumberOfIterations), Strings.MustBePositive);
-            Contracts.CheckUserArg(options.InitialWeightsDiameter >= 0, nameof(options.InitialWeightsDiameter), Strings.MustBeNonNegative_CAF93A11);
+            Contracts.CheckUserArg(options.InitialWeightsDiameter >= 0, nameof(options.InitialWeightsDiameter), Strings.MustBeNonNegative);
 
             OnlineLinearTrainerOptions = options;
             Name = name;

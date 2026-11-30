@@ -509,7 +509,7 @@ namespace Microsoft.ML.Transforms.Image
                 { Colors |= ImagePixelExtractingEstimator.ColorBits.Green; Planes++; }
                 if (item.ContainsBlue ?? args.ContainsBlue)
                 { Colors |= ImagePixelExtractingEstimator.ColorBits.Blue; Planes++; }
-                Contracts.CheckUserArg(Planes > 0, nameof(item.ContainsRed), Strings.NeedToUseAtLeastOneColorPlane_CA0FD930);
+                Contracts.CheckUserArg(Planes > 0, nameof(item.ContainsRed), Strings.NeedToUseAtLeastOneColorPlane);
 
                 Order = item.Order ?? args.Order;
                 InterleavedColors = item.Interleave ?? args.Interleave;
@@ -628,7 +628,7 @@ namespace Microsoft.ML.Transforms.Image
                     Planes++;
                 if ((byte)(Colors & ImagePixelExtractingEstimator.ColorBits.Blue) > 0)
                     Planes++;
-                Contracts.CheckParam(Planes > 0, nameof(colorsPresent), Strings.NeedToUseAtLeastOneColorPlane_CA0FD930);
+                Contracts.CheckParam(Planes > 0, nameof(colorsPresent), Strings.NeedToUseAtLeastOneColorPlane);
 
                 Order = orderOfColors;
                 InterleavedColors = interleavedColors;

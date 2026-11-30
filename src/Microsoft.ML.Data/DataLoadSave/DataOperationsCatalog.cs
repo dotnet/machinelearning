@@ -257,8 +257,8 @@ namespace Microsoft.ML
         {
             _env.CheckValue(input, nameof(input));
             _env.CheckNonEmpty(columnName, nameof(columnName));
-            _env.CheckParam(0 <= lowerBound && lowerBound <= 1, nameof(lowerBound), Strings.MustBeIn01_CA2DF867);
-            _env.CheckParam(0 <= upperBound && upperBound <= 1, nameof(upperBound), Strings.MustBeIn01_CA2DF867);
+            _env.CheckParam(0 <= lowerBound && lowerBound <= 1, nameof(lowerBound), Strings.MustBeBetweenZeroAndOneInclusive);
+            _env.CheckParam(0 <= upperBound && upperBound <= 1, nameof(upperBound), Strings.MustBeBetweenZeroAndOneInclusive);
             _env.CheckParam(lowerBound <= upperBound, nameof(upperBound), Strings.MustBeNoLessThanLowerBound);
 
             var type = input.Schema[columnName].Type;

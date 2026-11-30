@@ -243,16 +243,16 @@ namespace Microsoft.ML.Trainers
             options.ExampleWeightColumnName = WeightColumn.Name;
             Host.CheckUserArg(!LbfgsTrainerOptions.UseThreads || LbfgsTrainerOptions.NumberOfThreads > 0 || LbfgsTrainerOptions.NumberOfThreads == null,
               nameof(LbfgsTrainerOptions.NumberOfThreads), Strings.MustBePositiveOrEmptyForDefault);
-            Host.CheckUserArg(LbfgsTrainerOptions.L2Regularization >= 0, nameof(LbfgsTrainerOptions.L2Regularization), Strings.MustBeNonNegative_D3232D14);
-            Host.CheckUserArg(LbfgsTrainerOptions.L1Regularization >= 0, nameof(LbfgsTrainerOptions.L1Regularization), Strings.MustBeNonNegative_D3232D14);
-            Host.CheckUserArg(LbfgsTrainerOptions.OptimizationTolerance > 0, nameof(LbfgsTrainerOptions.OptimizationTolerance), Strings.MustBePositive_FC4D3D88);
-            Host.CheckUserArg(LbfgsTrainerOptions.HistorySize > 0, nameof(LbfgsTrainerOptions.HistorySize), Strings.MustBePositive_FC4D3D88);
-            Host.CheckUserArg(LbfgsTrainerOptions.MaximumNumberOfIterations > 0, nameof(LbfgsTrainerOptions.MaximumNumberOfIterations), Strings.MustBePositive_FC4D3D88);
-            Host.CheckUserArg(LbfgsTrainerOptions.StochasticGradientDescentInitilaizationTolerance >= 0, nameof(LbfgsTrainerOptions.StochasticGradientDescentInitilaizationTolerance), Strings.MustBeNonNegative_D3232D14);
-            Host.CheckUserArg(LbfgsTrainerOptions.NumberOfThreads == null || LbfgsTrainerOptions.NumberOfThreads.Value >= 0, nameof(LbfgsTrainerOptions.NumberOfThreads), Strings.MustBeNonNegative_D3232D14);
+            Host.CheckUserArg(LbfgsTrainerOptions.L2Regularization >= 0, nameof(LbfgsTrainerOptions.L2Regularization), Strings.MustBeNonNegative);
+            Host.CheckUserArg(LbfgsTrainerOptions.L1Regularization >= 0, nameof(LbfgsTrainerOptions.L1Regularization), Strings.MustBeNonNegative);
+            Host.CheckUserArg(LbfgsTrainerOptions.OptimizationTolerance > 0, nameof(LbfgsTrainerOptions.OptimizationTolerance), Strings.MustBePositive);
+            Host.CheckUserArg(LbfgsTrainerOptions.HistorySize > 0, nameof(LbfgsTrainerOptions.HistorySize), Strings.MustBePositive);
+            Host.CheckUserArg(LbfgsTrainerOptions.MaximumNumberOfIterations > 0, nameof(LbfgsTrainerOptions.MaximumNumberOfIterations), Strings.MustBePositive);
+            Host.CheckUserArg(LbfgsTrainerOptions.StochasticGradientDescentInitilaizationTolerance >= 0, nameof(LbfgsTrainerOptions.StochasticGradientDescentInitilaizationTolerance), Strings.MustBeNonNegative);
+            Host.CheckUserArg(LbfgsTrainerOptions.NumberOfThreads == null || LbfgsTrainerOptions.NumberOfThreads.Value >= 0, nameof(LbfgsTrainerOptions.NumberOfThreads), Strings.MustBeNonNegative);
 
             Host.CheckParam(!(LbfgsTrainerOptions.L2Regularization < 0), nameof(LbfgsTrainerOptions.L2Regularization), Strings.MustBeNonNegativeIfProvided);
-            Host.CheckParam(!(LbfgsTrainerOptions.L1Regularization < 0), nameof(LbfgsTrainerOptions.L1Regularization), Strings.MustBeNonNegativeIfProvided_C55328A5);
+            Host.CheckParam(!(LbfgsTrainerOptions.L1Regularization < 0), nameof(LbfgsTrainerOptions.L1Regularization), Strings.MustBeNonNegativeIfProvided);
             Host.CheckParam(!(LbfgsTrainerOptions.OptimizationTolerance <= 0), nameof(LbfgsTrainerOptions.OptimizationTolerance), Strings.MustBePositiveIfProvided);
             Host.CheckParam(!(LbfgsTrainerOptions.HistorySize <= 0), nameof(LbfgsTrainerOptions.HistorySize), Strings.MustBePositiveIfProvided);
 
@@ -894,7 +894,6 @@ namespace Microsoft.ML.Trainers
             var initWeights = new float[BiasCount + WeightCount];
 
             int i = 0;
-            const string classError = "The initialization predictor has different number of classes than the training data.";
             foreach (var bias in biases)
             {
                 Contracts.Check(i < BiasCount, Strings.InitializationPredictorClassCountMismatch);
@@ -902,7 +901,6 @@ namespace Microsoft.ML.Trainers
             }
             Contracts.Check(i == BiasCount, Strings.InitializationPredictorClassCountMismatch);
 
-            const string featError = "The initialization predictor has different number of features than the training data.";
             foreach (var weight in weights)
             {
                 Contracts.Check(i < initWeights.Length, Strings.InitializationPredictorFeatureCountMismatch);

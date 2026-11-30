@@ -290,7 +290,7 @@ namespace Microsoft.ML.Data
             /// <param name="column"> is the output column whose getter should be returned.</param>
             public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Contracts.CheckParam(IsColumnActive(column), nameof(column), Strings.RequestedColumnIsNotActive_DD0D8776);
+                Contracts.CheckParam(IsColumnActive(column), nameof(column), Strings.RequestedColumnIsNotActive);
 
                 bool isSrc;
                 var index = _parent.GetBindings().MapColumnIndex(out isSrc, column.Index);

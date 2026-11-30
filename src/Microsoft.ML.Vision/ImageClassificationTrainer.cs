@@ -732,7 +732,7 @@ namespace Microsoft.ML.Vision
 
             if (_session.graph.OperationByName(_labelTensor.name.Split(':')[0]) == null)
             {
-                throw Host.ExceptParam(nameof(_labelTensor.name), string.Format(Strings.DoesNotexistInTheModel_869775EA, _labelTensor.name));
+                throw Host.ExceptParam(nameof(_labelTensor.name), string.Format(Strings.DoesNotExistInTheModel, _labelTensor.name));
             }
 
             if (options.EarlyStoppingCriteria != null && options.ValidationSet == null &&

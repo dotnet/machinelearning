@@ -384,7 +384,7 @@ namespace Microsoft.ML.AutoML
                 // if label column index > inferred # of columns, throw error
                 if (args.LabelColumnIndex >= cols.Count())
                 {
-                    throw new ArgumentOutOfRangeException(nameof(args.LabelColumnIndex), string.Format(Strings.LabelColumnIndexIsThanOfInferredColumns_C993ED4B, args.LabelColumnIndex, cols.Count()));
+                    throw new ArgumentOutOfRangeException(nameof(args.LabelColumnIndex), string.Format(Strings.LabelColumnIndexMustBeLessThanInferredColumnCount, args.LabelColumnIndex, cols.Count()));
                 }
 
                 labelColumn = cols[args.LabelColumnIndex.Value];

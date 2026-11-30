@@ -168,10 +168,6 @@
     <value>Called despite not being savable</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Prediction/Calibrator.cs:786. Exception or validation message. Source: src/Microsoft.ML.Data/Prediction/Calibrator.cs:796.</comment>
   </data>
-  <data name="CanNotBeEmpty_9887C336" xml:space="preserve">
-    <value>Can not be empty</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/ColumnConcatenatingTransformer.cs:163.</comment>
-  </data>
   <data name="CannotAllocateMemoryForTheSequencePool" xml:space="preserve">
     <value>Cannot allocate memory for the sequence pool</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Utils/SequencePool.cs:237. Exception or validation message. Source: src/Microsoft.ML.Data/Utils/SequencePool.cs:247. Exception or validation message. Source: src/Microsoft.ML.Data/Utils/SequencePool.cs:259.</comment>
@@ -182,7 +178,7 @@
   </data>
   <data name="CannotBeEmpty" xml:space="preserve">
     <value>Cannot be empty</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataView/Transposer.cs:207. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/Transposer.cs:90.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataView/Transposer.cs:207. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/Transposer.cs:90. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/ColumnConcatenatingTransformer.cs:163.</comment>
   </data>
   <data name="CannotBeNegative" xml:space="preserve">
     <value>Cannot be negative</value>
@@ -194,11 +190,7 @@
   </data>
   <data name="CannotBeSavedAsPFA" xml:space="preserve">
     <value>Cannot be saved as PFA.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataView/RowToRowMapperTransform.cs:232.</comment>
-  </data>
-  <data name="CannotBeSavedAsPFA_6F11A63C" xml:space="preserve">
-    <value>Cannot be saved as PFA</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Scorers/MulticlassClassificationScorer.cs:215.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Scorers/MulticlassClassificationScorer.cs:215. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/RowToRowMapperTransform.cs:232.</comment>
   </data>
   <data name="CannotBeSetToTrueUnlessInputModelFileIsAlsoSpecified" xml:space="preserve">
     <value>Cannot be set to true unless InputModelFile is also specified.</value>
@@ -398,15 +390,11 @@
   </data>
   <data name="ColumnNotFound" xml:space="preserve">
     <value>Column '{0}' not found</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/EntryPoints/InputBase.cs:52.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/EntryPoints/InputBase.cs:52. Exception or validation message. Source: src/Microsoft.ML.Data/Commands/ScoreCommand.cs:175.</comment>
   </data>
   <data name="ColumnNotFoundInTheDatasetItOnlyHasColumns" xml:space="preserve">
     <value>Column #{0} not found in the dataset (it only has {1} columns)</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Text/TextLoader.cs:815.</comment>
-  </data>
-  <data name="ColumnNotFound_EE463FDF" xml:space="preserve">
-    <value>Column '{0}' not found.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Commands/ScoreCommand.cs:175.</comment>
   </data>
   <data name="ColumnTermTransformExpectsSlotsButGot" xml:space="preserve">
     <value>Column '{0}': TermTransform expects {1} slots, but got {2}</value>
@@ -1054,11 +1042,7 @@
   </data>
   <data name="LossFunctionMustBeSpecified" xml:space="preserve">
     <value>Loss function must be specified.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/QuantileRegressionEvaluator.cs:481. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/RegressionEvaluator.cs:354. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/RegressionEvaluatorBase.cs:35.</comment>
-  </data>
-  <data name="LossFunctionMustBeSpecified_B4B3D2BD" xml:space="preserve">
-    <value>Loss function must be specified</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/MultiOutputRegressionEvaluator.cs:632.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/QuantileRegressionEvaluator.cs:481. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/RegressionEvaluator.cs:354. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/RegressionEvaluatorBase.cs:35. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/MultiOutputRegressionEvaluator.cs:632.</comment>
   </data>
   <data name="MapInputTypeMismatch" xml:space="preserve">
     <value>Could not apply a map over type '{0}' to column '{1}' since it has type '{2}'</value>
@@ -1234,7 +1218,7 @@
   </data>
   <data name="MustBeBetweenZeroAndOneInclusive" xml:space="preserve">
     <value>Must be in [0,1]</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/AnomalyDetectionEvaluator.cs:84.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/AnomalyDetectionEvaluator.cs:84. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:260. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:261.</comment>
   </data>
   <data name="MustBeGreaterThan0" xml:space="preserve">
     <value>must be greater than 0</value>
@@ -1252,10 +1236,6 @@
     <value>Must be greater than zero.</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:355. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:383.</comment>
   </data>
-  <data name="MustBeIn01_CA2DF867" xml:space="preserve">
-    <value>Must be in [0, 1]</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:260. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:261.</comment>
-  </data>
   <data name="MustBeLessThanLowerBound" xml:space="preserve">
     <value>Must be less than lowerBound</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:228.</comment>
@@ -1270,27 +1250,11 @@
   </data>
   <data name="MustBeNonNegative" xml:space="preserve">
     <value>Must be non-negative.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Utils/LossFunctions.cs:337.</comment>
-  </data>
-  <data name="MustBeNonNegative_CAF93A11" xml:space="preserve">
-    <value>must be non-negative</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/BinaryLoader.cs:773.</comment>
-  </data>
-  <data name="MustBeNonNegative_D3232D14" xml:space="preserve">
-    <value>Must be non-negative</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Database/DatabaseLoader.cs:265. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Database/DatabaseLoader.cs:290. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Text/TextLoader.cs:277. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Text/TextLoader.cs:291. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/AnomalyDetectionEvaluator.cs:85. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/BinaryClassifierEvaluator.cs:116. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/BinaryClassifierEvaluator.cs:117. Exception or validation message. Source: src/Microsoft.ML.Data/TrainCatalog.cs:529. Exception or validation message. Source: src/Microsoft.ML.Data/Training/TrainerUtils.cs:1012.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Utils/LossFunctions.cs:337. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/BinaryLoader.cs:773. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Database/DatabaseLoader.cs:265. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Database/DatabaseLoader.cs:290. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Text/TextLoader.cs:277. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Text/TextLoader.cs:291. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/AnomalyDetectionEvaluator.cs:85. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/BinaryClassifierEvaluator.cs:116. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/BinaryClassifierEvaluator.cs:117. Exception or validation message. Source: src/Microsoft.ML.Data/TrainCatalog.cs:529. Exception or validation message. Source: src/Microsoft.ML.Data/Training/TrainerUtils.cs:1012.</comment>
   </data>
   <data name="MustBePositive" xml:space="preserve">
     <value>Must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/MemoryStreamPool.cs:61. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:324. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/AnomalyDetectionEvaluator.cs:83. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumnDbl.cs:2007. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumnDbl.cs:2047. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumnSng.cs:2171. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumnSng.cs:2211. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/RowShufflingTransformer.cs:229. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/ValueToKeyMappingTransformer.cs:572.</comment>
-  </data>
-  <data name="MustBePositive_C84D22D5" xml:space="preserve">
-    <value>must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Prediction/Calibrator.cs:1377.</comment>
-  </data>
-  <data name="MustBePositive_E2C545B6" xml:space="preserve">
-    <value>Must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/BinarySaver.cs:195. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/BinarySaver.cs:196.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Prediction/Calibrator.cs:1377. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/BinarySaver.cs:195. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/BinarySaver.cs:196. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/MemoryStreamPool.cs:61. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/DataOperationsCatalog.cs:324. Exception or validation message. Source: src/Microsoft.ML.Data/Evaluators/AnomalyDetectionEvaluator.cs:83. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumnDbl.cs:2007. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumnDbl.cs:2047. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumnSng.cs:2171. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumnSng.cs:2211. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/RowShufflingTransformer.cs:229. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/ValueToKeyMappingTransformer.cs:572.</comment>
   </data>
   <data name="MustBeSeekableButIsNot" xml:space="preserve">
     <value>Must be seekable but is not</value>
@@ -1634,27 +1598,19 @@
   </data>
   <data name="RequestedColumnIsNotActive" xml:space="preserve">
     <value>Requested column is not active.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Data/RowCursorUtils.cs:573.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Data/RowCursorUtils.cs:573. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/BatchDataViewMapperBase.cs:111. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/PerGroupTransformBase.cs:293.</comment>
   </data>
   <data name="RequestedColumnIsNotActiveOrValidForTheSchema" xml:space="preserve">
     <value>requested column is not active or valid for the Schema.</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Data/DataViewUtils.cs:1126.</comment>
   </data>
-  <data name="RequestedColumnIsNotActive_DD0D8776" xml:space="preserve">
-    <value>requested column is not active</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataView/BatchDataViewMapperBase.cs:111. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/PerGroupTransformBase.cs:293.</comment>
-  </data>
   <data name="RequestedColumnNotActive" xml:space="preserve">
     <value>requested column not active.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Data/DataViewUtils.cs:1125. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/BinaryLoader.cs:2037.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Data/DataViewUtils.cs:1125. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Binary/BinaryLoader.cs:2037. Exception or validation message. Source: src/Microsoft.ML.Data/Data/DataViewUtils.cs:1316. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Transpose/TransposeLoader.cs:884. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/AppendRowsDataView.cs:191. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/CacheDataView.cs:1206. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/DataViewConstructionUtils.cs:431. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/EmptyDataView.cs:81. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/Transposer.cs:1503. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/RowShufflingTransformer.cs:715.</comment>
   </data>
   <data name="RequestedColumnNotActiveOrIsInvalidForTheSchema" xml:space="preserve">
     <value>requested column not active or is invalid for the schema. </value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Data/DataViewUtils.cs:1317.</comment>
-  </data>
-  <data name="RequestedColumnNotActive_97996659" xml:space="preserve">
-    <value>requested column not active</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Data/DataViewUtils.cs:1316. Exception or validation message. Source: src/Microsoft.ML.Data/DataLoadSave/Transpose/TransposeLoader.cs:884. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/AppendRowsDataView.cs:191. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/CacheDataView.cs:1206. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/DataViewConstructionUtils.cs:431. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/EmptyDataView.cs:81. Exception or validation message. Source: src/Microsoft.ML.Data/DataView/Transposer.cs:1503. Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/RowShufflingTransformer.cs:715.</comment>
   </data>
   <data name="RequestedColumnNotInSchema" xml:space="preserve">
     <value>Requested column '{0}' not in schema</value>

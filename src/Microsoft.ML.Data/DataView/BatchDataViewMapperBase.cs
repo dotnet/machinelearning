@@ -108,7 +108,7 @@ namespace Microsoft.ML.Data.DataView
 
             public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Contracts.CheckParam(IsColumnActive(column), nameof(column), Strings.RequestedColumnIsNotActive_DD0D8776);
+                Contracts.CheckParam(IsColumnActive(column), nameof(column), Strings.RequestedColumnIsNotActive);
 
                 var col = _parent.SchemaBindings.MapColumnIndex(out bool isSrc, column.Index);
                 if (isSrc)

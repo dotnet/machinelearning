@@ -104,8 +104,6 @@ namespace Microsoft.ML.Data
         private void CheckSchemaConsistency()
         {
             // REVIEW: Allow schema isomorphism.
-            const string errMsg = "Inconsistent schema: all source dataviews must have identical column names, sizes, and item types.";
-
             int startingSchemaIndex = Schema == _sources[0].Schema ? 1 : 0;
             int colCount = Schema.Count;
 
@@ -188,7 +186,7 @@ namespace Microsoft.ML.Data
 
             public sealed override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Ch.CheckParam(column.Index <= Getters.Length && IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive_97996659);
+                Ch.CheckParam(column.Index <= Getters.Length && IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive);
 
                 var originGetter = Getters[column.Index];
                 var getter = originGetter as ValueGetter<TValue>;

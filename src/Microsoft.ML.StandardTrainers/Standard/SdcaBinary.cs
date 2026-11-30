@@ -1916,9 +1916,9 @@ namespace Microsoft.ML.Trainers
             {
                 Contracts.CheckValue(env, nameof(env));
                 env.CheckUserArg(L2Regularization >= 0, nameof(L2Regularization), Strings.MustBeNonNegative);
-                env.CheckUserArg(LearningRate > 0, nameof(LearningRate), Strings.MustBePositive_E2C545B6);
-                env.CheckUserArg(NumberOfIterations > 0, nameof(NumberOfIterations), Strings.MustBePositive_E2C545B6);
-                env.CheckUserArg(PositiveInstanceWeight > 0, nameof(PositiveInstanceWeight), Strings.MustBePositive_FC4D3D88);
+                env.CheckUserArg(LearningRate > 0, nameof(LearningRate), Strings.MustBePositive);
+                env.CheckUserArg(NumberOfIterations > 0, nameof(NumberOfIterations), Strings.MustBePositive);
+                env.CheckUserArg(PositiveInstanceWeight > 0, nameof(PositiveInstanceWeight), Strings.MustBePositive);
 
                 if (LearningRate * L2Regularization >= 1)
                 {

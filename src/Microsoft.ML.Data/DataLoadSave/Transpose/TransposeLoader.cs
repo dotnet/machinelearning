@@ -880,7 +880,7 @@ namespace Microsoft.ML.Data.IO
             /// <param name="column"> is the output column whose getter should be returned.</param>
             public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Ch.CheckParam(column.Index <= _colToActivesIndex.Length && IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive_97996659);
+                Ch.CheckParam(column.Index <= _colToActivesIndex.Length && IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive);
                 Ch.AssertValue(_getters[_colToActivesIndex[column.Index]]);
 
                 var originGetter = _getters[_colToActivesIndex[column.Index]];

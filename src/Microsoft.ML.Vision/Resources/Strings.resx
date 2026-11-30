@@ -18,11 +18,7 @@
   </data>
   <data name="DoesNotExistInTheModel" xml:space="preserve">
     <value>'{0}' does not exist in the model</value>
-    <comment>Exception or validation message. Placeholders: {0}=options.LearningRateOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:223. Exception or validation message. Placeholders: {0}=options.LossOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:209. Exception or validation message. Placeholders: {0}=options.MetricOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:216. Exception or validation message. Placeholders: {0}=options.SaveLocationOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:199. Exception or validation message. Placeholders: {0}=options.SaveOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:203. Exception or validation message. Placeholders: {0}=options.TensorFlowLabel. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:195.</comment>
-  </data>
-  <data name="DoesNotexistInTheModel_869775EA" xml:space="preserve">
-    <value>'{0}' does notexist in the model</value>
-    <comment>Exception or validation message. Placeholders: {0}=_labelTensor.name. Source: src/Microsoft.ML.Vision/ImageClassificationTrainer.cs:735.</comment>
+    <comment>Exception or validation message. Placeholders: {0}=options.LearningRateOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:223. Exception or validation message. Placeholders: {0}=options.LossOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:209. Exception or validation message. Placeholders: {0}=options.MetricOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:216. Exception or validation message. Placeholders: {0}=options.SaveLocationOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:199. Exception or validation message. Placeholders: {0}=options.SaveOperation. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:203. Exception or validation message. Placeholders: {0}=options.TensorFlowLabel. Source: src/Microsoft.ML.Vision/DnnRetrainTransform.cs:195. Exception or validation message. Placeholders: {0}=_labelTensor.name. Source: src/Microsoft.ML.Vision/ImageClassificationTrainer.cs:735.</comment>
   </data>
   <data name="EarlyStoppingRequiresValidationOrTrainSetEvaluation" xml:space="preserve">
     <value>Early stopping enabled but unable tofind a validation set and/or train set testing disabled. Please disable early stopping or either provide a validation set or enable train set training.</value>

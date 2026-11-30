@@ -1203,7 +1203,7 @@ namespace Microsoft.ML.Data
 
             public sealed override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Ch.CheckParam(column.Index <= _colToActivesIndex.Length && IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive_97996659);
+                Ch.CheckParam(column.Index <= _colToActivesIndex.Length && IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive);
                 Ch.Check(_colToActivesIndex[column.Index] < _getters.Length);
 
                 var originGetter = _getters[_colToActivesIndex[column.Index]];

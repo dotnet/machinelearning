@@ -504,7 +504,7 @@ namespace Microsoft.ML.Trainers
             Contracts.CheckValue(bias, nameof(bias));
             Contracts.CheckParam(numClasses >= 2, nameof(numClasses), Strings.MustBeAtLeast2);
             NumberOfClasses = numClasses;
-            Contracts.CheckParam(numFeatures >= 1, nameof(numFeatures), Strings.MustBePositive_E2C545B6);
+            Contracts.CheckParam(numFeatures >= 1, nameof(numFeatures), Strings.MustBePositive);
             NumberOfFeatures = numFeatures;
             Contracts.Check(Utils.Size(weights) == NumberOfClasses);
             Contracts.Check(Utils.Size(bias) == NumberOfClasses);

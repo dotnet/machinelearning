@@ -712,7 +712,7 @@ namespace Microsoft.ML.Transforms
             public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
                 Ch.CheckParam(column.Index < _colToActivesIndex.Length, nameof(column));
-                Ch.CheckParam(_colToActivesIndex[column.Index] >= 0, nameof(column), Strings.RequestedColumnNotActive_97996659);
+                Ch.CheckParam(_colToActivesIndex[column.Index] >= 0, nameof(column), Strings.RequestedColumnNotActive);
 
                 var originGetter = _getters[_colToActivesIndex[column.Index]];
                 ValueGetter<TValue> getter = originGetter as ValueGetter<TValue>;

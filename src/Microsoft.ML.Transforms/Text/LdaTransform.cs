@@ -1190,13 +1190,13 @@ namespace Microsoft.ML.Transforms.Text
             {
                 Contracts.CheckValue(name, nameof(name));
                 Contracts.CheckValueOrNull(inputColumnName);
-                Contracts.CheckParam(numberOfTopics > 0, nameof(numberOfTopics), Strings.MustBePositive_E2C545B6);
-                Contracts.CheckParam(samplingStepCount > 0, nameof(samplingStepCount), Strings.MustBePositive_E2C545B6);
-                Contracts.CheckParam(maximumNumberOfIterations > 0, nameof(maximumNumberOfIterations), Strings.MustBePositive_E2C545B6);
-                Contracts.CheckParam(likelihoodInterval > 0, nameof(likelihoodInterval), Strings.MustBePositive_E2C545B6);
+                Contracts.CheckParam(numberOfTopics > 0, nameof(numberOfTopics), Strings.MustBePositive);
+                Contracts.CheckParam(samplingStepCount > 0, nameof(samplingStepCount), Strings.MustBePositive);
+                Contracts.CheckParam(maximumNumberOfIterations > 0, nameof(maximumNumberOfIterations), Strings.MustBePositive);
+                Contracts.CheckParam(likelihoodInterval > 0, nameof(likelihoodInterval), Strings.MustBePositive);
                 Contracts.CheckParam(numberOfThreads >= 0, nameof(numberOfThreads), Strings.MustBePositiveOrZero);
-                Contracts.CheckParam(maximumTokenCountPerDocument > 0, nameof(maximumTokenCountPerDocument), Strings.MustBePositive_E2C545B6);
-                Contracts.CheckParam(numberOfSummaryTermsPerTopic > 0, nameof(numberOfSummaryTermsPerTopic), Strings.MustBePositive_FC4D3D88);
+                Contracts.CheckParam(maximumTokenCountPerDocument > 0, nameof(maximumTokenCountPerDocument), Strings.MustBePositive);
+                Contracts.CheckParam(numberOfSummaryTermsPerTopic > 0, nameof(numberOfSummaryTermsPerTopic), Strings.MustBePositive);
                 Contracts.CheckParam(numberOfBurninIterations >= 0, nameof(numberOfBurninIterations), Strings.MustBeNonNegative);
 
                 Name = name;

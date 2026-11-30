@@ -75,8 +75,8 @@ namespace Microsoft.ML.Transforms
                     throw ectx.ExceptUserArg(nameof(Threshold),
                         Strings.ThresholdAndNumSlotsToKeepMutuallyExclusive);
                 }
-                ectx.CheckUserArg((Threshold ?? 0) >= 0, nameof(Threshold), Strings.MustBeNonNegative_D3232D14);
-                ectx.CheckUserArg((NumSlotsToKeep ?? int.MaxValue) > 0, nameof(NumSlotsToKeep), Strings.MustBePositive_FC4D3D88);
+                ectx.CheckUserArg((Threshold ?? 0) >= 0, nameof(Threshold), Strings.MustBeNonNegative);
+                ectx.CheckUserArg((NumSlotsToKeep ?? int.MaxValue) > 0, nameof(NumSlotsToKeep), Strings.MustBePositive);
             }
         }
 #pragma warning restore CS0649

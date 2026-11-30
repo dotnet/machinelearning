@@ -87,10 +87,10 @@ namespace Microsoft.ML.Trainers.FastTree
             _host.CheckValue(args, nameof(args));
 
             _host.CheckUserArg(Enum.IsDefined(typeof(IntArrayType), args.Type) && args.Type != IntArrayType.Current, nameof(args.Type), Strings.ValueNotDefined);
-            _host.CheckUserArg(args.Length >= 0, nameof(args.Length), Strings.MustBeNonNegative_D3232D14);
-            _host.CheckUserArg(args.Count >= 0, nameof(args.Count), Strings.MustBeNonNegative_D3232D14);
-            _host.CheckUserArg(args.Bins > 0, nameof(args.Bins), Strings.MustBePositive_FC4D3D88);
-            _host.CheckUserArg(args.Seconds > 0, nameof(args.Seconds), Strings.MustBePositive_FC4D3D88);
+            _host.CheckUserArg(args.Length >= 0, nameof(args.Length), Strings.MustBeNonNegative);
+            _host.CheckUserArg(args.Count >= 0, nameof(args.Count), Strings.MustBeNonNegative);
+            _host.CheckUserArg(args.Bins > 0, nameof(args.Bins), Strings.MustBePositive);
+            _host.CheckUserArg(args.Seconds > 0, nameof(args.Seconds), Strings.MustBePositive);
 
             _type = args.Type;
             _len = args.Length;

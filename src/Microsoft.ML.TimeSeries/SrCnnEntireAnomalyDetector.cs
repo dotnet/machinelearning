@@ -207,7 +207,7 @@ namespace Microsoft.ML.TimeSeries
             Host.CheckUserArg(options.BatchSize == -1 || options.BatchSize >= MinBatchSize, nameof(options.BatchSize), Strings.MustBeNegativeOneOrAtLeastTwelve);
             Host.CheckUserArg(options.BatchSize >= 4 * options.Period || options.BatchSize == -1 || options.Period == 0, nameof(options.BatchSize), Strings.BatchSizeMustCoverFourPeriods);
 
-            Host.CheckUserArg(options.Threshold >= 0 && options.Threshold <= 1, nameof(options.Threshold), Strings.MustBeIn01_5D5B47A8);
+            Host.CheckUserArg(options.Threshold >= 0 && options.Threshold <= 1, nameof(options.Threshold), Strings.MustBeBetweenZeroAndOneInclusive);
             Host.CheckUserArg(options.DetectMode == SrCnnDetectMode.AnomalyOnly
                 || options.DetectMode == SrCnnDetectMode.AnomalyAndExpectedValue
                 || options.DetectMode == SrCnnDetectMode.AnomalyAndMargin, nameof(options.DetectMode), Strings.InvalidDetectMode);

@@ -172,7 +172,7 @@ namespace Microsoft.ML.Data
                 foreach (var outCol in ImplOptions.OutputColumns)
                 {
                     if (!loader.Schema.TryGetColumnIndex(outCol, out int dummyColIndex))
-                        throw ch.ExceptUserArg(nameof(Arguments.OutputColumns), Strings.ColumnNotFound_EE463FDF, outCol);
+                        throw ch.ExceptUserArg(nameof(Arguments.OutputColumns), Strings.ColumnNotFound, outCol);
                 }
             }
 

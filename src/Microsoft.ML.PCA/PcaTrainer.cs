@@ -178,7 +178,7 @@ namespace Microsoft.ML.Trainers
 
             _featureColumn = featureColumnName;
 
-            Host.CheckUserArg(_rank > 0, nameof(_rank), Strings.RankMustBePositive_7CABDF77);
+            Host.CheckUserArg(_rank > 0, nameof(_rank), Strings.RankMustBePositive);
             Host.CheckUserArg(_oversampling >= 0, nameof(_oversampling), Strings.OversamplingMustBeNonNegative);
 
         }

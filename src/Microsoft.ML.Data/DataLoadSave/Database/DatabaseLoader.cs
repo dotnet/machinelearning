@@ -262,7 +262,7 @@ namespace Microsoft.ML.Data
             /// <param name="index">The index of the field of the table to read.</param>
             public Range(int index)
             {
-                Contracts.CheckParam(index >= 0, nameof(index), Strings.MustBeNonNegative_D3232D14);
+                Contracts.CheckParam(index >= 0, nameof(index), Strings.MustBeNonNegative);
                 Min = index;
                 Max = index;
                 Name = null;
@@ -287,7 +287,7 @@ namespace Microsoft.ML.Data
             /// <param name="max">The maximum-inclusive index of the column.</param>
             public Range(int min, int max)
             {
-                Contracts.CheckParam(min >= 0, nameof(min), Strings.MustBeNonNegative_D3232D14);
+                Contracts.CheckParam(min >= 0, nameof(min), Strings.MustBeNonNegative);
                 Contracts.CheckParam(max >= min, nameof(max), Strings.MustBeGreaterThanOrEqualToMin);
 
                 Min = min;

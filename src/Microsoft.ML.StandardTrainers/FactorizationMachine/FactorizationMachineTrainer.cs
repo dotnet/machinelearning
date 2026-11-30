@@ -277,11 +277,11 @@ namespace Microsoft.ML.Trainers
         /// <param name="options"></param>
         private void Initialize(IHostEnvironment env, Options options)
         {
-            _host.CheckUserArg(options.LatentDimension > 0, nameof(options.LatentDimension), Strings.MustBePositive_FC4D3D88);
-            _host.CheckUserArg(options.LambdaLinear >= 0, nameof(options.LambdaLinear), Strings.MustBeNonNegative_D3232D14);
-            _host.CheckUserArg(options.LambdaLatent >= 0, nameof(options.LambdaLatent), Strings.MustBeNonNegative_D3232D14);
-            _host.CheckUserArg(options.LearningRate > 0, nameof(options.LearningRate), Strings.MustBePositive_FC4D3D88);
-            _host.CheckUserArg(options.NumberOfIterations >= 0, nameof(options.NumberOfIterations), Strings.MustBeNonNegative_D3232D14);
+            _host.CheckUserArg(options.LatentDimension > 0, nameof(options.LatentDimension), Strings.MustBePositive);
+            _host.CheckUserArg(options.LambdaLinear >= 0, nameof(options.LambdaLinear), Strings.MustBeNonNegative);
+            _host.CheckUserArg(options.LambdaLatent >= 0, nameof(options.LambdaLatent), Strings.MustBeNonNegative);
+            _host.CheckUserArg(options.LearningRate > 0, nameof(options.LearningRate), Strings.MustBePositive);
+            _host.CheckUserArg(options.NumberOfIterations >= 0, nameof(options.NumberOfIterations), Strings.MustBeNonNegative);
             _latentDim = options.LatentDimension;
             _latentDimAligned = FieldAwareFactorizationMachineUtils.GetAlignedVectorLength(_latentDim);
             _lambdaLinear = options.LambdaLinear;

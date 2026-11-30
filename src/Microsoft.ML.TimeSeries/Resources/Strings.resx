@@ -138,19 +138,11 @@
   </data>
   <data name="MustBeBetweenZeroAndOneInclusive" xml:space="preserve">
     <value>Must be in [0,1]</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/ExtensionsCatalog.cs:373. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/ExtensionsCatalog.cs:374.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/ExtensionsCatalog.cs:373. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/ExtensionsCatalog.cs:374. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialAnomalyDetectionTransformBase.cs:182. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SrCnnEntireAnomalyDetector.cs:210. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SsaAnomalyDetectionBase.cs:195. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SsaForecastingBase.cs:133.</comment>
   </data>
   <data name="MustBeGreaterThanZeroAndLessThanOne" xml:space="preserve">
     <value>Must be in (0,1)</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SrCnnTransformBase.cs:77.</comment>
-  </data>
-  <data name="MustBeIn01_5D5B47A8" xml:space="preserve">
-    <value>Must be in [0,1].</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialAnomalyDetectionTransformBase.cs:182. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SrCnnEntireAnomalyDetector.cs:210.</comment>
-  </data>
-  <data name="MustBeInTheRange01_58B046B4" xml:space="preserve">
-    <value>Must be in the range [0, 1].</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SsaAnomalyDetectionBase.cs:195. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SsaForecastingBase.cs:133.</comment>
   </data>
   <data name="MustBeNegativeOneOrAtLeastTwelve" xml:space="preserve">
     <value>Must be -1 or no less than 12.</value>
@@ -158,15 +150,11 @@
   </data>
   <data name="MustBeNonNegative" xml:space="preserve">
     <value>Must be non-negative.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialAnomalyDetectionTransformBase.cs:181. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:119. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:120. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:279. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:280. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:101. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:102. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:360. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:361.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialAnomalyDetectionTransformBase.cs:181. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:119. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:120. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:279. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:280. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:101. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:102. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:360. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:361. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SrCnnTransformBase.cs:73.</comment>
   </data>
   <data name="MustBeNonNegativeAndNotLargerThanWindowSize" xml:space="preserve">
     <value>Must be non-negative and not larger than window size</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SrCnnTransformBase.cs:74. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SrCnnTransformBase.cs:75. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SrCnnTransformBase.cs:76.</comment>
-  </data>
-  <data name="MustBeNonNegative_D3232D14" xml:space="preserve">
-    <value>Must be non-negative</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SrCnnTransformBase.cs:73.</comment>
   </data>
   <data name="MustBePositive" xml:space="preserve">
     <value>Must be positive.</value>

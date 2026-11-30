@@ -212,7 +212,7 @@ namespace Microsoft.ML.Data
             {
                 Contracts.CheckValue(ctx, nameof(ctx));
                 Contracts.CheckValue(schema, nameof(schema));
-                Contracts.Check(((ICanSavePfa)this).CanSavePfa, Strings.CannotBeSavedAsPFA_6F11A63C);
+                Contracts.Check(((ICanSavePfa)this).CanSavePfa, Strings.CannotBeSavedAsPFA);
                 Contracts.Assert(_bindable is IBindableCanSavePfa);
                 ((IBindableCanSavePfa)_bindable).SaveAsPfa(ctx, schema, outputNames);
             }

@@ -311,8 +311,8 @@ namespace Microsoft.ML.Trainers
 
             // Weights are scaled down by 2 * L2 regularization on each update step, so 0.5 would scale all weights to 0, which is not sensible.
             Contracts.CheckUserArg(0 <= options.L2Regularization && options.L2Regularization < 0.5, nameof(options.L2Regularization), Strings.MustBeAtLeastZeroAndLessThanOneHalf);
-            Contracts.CheckUserArg(options.RecencyGain >= 0, nameof(options.RecencyGain), Strings.MustBeNonNegative_CAF93A11);
-            Contracts.CheckUserArg(options.AveragedTolerance >= 0, nameof(options.AveragedTolerance), Strings.MustBeNonNegative_CAF93A11);
+            Contracts.CheckUserArg(options.RecencyGain >= 0, nameof(options.RecencyGain), Strings.MustBeNonNegative);
+            Contracts.CheckUserArg(options.AveragedTolerance >= 0, nameof(options.AveragedTolerance), Strings.MustBeNonNegative);
             // Verify user didn't specify parameters that conflict
             Contracts.Check(!options.LazyUpdate || !options.RecencyGainMultiplicative && options.RecencyGain == 0, Strings.CannotHaveBothRecencyGainAndLazyUpdates);
 

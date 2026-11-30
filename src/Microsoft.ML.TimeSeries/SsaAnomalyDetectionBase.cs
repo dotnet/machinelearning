@@ -192,7 +192,7 @@ namespace Microsoft.ML.Transforms.TimeSeries
                 : base(options.WindowSize, 0, options.Source, options.Name, name, env, options.Side, options.Martingale, options.AlertOn, options.PowerMartingaleEpsilon, options.AlertThreshold)
             {
                 Host.CheckUserArg(2 <= options.SeasonalWindowSize, nameof(options.SeasonalWindowSize), Strings.MustBeAtLeast2);
-                Host.CheckUserArg(0 <= options.DiscountFactor && options.DiscountFactor <= 1, nameof(options.DiscountFactor), Strings.MustBeInTheRange01_58B046B4);
+                Host.CheckUserArg(0 <= options.DiscountFactor && options.DiscountFactor <= 1, nameof(options.DiscountFactor), Strings.MustBeBetweenZeroAndOneInclusive);
                 Host.CheckUserArg(Enum.IsDefined(typeof(ErrorFunction), options.ErrorFunction), nameof(options.ErrorFunction), Strings.UnsupportedErrorFunction);
 
                 SeasonalWindowSize = options.SeasonalWindowSize;

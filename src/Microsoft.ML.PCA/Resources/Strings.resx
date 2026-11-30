@@ -26,11 +26,7 @@
   </data>
   <data name="OversamplingMustBeNonNegative" xml:space="preserve">
     <value>Oversampling must be non-negative</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.PCA/PcaTrainer.cs:182.</comment>
-  </data>
-  <data name="OversamplingMustBeNonNegative_960F84F2" xml:space="preserve">
-    <value>Oversampling must be non-negative.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.PCA/PcaTransformer.cs:768.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.PCA/PcaTrainer.cs:182. Exception or validation message. Source: src/Microsoft.ML.PCA/PcaTransformer.cs:768.</comment>
   </data>
   <data name="PcaRankOutOfRange" xml:space="preserve">
     <value>Rank must be positive, and at most the dimension of untransformed data</value>
@@ -42,11 +38,7 @@
   </data>
   <data name="RankMustBePositive" xml:space="preserve">
     <value>Rank must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.PCA/PcaTransformer.cs:769.</comment>
-  </data>
-  <data name="RankMustBePositive_7CABDF77" xml:space="preserve">
-    <value>Rank must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.PCA/PcaTrainer.cs:181.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.PCA/PcaTransformer.cs:769. Exception or validation message. Source: src/Microsoft.ML.PCA/PcaTrainer.cs:181.</comment>
   </data>
   <data name="WeightColumnDoesNotExist" xml:space="preserve">
     <value>Weight column '{0}' does not exist.</value>

@@ -152,8 +152,8 @@ namespace Microsoft.ML.Trainers
             {
                 ectx.CheckUserArg(LearningRate == null || LearningRate.Value > 0, nameof(LearningRate), Strings.MustBePositive);
                 ectx.CheckUserArg(NumberOfIterations > 0, nameof(NumberOfIterations), Strings.MustBePositive);
-                ectx.CheckUserArg(PositiveInstanceWeight > 0, nameof(PositiveInstanceWeight), Strings.MustBePositive_FC4D3D88);
-                ectx.CheckUserArg(UpdateFrequency == null || UpdateFrequency > 0, nameof(UpdateFrequency), Strings.MustBePositive_FC4D3D88);
+                ectx.CheckUserArg(PositiveInstanceWeight > 0, nameof(PositiveInstanceWeight), Strings.MustBePositive);
+                ectx.CheckUserArg(UpdateFrequency == null || UpdateFrequency > 0, nameof(UpdateFrequency), Strings.MustBePositive);
             }
         }
 

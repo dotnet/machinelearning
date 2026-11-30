@@ -113,8 +113,8 @@ namespace Microsoft.ML.Data
             var host = Host.NotSensitive();
             host.CheckValue(args, nameof(args));
             host.CheckUserArg(args.MaxAucExamples >= -1, nameof(args.MaxAucExamples), Strings.MustBeAtLeastNegativeOne);
-            host.CheckUserArg(args.NumRocExamples >= 0, nameof(args.NumRocExamples), Strings.MustBeNonNegative_D3232D14);
-            host.CheckUserArg(args.NumAuPrcExamples >= 0, nameof(args.NumAuPrcExamples), Strings.MustBeNonNegative_D3232D14);
+            host.CheckUserArg(args.NumRocExamples >= 0, nameof(args.NumRocExamples), Strings.MustBeNonNegative);
+            host.CheckUserArg(args.NumAuPrcExamples >= 0, nameof(args.NumAuPrcExamples), Strings.MustBeNonNegative);
 
             _useRaw = args.UseRawScoreThreshold;
             _threshold = args.Threshold;

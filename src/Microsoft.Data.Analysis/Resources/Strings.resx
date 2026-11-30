@@ -120,6 +120,10 @@
   <data name="AmountOfRowsShown" xml:space="preserve">
     <value>  ... {0} of total {1}</value>
   </data>
+  <data name="ArrowTypeConversionNotImplemented" xml:space="preserve">
+    <value>Conversion from Arrow type '{0}' to a DataFrame column is not implemented.</value>
+    <comment>Exception or validation message. Placeholders: {0}=fieldType.Name. Source: src/Microsoft.Data.Analysis/DataFrame.Arrow.cs:141.</comment>
+  </data>
   <data name="BadColumnCast" xml:space="preserve">
     <value>Cannot cast column holding {0} values to type {1}</value>
   </data>
@@ -217,7 +221,8 @@
     <value>Expected column to hold values of type {0}</value>
   </data>
   <data name="MismatchedRowCount" xml:space="preserve">
-    <value>rowCount differs from Column length for Column </value>
+    <value>rowCount differs from Column length for Column {0}</value>
+    <comment>Exception or validation message. Placeholders: {0}=Columns[i].Name. Source: src/Microsoft.Data.Analysis/DataFrame.cs:436.</comment>
   </data>
   <data name="MismatchedValueType" xml:space="preserve">
     <value>Expected value to be of type {0}</value>
@@ -292,10 +297,6 @@
   <data name="ExceedsBufferCapacity" xml:space="preserve">
     <value>{0} exceeds buffer capacity</value>
     <comment>Exception or validation message. Placeholders: {0}=capacity. Source: src/Microsoft.Data.Analysis/DataFrameBuffer.cs:45. Exception or validation message. Placeholders: {0}=length. Source: src/Microsoft.Data.Analysis/ReadOnlyDataFrameBuffer.cs:53.</comment>
-  </data>
-  <data name="Message_A0064450" xml:space="preserve">
-    <value>{0}</value>
-    <comment>Exception or validation message. Placeholders: {0}=fieldType.Name. Source: src/Microsoft.Data.Analysis/DataFrame.Arrow.cs:141.</comment>
   </data>
   <data name="NullValuesAreNotSupportedByVBufferDataFrameColumn" xml:space="preserve">
     <value>Null values are not supported by VBufferDataFrameColumn</value>

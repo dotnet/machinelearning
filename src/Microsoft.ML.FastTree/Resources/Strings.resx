@@ -146,11 +146,7 @@
   </data>
   <data name="FastNDCGTestOnlySupportsNDCG1NDCG3" xml:space="preserve">
     <value>FastNDCGTest only supports NDCG1 &amp; NDCG3</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/Test.cs:450.</comment>
-  </data>
-  <data name="FastNdcgTestOnlySupportsNDCG1NDCG3_5EB82E0D" xml:space="preserve">
-    <value>FastNdcgTest only supports NDCG1 &amp; NDCG3</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/Test.cs:389.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/Test.cs:450. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/Test.cs:389.</comment>
   </data>
   <data name="FeatureBinIsInvalid" xml:space="preserve">
     <value>Feature bin {0} is invalid</value>
@@ -302,7 +298,7 @@
   </data>
   <data name="MustBeBetweenZeroAndOneInclusive" xml:space="preserve">
     <value>Must be in [0, 1].</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:205.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:205. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:209. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:220. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:315. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:323.</comment>
   </data>
   <data name="MustBeGreaterThanEqualToZero" xml:space="preserve">
     <value>Must be greater than equal to zero.</value>
@@ -312,33 +308,13 @@
     <value>Must be greater than zero</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/GamModelParameters.cs:71.</comment>
   </data>
-  <data name="MustBeInRange01_A48AA00B" xml:space="preserve">
-    <value>Must be in range [0,1].</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:209. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:220. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:315. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:323.</comment>
-  </data>
   <data name="MustBeNonNegative" xml:space="preserve">
     <value>Must be non-negative.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:626. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:631. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:633. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:634. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:635. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:636. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:637. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:638. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:865. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:866. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:871. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:872. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:145. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:153.</comment>
-  </data>
-  <data name="MustBeNonNegative_D3232D14" xml:space="preserve">
-    <value>Must be non-negative</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/SumupPerformanceCommand.cs:90. Exception or validation message. Source: src/Microsoft.ML.FastTree/SumupPerformanceCommand.cs:91.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:626. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:631. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:633. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:634. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:635. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:636. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:637. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:638. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:865. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:866. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:871. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:872. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:145. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:153. Exception or validation message. Source: src/Microsoft.ML.FastTree/SumupPerformanceCommand.cs:90. Exception or validation message. Source: src/Microsoft.ML.FastTree/SumupPerformanceCommand.cs:91.</comment>
   </data>
   <data name="MustBePositive" xml:space="preserve">
     <value>must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:324.</comment>
-  </data>
-  <data name="MustBePositive_C84D22D5" xml:space="preserve">
-    <value>must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTree.cs:2840.</comment>
-  </data>
-  <data name="MustBePositive_E2C545B6" xml:space="preserve">
-    <value>Must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:620. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:629. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:867. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:868. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:870. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:203. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:204. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:207. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:208. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:209. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:210. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:221.</comment>
-  </data>
-  <data name="MustBePositive_FC4D3D88" xml:space="preserve">
-    <value>Must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/SumupPerformanceCommand.cs:92. Exception or validation message. Source: src/Microsoft.ML.FastTree/SumupPerformanceCommand.cs:93. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:499. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:507.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:324. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTree.cs:2840. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:620. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:629. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:867. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:868. Exception or validation message. Source: src/Microsoft.ML.FastTree/FastTreeArguments.cs:870. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:203. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:204. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:207. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:208. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamTrainer.cs:209. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:210. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:221. Exception or validation message. Source: src/Microsoft.ML.FastTree/SumupPerformanceCommand.cs:92. Exception or validation message. Source: src/Microsoft.ML.FastTree/SumupPerformanceCommand.cs:93. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:499. Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/EarlyStoppingCriteria.cs:507.</comment>
   </data>
   <data name="MustGreaterThan0" xml:space="preserve">
     <value>Must greater than 0.</value>
@@ -550,11 +526,7 @@
   </data>
   <data name="WriterMustNotBeNull" xml:space="preserve">
     <value>writer must not be null.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/GamModelParameters.cs:358.</comment>
-  </data>
-  <data name="WriterMustNotBeNull_F7275A9D" xml:space="preserve">
-    <value>writer must not be null</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/GamModelParameters.cs:438.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/GamModelParameters.cs:358. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamModelParameters.cs:438.</comment>
   </data>
   <data name="YouNeedToProvideColumnForRankingProblem" xml:space="preserve">
     <value>You need to provide {0} column for Ranking problem</value>

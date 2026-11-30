@@ -178,7 +178,7 @@ namespace Microsoft.ML.Transforms.TimeSeries
                 Strings.WindowlessAlertingRequiresRawScore);
             Host.CheckUserArg(0 < powerMartingaleEpsilon && powerMartingaleEpsilon < 1, nameof(ArgumentsBase.PowerMartingaleEpsilon), Strings.ShouldBeGreaterThanZeroAndLessThanOne);
             Host.CheckUserArg(alertThreshold >= 0, nameof(ArgumentsBase.AlertThreshold), Strings.MustBeNonNegative);
-            Host.CheckUserArg(alertingScore != AlertingScore.PValueScore || (0 <= alertThreshold && alertThreshold <= 1), nameof(ArgumentsBase.AlertThreshold), Strings.MustBeIn01_5D5B47A8);
+            Host.CheckUserArg(alertingScore != AlertingScore.PValueScore || (0 <= alertThreshold && alertThreshold <= 1), nameof(ArgumentsBase.AlertThreshold), Strings.MustBeBetweenZeroAndOneInclusive);
 
             ThresholdScore = alertingScore;
             Side = anomalySide;

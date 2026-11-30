@@ -770,7 +770,7 @@ namespace Microsoft.ML.Data.IO
             _host.CheckParam(stream.CanRead, nameof(stream), Strings.InputStreamMustBeReadable);
             _host.CheckParam(stream.CanSeek, nameof(stream), Strings.InputStreamMustBeSeekable);
             _host.CheckParam(stream.Position == 0, nameof(stream), Strings.InputStreamMustBeAtHead);
-            _host.CheckUserArg(0 <= args.PoolBlocks, nameof(args.PoolBlocks), Strings.MustBeNonNegative_CAF93A11);
+            _host.CheckUserArg(0 <= args.PoolBlocks, nameof(args.PoolBlocks), Strings.MustBeNonNegative);
 
             using (var ch = _host.Start("Initializing"))
             {

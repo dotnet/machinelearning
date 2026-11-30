@@ -70,11 +70,7 @@
   </data>
   <data name="MustBePositive" xml:space="preserve">
     <value>Must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Mkl.Components/SymSgdClassificationTrainer.cs:153. Exception or validation message. Source: src/Microsoft.ML.Mkl.Components/SymSgdClassificationTrainer.cs:154.</comment>
-  </data>
-  <data name="MustBePositive_FC4D3D88" xml:space="preserve">
-    <value>Must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Mkl.Components/SymSgdClassificationTrainer.cs:155. Exception or validation message. Source: src/Microsoft.ML.Mkl.Components/SymSgdClassificationTrainer.cs:156.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Mkl.Components/SymSgdClassificationTrainer.cs:153. Exception or validation message. Source: src/Microsoft.ML.Mkl.Components/SymSgdClassificationTrainer.cs:154. Exception or validation message. Source: src/Microsoft.ML.Mkl.Components/SymSgdClassificationTrainer.cs:155. Exception or validation message. Source: src/Microsoft.ML.Mkl.Components/SymSgdClassificationTrainer.cs:156.</comment>
   </data>
   <data name="NeedAFeatureColumn" xml:space="preserve">
     <value>Need a feature column</value>

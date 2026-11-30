@@ -274,7 +274,7 @@ namespace Microsoft.ML.Data
             /// <param name="index">The index of the field of the text file to read.</param>
             public Range(int index)
             {
-                Contracts.CheckParam(index >= 0, nameof(index), Strings.MustBeNonNegative_D3232D14);
+                Contracts.CheckParam(index >= 0, nameof(index), Strings.MustBeNonNegative);
                 Min = index;
                 Max = index;
             }
@@ -288,7 +288,7 @@ namespace Microsoft.ML.Data
             /// of the lines, and read until the end.</param>
             public Range(int min, int? max)
             {
-                Contracts.CheckParam(min >= 0, nameof(min), Strings.MustBeNonNegative_D3232D14);
+                Contracts.CheckParam(min >= 0, nameof(min), Strings.MustBeNonNegative);
                 Contracts.CheckParam(!(max < min), nameof(max), Strings.IfSpecifiedMustBeGreaterThanOrEqualToMin);
 
                 Min = min;

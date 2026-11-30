@@ -347,7 +347,6 @@ namespace Microsoft.ML.Trainers
             Contracts.CheckValue(env, nameof(env));
             _host = env.Register(LoadNameValue);
 
-            const string posError = "Parameter must be positive";
             _host.CheckValue(options, nameof(options));
             _host.CheckUserArg(options.ApproximationRank > 0, nameof(options.ApproximationRank), Strings.ParameterMustBePositive);
             _host.CheckUserArg(!options.NumberOfThreads.HasValue || options.NumberOfThreads > 0, nameof(options.NumberOfThreads), Strings.ParameterMustBePositive);

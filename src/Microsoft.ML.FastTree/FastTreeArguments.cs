@@ -616,7 +616,7 @@ namespace Microsoft.ML.Trainers.FastTree
         internal virtual void Check(IExceptionContext ectx)
         {
             Contracts.AssertValue(ectx);
-            ectx.CheckUserArg(NumberOfThreads == null || NumberOfThreads > 0, nameof(NumberOfThreads), Strings.MustBePositive_E2C545B6);
+            ectx.CheckUserArg(NumberOfThreads == null || NumberOfThreads > 0, nameof(NumberOfThreads), Strings.MustBePositive);
             ectx.CheckUserArg(NumberOfLeaves >= 2, nameof(NumberOfLeaves), Strings.MustBeAtLeast2);
             ectx.CheckUserArg(0 <= EntropyCoefficient && EntropyCoefficient <= 1, nameof(EntropyCoefficient), Strings.MustBeBetween0And1);
             ectx.CheckUserArg(0 <= GainConfidenceLevel && GainConfidenceLevel < 1, nameof(GainConfidenceLevel), Strings.MustBeAtLeastZeroAndLessThanOne);
@@ -625,7 +625,7 @@ namespace Microsoft.ML.Trainers.FastTree
             ectx.CheckUserArg(0 <= SoftmaxTemperature, nameof(SoftmaxTemperature), Strings.MustBeNonNegative);
             ectx.CheckUserArg(0 < MaximumBinCountPerFeature, nameof(MaximumBinCountPerFeature), Strings.MustGreaterThan0);
             ectx.CheckUserArg(0 <= SparsifyThreshold && SparsifyThreshold <= 1, nameof(SparsifyThreshold), Strings.MustBeBetween0And1);
-            ectx.CheckUserArg(0 < NumberOfTrees, nameof(NumberOfTrees), Strings.MustBePositive_E2C545B6);
+            ectx.CheckUserArg(0 < NumberOfTrees, nameof(NumberOfTrees), Strings.MustBePositive);
             ectx.CheckUserArg(0 <= Smoothing && Smoothing <= 1, nameof(Smoothing), Strings.MustBeBetween0And1);
             ectx.CheckUserArg(0 <= BaggingSize, nameof(BaggingSize), Strings.MustBeNonNegative);
             ectx.CheckUserArg(0 <= BaggingExampleFraction && BaggingExampleFraction <= 1, nameof(BaggingExampleFraction), Strings.MustBeBetween0And1);
@@ -863,10 +863,10 @@ namespace Microsoft.ML.Trainers.FastTree
 
             ectx.CheckUserArg(0 <= MaximumTreeOutput, nameof(MaximumTreeOutput), Strings.MustBeNonNegative);
             ectx.CheckUserArg(0 <= PruningThreshold, nameof(PruningThreshold), Strings.MustBeNonNegative);
-            ectx.CheckUserArg(0 < PruningWindowSize, nameof(PruningWindowSize), Strings.MustBePositive_E2C545B6);
-            ectx.CheckUserArg(0 < Shrinkage, nameof(Shrinkage), Strings.MustBePositive_E2C545B6);
+            ectx.CheckUserArg(0 < PruningWindowSize, nameof(PruningWindowSize), Strings.MustBePositive);
+            ectx.CheckUserArg(0 < Shrinkage, nameof(Shrinkage), Strings.MustBePositive);
             ectx.CheckUserArg(0 <= DropoutRate && DropoutRate <= 1, nameof(DropoutRate), Strings.MustBeBetween0And1);
-            ectx.CheckUserArg(0 < GetDerivativesSampleRate, nameof(GetDerivativesSampleRate), Strings.MustBePositive_E2C545B6);
+            ectx.CheckUserArg(0 < GetDerivativesSampleRate, nameof(GetDerivativesSampleRate), Strings.MustBePositive);
             ectx.CheckUserArg(0 <= MaximumNumberOfLineSearchSteps, nameof(MaximumNumberOfLineSearchSteps), Strings.MustBeNonNegative);
             ectx.CheckUserArg(0 <= MinimumStepSize, nameof(MinimumStepSize), Strings.MustBeNonNegative);
         }

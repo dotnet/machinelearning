@@ -526,7 +526,7 @@ namespace Microsoft.ML
             Environment.CheckNonEmpty(labelColumnName, nameof(labelColumnName));
             Environment.CheckNonEmpty(scoreColumnName, nameof(scoreColumnName));
             Environment.CheckNonEmpty(predictedLabelColumnName, nameof(predictedLabelColumnName));
-            Environment.CheckUserArg(topKPredictionCount >= 0, nameof(topKPredictionCount), Strings.MustBeNonNegative_D3232D14);
+            Environment.CheckUserArg(topKPredictionCount >= 0, nameof(topKPredictionCount), Strings.MustBeNonNegative);
 
             var args = new MulticlassClassificationEvaluator.Arguments() { };
             if (topKPredictionCount > 0)

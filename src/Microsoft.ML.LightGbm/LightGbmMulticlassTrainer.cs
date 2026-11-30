@@ -217,7 +217,7 @@ namespace Microsoft.ML.Trainers.LightGbm
 
         private protected override OneVersusAllModelParameters CreatePredictor()
         {
-            Host.Check(TrainedEnsemble != null, Strings.ThePredictorCannotBeCreatedBeforeTrainingIsComplete_F49669D4);
+            Host.Check(TrainedEnsemble != null, Strings.ThePredictorCannotBeCreatedBeforeTrainingIsComplete);
 
             Host.Assert(_numberOfClassesIncludingNan > 1, "Must know the number of classes before creating a predictor.");
             Host.Assert(TrainedEnsemble.NumTrees % _numberOfClassesIncludingNan == 0, "Number of trees should be a multiple of number of classes.");

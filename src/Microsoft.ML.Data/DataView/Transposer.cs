@@ -1498,7 +1498,7 @@ namespace Microsoft.ML.Data
                 public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
                 {
                     Ch.CheckParam(column.Index == 0, nameof(column));
-                    Ch.CheckParam(_getter != null, nameof(column), Strings.RequestedColumnNotActive_97996659);
+                    Ch.CheckParam(_getter != null, nameof(column), Strings.RequestedColumnNotActive);
 
                     var getter = _getter as ValueGetter<TValue>;
                     if (getter == null)

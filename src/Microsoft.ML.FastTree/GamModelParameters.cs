@@ -435,7 +435,7 @@ namespace Microsoft.ML.Trainers.FastTree
 
         void ICanSaveInIniFormat.SaveAsIni(TextWriter writer, RoleMappedSchema schema, ICalibrator calibrator)
         {
-            Host.CheckValue(writer, nameof(writer), Strings.WriterMustNotBeNull_F7275A9D);
+            Host.CheckValue(writer, nameof(writer), Strings.WriterMustNotBeNull);
             var ensemble = new InternalTreeEnsemble();
 
             for (int featureIndex = 0; featureIndex < NumberOfShapeFunctions; featureIndex++)

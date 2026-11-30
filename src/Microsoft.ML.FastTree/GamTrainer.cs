@@ -200,13 +200,13 @@ namespace Microsoft.ML.Trainers.FastTree
             Contracts.CheckValue(env, nameof(env));
             Host.CheckValue(options, nameof(options));
 
-            Host.CheckParam(options.LearningRate > 0, nameof(options.LearningRate), Strings.MustBePositive_E2C545B6);
-            Host.CheckParam(options.NumberOfThreads == null || options.NumberOfThreads > 0, nameof(options.NumberOfThreads), Strings.MustBePositive_E2C545B6);
+            Host.CheckParam(options.LearningRate > 0, nameof(options.LearningRate), Strings.MustBePositive);
+            Host.CheckParam(options.NumberOfThreads == null || options.NumberOfThreads > 0, nameof(options.NumberOfThreads), Strings.MustBePositive);
             Host.CheckParam(0 <= options.EntropyCoefficient && options.EntropyCoefficient <= 1, nameof(options.EntropyCoefficient), Strings.MustBeBetweenZeroAndOneInclusive);
             Host.CheckParam(0 <= options.GainConfidenceLevel && options.GainConfidenceLevel < 1, nameof(options.GainConfidenceLevel), Strings.MustBeAtLeastZeroAndLessThanOne);
-            Host.CheckParam(0 < options.MaximumBinCountPerFeature, nameof(options.MaximumBinCountPerFeature), Strings.MustBePositive_E2C545B6);
-            Host.CheckParam(0 < options.NumberOfIterations, nameof(options.NumberOfIterations), Strings.MustBePositive_E2C545B6);
-            Host.CheckParam(0 < options.MinimumExampleCountPerLeaf, nameof(options.MinimumExampleCountPerLeaf), Strings.MustBePositive_E2C545B6);
+            Host.CheckParam(0 < options.MaximumBinCountPerFeature, nameof(options.MaximumBinCountPerFeature), Strings.MustBePositive);
+            Host.CheckParam(0 < options.NumberOfIterations, nameof(options.NumberOfIterations), Strings.MustBePositive);
+            Host.CheckParam(0 < options.MinimumExampleCountPerLeaf, nameof(options.MinimumExampleCountPerLeaf), Strings.MustBePositive);
 
             GamTrainerOptions = options;
 

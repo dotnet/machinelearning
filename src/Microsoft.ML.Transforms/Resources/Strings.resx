@@ -302,27 +302,15 @@
   </data>
   <data name="MustBeNonNegative" xml:space="preserve">
     <value>Must be non-negative.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/CountFeatureSelection.cs:119. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1200.</comment>
-  </data>
-  <data name="MustBeNonNegative_D3232D14" xml:space="preserve">
-    <value>Must be non-negative</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/LearnerFeatureSelection.cs:78.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/CountFeatureSelection.cs:119. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1200. Exception or validation message. Source: src/Microsoft.ML.Transforms/LearnerFeatureSelection.cs:78.</comment>
   </data>
   <data name="MustBePositive" xml:space="preserve">
     <value>must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/RandomFourierFeaturizing.cs:680.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/RandomFourierFeaturizing.cs:680. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1193. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1194. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1195. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1196. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1198. Exception or validation message. Source: src/Microsoft.ML.Transforms/LearnerFeatureSelection.cs:79. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1199.</comment>
   </data>
   <data name="MustBePositiveOrZero" xml:space="preserve">
     <value>Must be positive or zero.</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1197.</comment>
-  </data>
-  <data name="MustBePositive_E2C545B6" xml:space="preserve">
-    <value>Must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1193. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1194. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1195. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1196. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1198.</comment>
-  </data>
-  <data name="MustBePositive_FC4D3D88" xml:space="preserve">
-    <value>Must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/LearnerFeatureSelection.cs:79. Exception or validation message. Source: src/Microsoft.ML.Transforms/Text/LdaTransform.cs:1199.</comment>
   </data>
   <data name="MustBeSpecified" xml:space="preserve">
     <value>Must be specified</value>

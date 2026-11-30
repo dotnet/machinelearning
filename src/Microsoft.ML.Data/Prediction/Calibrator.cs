@@ -1374,7 +1374,7 @@ namespace Microsoft.ML.Calibrators
 
             public DataStore(int capacity)
             {
-                Contracts.CheckParam(capacity > 0, nameof(capacity), Strings.MustBePositive_C84D22D5);
+                Contracts.CheckParam(capacity > 0, nameof(capacity), Strings.MustBePositive);
 
                 _capacity = capacity;
                 _data = new DataItem[Math.Min(4, capacity)];

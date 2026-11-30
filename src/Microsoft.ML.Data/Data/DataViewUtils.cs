@@ -1312,7 +1312,7 @@ namespace Microsoft.ML.Data
             /// <param name="column"> is the output column whose getter should be returned.</param>
             public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Ch.CheckParam(IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive_97996659);
+                Ch.CheckParam(IsColumnActive(column), nameof(column), Strings.RequestedColumnNotActive);
                 Ch.CheckParam(column.Index < _colToActive.Length, nameof(column), Strings.RequestedColumnNotActiveOrIsInvalidForTheSchema);
 
                 var originGetter = _getters[_colToActive[column.Index]];

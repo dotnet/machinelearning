@@ -629,7 +629,7 @@ namespace Microsoft.ML.Data
         public MultiOutputRegressionMamlEvaluator(IHostEnvironment env, Arguments args)
             : base(args, env, AnnotationUtils.Const.ScoreColumnKind.MultiOutputRegression, "RegressionMamlEvaluator")
         {
-            Host.CheckUserArg(args.LossFunction != null, nameof(args.LossFunction), Strings.LossFunctionMustBeSpecified_B4B3D2BD);
+            Host.CheckUserArg(args.LossFunction != null, nameof(args.LossFunction), Strings.LossFunctionMustBeSpecified);
 
             _suppressScoresAndLabels = args.SuppressScoresAndLabels;
             var evalArgs = new MultiOutputRegressionEvaluator.Arguments();

@@ -76,7 +76,7 @@ namespace Microsoft.ML.Transforms.Image
            : base(typeof(MLImage))
         {
             Contracts.CheckParam(height > 0, nameof(height), Strings.MustBePositive);
-            Contracts.CheckParam(width > 0, nameof(width), Strings.MustBePositive_2123C015);
+            Contracts.CheckParam(width > 0, nameof(width), Strings.MustBePositive);
             Contracts.CheckParam((long)height * width <= int.MaxValue / 4, nameof(height), Strings.HeightWidthIsTooLarge);
 
             Height = height;

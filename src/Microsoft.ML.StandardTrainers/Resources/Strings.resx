@@ -170,27 +170,15 @@
   </data>
   <data name="MustBeNonNegative" xml:space="preserve">
     <value>Must be non-negative.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/SdcaBinary.cs:1918.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/SdcaBinary.cs:1918. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/AveragedLinear.cs:314. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/AveragedLinear.cs:315. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/OnlineLinear.cs:266. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:281. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:282. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:284. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:246. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:247. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:251. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:252.</comment>
   </data>
   <data name="MustBeNonNegativeIfProvided" xml:space="preserve">
     <value>Must be non-negative, if provided.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:254.</comment>
-  </data>
-  <data name="MustBeNonNegativeIfProvided_C55328A5" xml:space="preserve">
-    <value>Must be non-negative, if provided</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:255.</comment>
-  </data>
-  <data name="MustBeNonNegative_CAF93A11" xml:space="preserve">
-    <value>must be non-negative</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/AveragedLinear.cs:314. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/AveragedLinear.cs:315. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/OnlineLinear.cs:266.</comment>
-  </data>
-  <data name="MustBeNonNegative_D3232D14" xml:space="preserve">
-    <value>Must be non-negative</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:281. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:282. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:284. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:246. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:247. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:251. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:252.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:254. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:255.</comment>
   </data>
   <data name="MustBePositive" xml:space="preserve">
     <value>must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/AveragedLinear.cs:309. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/AveragedLinear.cs:310. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/LinearSvm.cs:297. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/LinearSvm.cs:298. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/OnlineLinear.cs:265.</comment>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/AveragedLinear.cs:309. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/AveragedLinear.cs:310. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/LinearSvm.cs:297. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/LinearSvm.cs:298. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/Online/OnlineLinear.cs:265. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/MulticlassLogisticRegression.cs:507. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/SdcaBinary.cs:1919. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/SdcaBinary.cs:1920. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:280. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:283. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:248. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:249. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:250. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/SdcaBinary.cs:1921.</comment>
   </data>
   <data name="MustBePositiveIfProvided" xml:space="preserve">
     <value>Must be positive, if provided.</value>
@@ -199,14 +187,6 @@
   <data name="MustBePositiveOrEmptyForDefault" xml:space="preserve">
     <value>Must be positive (or empty for default)</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:245.</comment>
-  </data>
-  <data name="MustBePositive_E2C545B6" xml:space="preserve">
-    <value>Must be positive.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/MulticlassLogisticRegression.cs:507. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/SdcaBinary.cs:1919. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/SdcaBinary.cs:1920.</comment>
-  </data>
-  <data name="MustBePositive_FC4D3D88" xml:space="preserve">
-    <value>Must be positive</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:280. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/FactorizationMachine/FactorizationMachineTrainer.cs:283. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:248. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:249. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/LogisticRegression/LbfgsPredictorBase.cs:250. Exception or validation message. Source: src/Microsoft.ML.StandardTrainers/Standard/SdcaBinary.cs:1921.</comment>
   </data>
   <data name="NoValidTrainingInstancesFoundAllInstancesHaveMissingFeatures" xml:space="preserve">
     <value>No valid training instances found, all instances have missing features.</value>

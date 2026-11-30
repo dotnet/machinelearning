@@ -160,7 +160,7 @@ namespace Microsoft.ML.Data
             {
                 Contracts.CheckNonEmpty(name, nameof(name));
                 Contracts.CheckValue(inputColumnNames, nameof(inputColumnNames));
-                Contracts.CheckParam(inputColumnNames.Any(), nameof(inputColumnNames), Strings.CanNotBeEmpty_9887C336);
+                Contracts.CheckParam(inputColumnNames.Any(), nameof(inputColumnNames), Strings.CannotBeEmpty);
 
                 foreach (var (output, alias) in inputColumnNames)
                 {

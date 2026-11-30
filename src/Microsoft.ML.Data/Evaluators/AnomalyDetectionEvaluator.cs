@@ -82,7 +82,7 @@ namespace Microsoft.ML.Data
         {
             Host.CheckUserArg(args.K > 0, nameof(args.K), Strings.MustBePositive);
             Host.CheckUserArg(0 <= args.P && args.P <= 1, nameof(args.P), Strings.MustBeBetweenZeroAndOneInclusive);
-            Host.CheckUserArg(args.NumTopResults >= 0, nameof(args.NumTopResults), Strings.MustBeNonNegative_D3232D14);
+            Host.CheckUserArg(args.NumTopResults >= 0, nameof(args.NumTopResults), Strings.MustBeNonNegative);
             Host.CheckUserArg(args.MaxAucExamples >= -1, nameof(args.MaxAucExamples), Strings.MustBeAtLeastNegativeOne);
 
             _k = args.K;

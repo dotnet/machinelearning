@@ -765,7 +765,7 @@ namespace Microsoft.ML.Transforms
                 Oversampling = overSampling;
                 EnsureZeroMean = ensureZeroMean;
                 Seed = seed;
-                Contracts.CheckParam(Oversampling >= 0, nameof(Oversampling), Strings.OversamplingMustBeNonNegative_960F84F2);
+                Contracts.CheckParam(Oversampling >= 0, nameof(Oversampling), Strings.OversamplingMustBeNonNegative);
                 Contracts.CheckParam(Rank > 0, nameof(Rank), Strings.RankMustBePositive);
             }
         }
