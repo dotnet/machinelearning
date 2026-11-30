@@ -121,7 +121,7 @@ namespace Microsoft.Data.Analysis
         {
             if (value == null)
             {
-                throw new NotSupportedException("Null values are not supported by VBufferDataFrameColumn");
+                throw new NotSupportedException(Strings.NullValuesAreNotSupportedByVBufferDataFrameColumn);
             }
             else if (value is VBuffer<T> vbuffer)
             {

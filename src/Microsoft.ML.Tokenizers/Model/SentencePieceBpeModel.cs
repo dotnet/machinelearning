@@ -283,7 +283,7 @@ namespace Microsoft.ML.Tokenizers
         {
             if (maxTokenCount <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), "The maximum number of tokens must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), Strings.TheMaximumNumberOfTokensMustBeGreaterThanZero);
             }
 
             if (string.IsNullOrEmpty(text) && textSpan.IsEmpty)
@@ -312,7 +312,7 @@ namespace Microsoft.ML.Tokenizers
         {
             if (maxTokenCount <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), "The maximum number of tokens must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), Strings.TheMaximumNumberOfTokensMustBeGreaterThanZero);
             }
 
             if (text.IsEmpty)
@@ -337,7 +337,7 @@ namespace Microsoft.ML.Tokenizers
 
             if (maxTokenCount <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), "The maximum number of tokens must be greater than 0.");
+                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), Strings.TheMaximumNumberOfTokensMustBeGreaterThan0);
             }
 
             List<int> ids = new();
@@ -603,7 +603,7 @@ namespace Microsoft.ML.Tokenizers
         {
             if (maxTokenCount <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), "The maximum number of tokens must be greater than zero.");
+                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), Strings.TheMaximumNumberOfTokensMustBeGreaterThanZero);
             }
 
             textSpan = text is null ? textSpan : text.AsSpan();
@@ -853,7 +853,7 @@ namespace Microsoft.ML.Tokenizers
         {
             if (maxTokenCount <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), "The max token count must be greater than 0.");
+                throw new ArgumentOutOfRangeException(nameof(maxTokenCount), Strings.TheMaxTokenCountMustBeGreaterThan0);
             }
 
             textSpan = text is null ? textSpan : text.AsSpan();

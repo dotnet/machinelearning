@@ -33,7 +33,7 @@ namespace Microsoft.ML.Sweeper
         public SynthConfigRunner(IHostEnvironment env, Options options)
             : base(options, env, "SynthSweepEvaluator")
         {
-            Host.CheckUserArg(options.NumThreads == null || options.NumThreads.Value > 0, nameof(options.NumThreads), "Must be positive");
+            Host.CheckUserArg(options.NumThreads == null || options.NumThreads.Value > 0, nameof(options.NumThreads), Strings.MustBePositive);
             _parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = options.NumThreads ?? -1 };
             Host.AssertNonEmpty(options.OutputFolderName);
             ProcessFullExePath(options.Exe);

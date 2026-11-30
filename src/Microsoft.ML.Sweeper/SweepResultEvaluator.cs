@@ -68,7 +68,7 @@ namespace Microsoft.ML.Sweeper
                     }
                 }
             }
-            throw _host.Except("Requested metric '{0}' does not exist. Options are:\n{1}", userMetric, sb.ToString());
+            throw _host.Except(Strings.RequestedMetricDoesNotExistOptionsAre, userMetric, sb.ToString());
         }
 
         public IRunResult GetRunResult(ParameterSet parameterSet, string resultFileName)

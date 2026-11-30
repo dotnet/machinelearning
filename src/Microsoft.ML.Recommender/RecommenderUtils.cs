@@ -55,8 +55,8 @@ namespace Microsoft.ML.Recommender
             {
                 int kindCount = Utils.Size(data.Schema.GetColumns(role));
                 if (isDecode)
-                    throw Contracts.ExceptDecode(format2, role.Value, kindCount);
-                throw Contracts.Except(format2, role.Value, kindCount);
+                    throw Contracts.ExceptDecode(Strings.RoleMustHaveExactlyOneColumn, role.Value, kindCount);
+                throw Contracts.Except(Strings.RoleMustHaveExactlyOneColumn, role.Value, kindCount);
             }
             col = data.Schema.GetColumns(role)[0];
 
@@ -67,8 +67,8 @@ namespace Microsoft.ML.Recommender
             if (!TryMarshalGoodRowColumnType(col.Type, out keyType))
             {
                 if (isDecode)
-                    throw Contracts.ExceptDecode(format, col.Name, role.Value, col.Type);
-                throw Contracts.Except(format, col.Name, role.Value, col.Type);
+                    throw Contracts.ExceptDecode(Strings.RoleColumnMustBeKnownCardinalityKey, col.Name, role.Value, col.Type);
+                throw Contracts.Except(Strings.RoleColumnMustBeKnownCardinalityKey, col.Name, role.Value, col.Type);
             }
             return keyType;
         }

@@ -31,7 +31,7 @@ namespace Microsoft.ML.SamplesUtils
 
             if (directory == null)
             {
-                throw new DirectoryNotFoundException("Could not find the ML.NET repository");
+                throw new DirectoryNotFoundException(Strings.CouldNotFindTheMLNETRepository);
             }
             return Path.Combine(directory, "test", "data", fileName);
         }

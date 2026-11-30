@@ -277,4 +277,32 @@
   <data name="VariableNameAndValueNameMustBeDifferent" xml:space="preserve">
     <value>{0} and {1} must be different</value>
   </data>
+  <data name="BadComparer" xml:space="preserve">
+    <value>Bad comparer</value>
+    <comment>Exception or validation message. Source: src/Microsoft.Data.Analysis/DataFrameColumn.cs:662. Exception or validation message. Source: src/Microsoft.Data.Analysis/DataFrameColumn.cs:668.</comment>
+  </data>
+  <data name="CurrentBufferIsFull" xml:space="preserve">
+    <value>Current buffer is full</value>
+    <comment>Exception or validation message. Source: src/Microsoft.Data.Analysis/DataFrameBuffer.cs:77.</comment>
+  </data>
+  <data name="DecimalSeparatorCannotMatchTheColumnSeparator" xml:space="preserve">
+    <value>Decimal separator cannot match the column separator</value>
+    <comment>Exception or validation message. Source: src/Microsoft.Data.Analysis/DataFrame.IO.cs:672.</comment>
+  </data>
+  <data name="ExceedsBufferCapacity" xml:space="preserve">
+    <value>{0} exceeds buffer capacity</value>
+    <comment>Exception or validation message. Placeholders: {0}=capacity. Source: src/Microsoft.Data.Analysis/DataFrameBuffer.cs:45. Exception or validation message. Placeholders: {0}=length. Source: src/Microsoft.Data.Analysis/ReadOnlyDataFrameBuffer.cs:53.</comment>
+  </data>
+  <data name="Message_A0064450" xml:space="preserve">
+    <value>{0}</value>
+    <comment>Exception or validation message. Placeholders: {0}=fieldType.Name. Source: src/Microsoft.Data.Analysis/DataFrame.Arrow.cs:141.</comment>
+  </data>
+  <data name="NullValuesAreNotSupportedByVBufferDataFrameColumn" xml:space="preserve">
+    <value>Null values are not supported by VBufferDataFrameColumn</value>
+    <comment>Exception or validation message. Source: src/Microsoft.Data.Analysis/DataFrameColumns/VBufferDataFrameColumn.cs:124.</comment>
+  </data>
+  <data name="TypeIs" xml:space="preserve">
+    <value>Type is {0}</value>
+    <comment>Exception or validation message. Placeholders: {0}=typeof(T).Name. Source: src/Microsoft.Data.Analysis/PrimitiveDataFrameColumn.cs:894.</comment>
+  </data>
 </root>

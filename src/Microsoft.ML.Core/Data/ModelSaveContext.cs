@@ -154,7 +154,7 @@ public sealed partial class ModelSaveContext : IDisposable
     [BestFriend]
     internal void SaveTextStream(string name, Action<TextWriter> action)
     {
-        _ectx.Check(InRepository, "Can't save a text stream when writing to a single stream");
+        _ectx.Check(InRepository, Strings.CannotSaveTextStreamToSingleStream);
         _ectx.CheckNonEmpty(name, nameof(name));
         _ectx.CheckValue(action, nameof(action));
 
@@ -170,7 +170,7 @@ public sealed partial class ModelSaveContext : IDisposable
     [BestFriend]
     internal void SaveBinaryStream(string name, Action<BinaryWriter> action)
     {
-        _ectx.Check(InRepository, "Can't save a text stream when writing to a single stream");
+        _ectx.Check(InRepository, Strings.CannotSaveTextStreamToSingleStream);
         _ectx.CheckNonEmpty(name, nameof(name));
         _ectx.CheckValue(action, nameof(action));
 
@@ -237,7 +237,7 @@ public sealed partial class ModelSaveContext : IDisposable
     [BestFriend]
     internal void Done()
     {
-        _ectx.Check(Header.ModelSignature != 0, "ModelSignature not specified!");
+        _ectx.Check(Header.ModelSignature != 0, Strings.ModelSignatureNotSpecified);
         ModelHeader.EndWrite(Writer, FpMin, ref Header, Strings, _loaderAssemblyName);
         Dispose();
     }
