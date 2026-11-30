@@ -767,7 +767,7 @@ namespace Microsoft.ML.Internal.Utilities
         public static void BuildSubsetMaps(DataViewSchema schema, Func<DataViewSchema.Column, bool> pred, out int[] map, out int[] invMap)
         {
             Contracts.CheckValue(schema, nameof(schema));
-            Contracts.Check(schema.Count > 0, nameof(schema));
+            Contracts.CheckParam(schema.Count > 0, nameof(schema), Strings.SchemaMustContainAtLeastOneColumn);
             Contracts.CheckValue(pred, nameof(pred));
             // REVIEW: Better names?
             List<int> mapList = new List<int>();

@@ -367,7 +367,7 @@ namespace Microsoft.ML.Transforms.Image
                         {
                             MLPixelFormat.Bgra32 => (3, 2, 1, 0),
                             MLPixelFormat.Rgba32 => (3, 0, 1, 2),
-                            _ => throw new InvalidOperationException(Strings.ImagePixelFormatIsNotSupported)
+                            _ => throw new NotSupportedException(string.Format(Strings.ImagePixelFormatIsNotSupported, src.PixelFormat))
                         };
 
                         int h = height;

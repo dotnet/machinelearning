@@ -100,10 +100,6 @@
     <value>Training time finished without completing a successful trial. Either no trial completed or the metric for all completed trials are NaN or Infinity</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.AutoML/AutoMLExperiment/AutoMLExperiment.cs:345.</comment>
   </data>
-  <data name="NotImplemented" xml:space="preserve">
-    <value>Not Implemented</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.AutoML/Utils/Entity.cs:57.</comment>
-  </data>
   <data name="NotSupported" xml:space="preserve">
     <value>{0} not supported</value>
     <comment>Exception or validation message. Placeholders: {0}=binaryTrainer. Source: src/Microsoft.ML.AutoML/TrainerExtensions/TrainerExtensionUtil.cs:318. Exception or validation message. Placeholders: {0}=multiTrainer. Source: src/Microsoft.ML.AutoML/TrainerExtensions/TrainerExtensionUtil.cs:340. Exception or validation message. Placeholders: {0}=rankingTrainer. Source: src/Microsoft.ML.AutoML/TrainerExtensions/TrainerExtensionUtil.cs:376. Exception or validation message. Placeholders: {0}=recommendationTrainer. Source: src/Microsoft.ML.AutoML/TrainerExtensions/TrainerExtensionUtil.cs:388. Exception or validation message. Placeholders: {0}=regressionTrainer. Source: src/Microsoft.ML.AutoML/TrainerExtensions/TrainerExtensionUtil.cs:362.</comment>

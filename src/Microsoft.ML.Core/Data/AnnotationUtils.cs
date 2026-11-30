@@ -378,7 +378,7 @@ internal static class AnnotationUtils
     public static bool TryGetCategoricalFeatureIndices(DataViewSchema schema, int colIndex, out int[] categoricalFeatures)
     {
         Contracts.CheckValue(schema, nameof(schema));
-        Contracts.Check(colIndex >= 0, nameof(colIndex));
+        Contracts.CheckParam(colIndex >= 0, nameof(colIndex), Strings.ColumnIndexMustBeNonNegative);
 
         bool isValid = false;
         categoricalFeatures = null;

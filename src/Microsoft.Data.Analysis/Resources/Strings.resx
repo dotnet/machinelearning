@@ -306,4 +306,12 @@
     <value>Type is {0}</value>
     <comment>Exception or validation message. Placeholders: {0}=typeof(T).Name. Source: src/Microsoft.Data.Analysis/PrimitiveDataFrameColumn.cs:894.</comment>
   </data>
+  <data name="JoinAlgorithmIsNotSupported" xml:space="preserve">
+    <value>Join algorithm '{0}' is not supported.</value>
+    <comment>Exception or validation message. Placeholders: {0}=joinAlgorithm. Source: src/Microsoft.Data.Analysis/DataFrame.Join.cs:408.</comment>
+  </data>
+  <data name="OffsetsBufferLengthMustEqualTheColumnLengthPlusOne" xml:space="preserve">
+    <value>Offsets buffer length must equal the column length plus one.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.Data.Analysis/DataFrameColumns/ArrowStringDataFrameColumn.cs:54.</comment>
+  </data>
 </root>

@@ -345,7 +345,7 @@ namespace Microsoft.Data.Analysis
             }
             else
             {
-                throw new NotSupportedException(nameof(kind));
+                throw new NotSupportedException(String.Format(Strings.NotSupportedColumnType, kind.Name));
             }
             return ret;
         }

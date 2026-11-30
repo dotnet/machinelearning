@@ -57,8 +57,8 @@
     <comment>Exception or validation message. Placeholders: {0}=string.Join(",", shapeDictionary[name]), {1}=string.Join(",", meta.Dimensions). Source: src/Microsoft.ML.OnnxTransformer/OnnxUtils.cs:319.</comment>
   </data>
   <data name="OnnxTypeNotSupported" xml:space="preserve">
-    <value>Onnx type not supported</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.OnnxTransformer/OnnxUtils.cs:582.</comment>
+    <value>ONNX type '{0}' is not supported.</value>
+    <comment>Exception or validation message. Placeholders: {0}=type. Source: src/Microsoft.ML.OnnxTransformer/OnnxUtils.cs:582.</comment>
   </data>
   <data name="OutputColumnDoesntContainADenseTensorOfExpectedType" xml:space="preserve">
     <value>Output column {0} doesn't contain a DenseTensor of expected type {1}</value>

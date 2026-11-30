@@ -47,8 +47,8 @@ Meta file could not be downloaded! Please copy the model file '{1}' from '{2}' t
     <comment>Exception or validation message. Placeholders: {0}=modelFile. Source: src/Microsoft.ML.TensorFlow/TensorflowUtils.cs:202. Exception or validation message. Placeholders: {0}=modelFile. Source: src/Microsoft.ML.TensorFlow/TensorflowUtils.cs:239.</comment>
   </data>
   <data name="TensorFlowTypeNotSupported" xml:space="preserve">
-    <value>TensorFlow type not supported.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.TensorFlow/TensorflowUtils.cs:153.</comment>
+    <value>TensorFlow type '{0}' is not supported.</value>
+    <comment>Exception or validation message. Placeholders: {0}=type. Source: src/Microsoft.ML.TensorFlow/TensorflowUtils.cs:153.</comment>
   </data>
   <data name="TensorflowExceptionTriggeredWhileLoadingModel" xml:space="preserve">
     <value>Tensorflow exception triggered while loading model.</value>

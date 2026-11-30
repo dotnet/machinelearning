@@ -1295,7 +1295,7 @@ namespace Microsoft.ML.Data
                 /// </summary>
                 public override bool IsColumnActive(DataViewSchema.Column column)
                 {
-                    Ch.Check(column.Index < Schema.Count, nameof(column));
+                    Ch.CheckParam(column.Index < Schema.Count, nameof(column), Strings.ColumnIndexMustBeLessThanTheSchemaColumnCount);
                     int splitInd;
                     int splitCol;
                     _slicer.OutputColumnToSplitterIndices(column.Index, out splitInd, out splitCol);

@@ -272,7 +272,7 @@ namespace Microsoft.ML.Trainers.FastTree
 
         private double GetBinEffect(int featureIndex, double featureValue, out int binIndex)
         {
-            Host.Check(0 <= featureIndex && featureIndex < NumberOfShapeFunctions, Strings.IndexOutOfRange);
+            Host.CheckParam(0 <= featureIndex && featureIndex < NumberOfShapeFunctions, nameof(featureIndex));
             binIndex = Algorithms.FindFirstGE(_binUpperBounds[featureIndex], featureValue);
             return _binEffects[featureIndex][binIndex];
         }
@@ -284,7 +284,7 @@ namespace Microsoft.ML.Trainers.FastTree
         /// <returns>The bin upper bounds. May be zero length if this feature has no bins.</returns>
         public IReadOnlyList<double> GetBinUpperBounds(int featureIndex)
         {
-            Host.Check(0 <= featureIndex && featureIndex < NumberOfShapeFunctions, Strings.IndexOutOfRange);
+            Host.CheckParam(0 <= featureIndex && featureIndex < NumberOfShapeFunctions, nameof(featureIndex));
             if (!_inputFeatureToShapeFunctionMap.TryGetValue(featureIndex, out int j))
                 return new double[0];
 
@@ -322,7 +322,7 @@ namespace Microsoft.ML.Trainers.FastTree
         /// <returns>The binned effects for each feature. May be zero length if this feature has no bins.</returns>
         public IReadOnlyList<double> GetBinEffects(int featureIndex)
         {
-            Host.Check(0 <= featureIndex && featureIndex < NumberOfShapeFunctions, Strings.IndexOutOfRange);
+            Host.CheckParam(0 <= featureIndex && featureIndex < NumberOfShapeFunctions, nameof(featureIndex));
             if (!_inputFeatureToShapeFunctionMap.TryGetValue(featureIndex, out int j))
                 return new double[0];
 
