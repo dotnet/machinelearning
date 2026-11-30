@@ -545,7 +545,7 @@ namespace Microsoft.ML.Tokenizers
         ///   <item><description><c>model.byte_fallback</c> — whether unknown characters fall back to UTF-8 byte pieces.</description></item>
         ///   <item><description><c>added_tokens</c> — special tokens (those with <c>"special": true</c>) and their IDs.</description></item>
         ///   <item><description><c>normalizer.precompiled_charsmap</c> (base64) — normalization map; also searched inside a <c>Sequence</c> normalizer.</description></item>
-        ///   <item><description><c>pre_tokenizer</c> of type <c>Metaspace</c> — <c>add_prefix_space</c> and <c>replacement</c>; also searched inside a <c>Sequence</c> pre-tokenizer.</description></item>
+        ///   <item><description><c>pre_tokenizer</c> of type <c>Metaspace</c> — <c>add_prefix_space</c>, <c>replacement</c>, and <c>split</c>; also searched inside a <c>Sequence</c> pre-tokenizer.</description></item>
         ///   <item><description><c>post_processor</c> (<c>TemplateProcessing</c>, <c>RobertaProcessing</c>, <c>BertProcessing</c>, or a <c>Sequence</c> of these) — the special tokens that wrap a single sequence, gated by <paramref name="addBeginningOfSentence"/> (prefix) and <paramref name="addEndOfSentence"/> (suffix).</description></item>
         /// </list>
         /// <para>
@@ -564,10 +564,12 @@ namespace Microsoft.ML.Tokenizers
         /// silently ignored. The <c>decoder</c> section is not read.
         /// </para>
         /// <para>
-        /// Scores are read and accumulated in double precision, as in Hugging Face tokenizers. When several segmentations
-        /// have the same total score, the one chosen can therefore differ from
+        /// As in Hugging Face tokenizers, scores are read and accumulated in double precision, and each pre-tokenized word is
+        /// scored on its own. The text is split into words by a <c>WhitespaceSplit</c> or <c>Whitespace</c> pre-tokenizer, or by
+        /// a <c>Metaspace</c> pre-tokenizer whose <c>split</c> isn't <see langword="false"/>. The result can therefore differ from
         /// <see cref="Create(Stream, bool, bool, IReadOnlyDictionary{string, int})"/> loading the equivalent SentencePiece
-        /// model, which follows SentencePiece's single-precision scoring.
+        /// model, which scores the whole text at once in single precision, for example when several segmentations have the
+        /// same total score.
         /// </para>
         /// <para>
         /// When creating the tokenizer, ensure that the JSON stream is sourced from a trusted provider.
@@ -708,6 +710,9 @@ namespace Microsoft.ML.Tokenizers
             // stays at its default; it is still passed to the model which supports it.
             bool escapeWhiteSpaces = true;
             bool treatWhitespaceAsSuffix = false;
+            // Hugging Face tokenizers runs the model on each word from the pre-tokenizer separately. Without a pre-tokenizer
+            // that splits the text into words, the model sees the whole text as one word.
+            bool scoreWordsSeparately = false;
             if (root.TryGetProperty("pre_tokenizer", out JsonElement preTokenizerElement) &&
                 preTokenizerElement.ValueKind == JsonValueKind.Object)
             {
@@ -715,16 +720,18 @@ namespace Microsoft.ML.Tokenizers
                 // BertPreTokenizer) rather than silently ignoring them and mis-tokenizing, mirroring the normalizer chain.
                 ValidatePreTokenizer(preTokenizerElement);
 
-                ExtractMetaspaceSettings(preTokenizerElement, ref addDummyPrefix, ref escapeWhiteSpaces);
+                ExtractMetaspaceSettings(preTokenizerElement, ref addDummyPrefix, ref escapeWhiteSpaces, ref scoreWordsSeparately);
 
                 // A WhitespaceSplit pre-tokenizer splits on whitespace and drops the empties, which collapses runs of
                 // whitespace and strips leading/trailing whitespace before Metaspace adds the dummy prefix. That is
                 // exactly remove_extra_whitespaces, so honor it even when the normalizer carries no collapse step.
                 // This is independent of chain-mode: the chain handles the normalizer's own steps, but whitespace
                 // collapsing here comes from the pre-tokenizer and is applied by the model's Metaspace pass.
+                // The split also makes each word a separate input to the model.
                 if (PreTokenizerSplitsWhitespace(preTokenizerElement))
                 {
                     removeExtraWhitespaces = true;
+                    scoreWordsSeparately = true;
                 }
             }
 
@@ -756,13 +763,13 @@ namespace Microsoft.ML.Tokenizers
 
             int padId = mergedSpecialTokens.TryGetValue("<pad>", out int p) ? p : FindPieceId(vocab, "<pad>");
 
-            // Score in double precision, as Hugging Face tokenizers does.
+            // Score in double precision and segment each pre-tokenized word separately, as Hugging Face tokenizers does.
             SentencePieceUnigramModel model = new SentencePieceUnigramModel(
                 vocab, unkId, addBeginningOfSentence, addEndOfSentence,
                 precompiledCharsMap is not null ? precompiledCharsMap.AsSpan() : default,
                 addDummyPrefix, escapeWhiteSpaces, treatWhitespaceAsSuffix, removeExtraWhitespaces, byteFallback,
                 mergedSpecialTokens.Count > 0 ? mergedSpecialTokens : null,
-                prefixTokens, suffixTokens, padId, useDoublePrecisionScores: true);
+                prefixTokens, suffixTokens, padId, useDoublePrecisionScores: true, scoreWordsSeparately);
 
             if (chainNormalizer is not null)
             {
@@ -1225,7 +1232,7 @@ namespace Microsoft.ML.Tokenizers
                 $"The tokenizer.json pre_tokenizer type '{type ?? "<missing>"}' is not supported; only Metaspace, WhitespaceSplit, Whitespace, and Sequence are handled.");
         }
 
-        private static void ExtractMetaspaceSettings(JsonElement preTokenizer, ref bool addDummyPrefix, ref bool escapeWhiteSpaces)
+        private static void ExtractMetaspaceSettings(JsonElement preTokenizer, ref bool addDummyPrefix, ref bool escapeWhiteSpaces, ref bool splitsIntoWords)
         {
             if (preTokenizer.ValueKind != JsonValueKind.Object)
             {
@@ -1273,6 +1280,24 @@ namespace Microsoft.ML.Tokenizers
                         addDummyPrefix = false;
                     }
                 }
+
+                // HF Metaspace splits the text into words at each U+2581 unless 'split' is false; a missing or null 'split'
+                // means true.
+                bool split = true;
+                if (preTokenizer.TryGetProperty("split", out JsonElement splitElement) && splitElement.ValueKind != JsonValueKind.Null)
+                {
+                    if (splitElement.ValueKind != JsonValueKind.True && splitElement.ValueKind != JsonValueKind.False)
+                    {
+                        throw new InvalidDataException("The pre_tokenizer 'split' must be a boolean.");
+                    }
+
+                    split = splitElement.GetBoolean();
+                }
+
+                if (split)
+                {
+                    splitsIntoWords = true;
+                }
             }
             else if (string.Equals(type, "Sequence", StringComparison.OrdinalIgnoreCase) &&
                      preTokenizer.TryGetProperty("pretokenizers", out JsonElement preTokenizersElement) &&
@@ -1280,7 +1305,7 @@ namespace Microsoft.ML.Tokenizers
             {
                 foreach (JsonElement inner in preTokenizersElement.EnumerateArray())
                 {
-                    ExtractMetaspaceSettings(inner, ref addDummyPrefix, ref escapeWhiteSpaces);
+                    ExtractMetaspaceSettings(inner, ref addDummyPrefix, ref escapeWhiteSpaces, ref splitsIntoWords);
                 }
             }
         }

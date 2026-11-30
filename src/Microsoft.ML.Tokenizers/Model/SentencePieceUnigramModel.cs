@@ -29,7 +29,13 @@ namespace Microsoft.ML.Tokenizers
         // True to keep path scores in double precision as Hugging Face tokenizers does; false to round them to single
         // precision as SentencePiece does. The two can resolve segmentations with equal total scores differently.
         private readonly bool _useDoublePrecisionScores;
+        // True to segment each pre-tokenized word on its own as Hugging Face tokenizers does; false to segment the whole text
+        // at once as SentencePiece does. A word starts at the beginning of the text and at each whitespace marker (U+2581).
+        private readonly bool _scoreWordsSeparately;
         private const double UnkPenalty = 10.0;
+
+        // UTF-8 encoding of the whitespace marker U+2581 (SentencePieceNormalizer.DummyPrefix).
+        private static ReadOnlySpan<byte> WhitespaceMarkerUtf8 => new byte[] { 0xE2, 0x96, 0x81 };
 
         public SentencePieceUnigramModel(ModelProto modelProto, bool addBos, bool addEos, IReadOnlyDictionary<string, int>? specialTokens = null) : base(modelProto, addBos, addEos, specialTokens)
         {
@@ -143,7 +149,8 @@ namespace Microsoft.ML.Tokenizers
                    treatWhitespaceAsSuffix, removeExtraWhitespaces, byteFallback, specialTokens,
                    CheckSpecialId(addBos, FindSpecialTokenId(ValidateVocab(pieces, unkId), "<s>"), "addBeginningOfSentence"),
                    CheckSpecialId(addEos, FindSpecialTokenId(pieces, "</s>"), "addEndOfSentence"),
-                   FindSpecialTokenId(pieces, "<pad>"), prefixTokens: null, suffixTokens: null, useDoublePrecisionScores)
+                   FindSpecialTokenId(pieces, "<pad>"), prefixTokens: null, suffixTokens: null, useDoublePrecisionScores,
+                   scoreWordsSeparately: false)
         {
         }
 
@@ -165,10 +172,12 @@ namespace Microsoft.ML.Tokenizers
             IReadOnlyList<(int Id, string Token)> prefixTokens,
             IReadOnlyList<(int Id, string Token)> suffixTokens,
             int padId,
-            bool useDoublePrecisionScores)
+            bool useDoublePrecisionScores,
+            bool scoreWordsSeparately)
             : this(pieces, unkId, addBos, addEos, precompiledCharsmap, addDummyPrefix, escapeWhiteSpaces,
                    treatWhitespaceAsSuffix, removeExtraWhitespaces, byteFallback, specialTokens,
-                   FirstId(prefixTokens), FirstId(suffixTokens), padId, prefixTokens, suffixTokens, useDoublePrecisionScores)
+                   FirstId(prefixTokens), FirstId(suffixTokens), padId, prefixTokens, suffixTokens, useDoublePrecisionScores,
+                   scoreWordsSeparately)
         {
         }
 
@@ -187,7 +196,8 @@ namespace Microsoft.ML.Tokenizers
             int bosId, int eosId, int padId,
             IReadOnlyList<(int Id, string Token)>? prefixTokens,
             IReadOnlyList<(int Id, string Token)>? suffixTokens,
-            bool useDoublePrecisionScores)
+            bool useDoublePrecisionScores,
+            bool scoreWordsSeparately)
             : base(addBos, addEos,
                    bosId >= 0 && bosId < GetPieceCount(pieces) ? pieces[bosId].Piece : "<s>", bosId,
                    eosId >= 0 && eosId < GetPieceCount(pieces) ? pieces[eosId].Piece : "</s>", eosId,
@@ -196,8 +206,11 @@ namespace Microsoft.ML.Tokenizers
                    precompiledCharsmap, removeExtraWhitespaces, specialTokens)
         {
             Debug.Assert(pieces is not null);
+            // Words are found by the whitespace marker that starts them, so it must not be a suffix.
+            Debug.Assert(!scoreWordsSeparately || !treatWhitespaceAsSuffix);
 
             _useDoublePrecisionScores = useDoublePrecisionScores;
+            _scoreWordsSeparately = scoreWordsSeparately;
             _vocab = new SortedDictionary<string, int>(OrdinalUtf8StringComparer.Instance);
             _vocabReverse = new (string Piece, double Score, ModelProto.Types.SentencePiece.Types.Type Type)[pieces!.Count];
             _minScore = float.MaxValue;
@@ -796,17 +809,31 @@ namespace Microsoft.ML.Tokenizers
                 bestPathEndsAt[i] = new BestPathNode();
             }
 
+            // When words are scored separately, the end of the first word is found once the loop starts; otherwise the whole
+            // text is a single word.
+            int wordEnd = _scoreWordsSeparately ? 0 : size;
+
             // Generate lattice on-the-fly (not stored) and update best_path_ends_at.
             int startsAt = 0;
 
             while (startsAt < size)
             {
+                if (startsAt == wordEnd)
+                {
+                    // A new word starts here and ends at the next whitespace marker. Its path scores start from zero, as if it were
+                    // segmented on its own. StartsAt and Id are kept so the best path can still be traced back through earlier words.
+                    bestPathEndsAt[startsAt].BestPathScore = 0d;
+                    int nextWordStart = normalized.Slice(startsAt + 1).IndexOf(WhitespaceMarkerUtf8);
+                    wordEnd = nextWordStart < 0 ? size : startsAt + 1 + nextWordStart;
+                }
+
                 int nodePos = 0;
                 int keyPos = startsAt;
                 double bestPathScoreTillHere = bestPathEndsAt[startsAt].BestPathScore;
                 bool hasSingleNode = false;
                 int mbLen = Helpers.OneCharLen(normalized[startsAt]);
-                while (keyPos < size)
+                // Pieces don't cross the end of the word.
+                while (keyPos < wordEnd)
                 {
                     int ret = _trie.Traverse(normalized, ref nodePos, ref keyPos, keyPos + 1);
                     if (ret == -2)

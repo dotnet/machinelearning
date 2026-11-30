@@ -707,6 +707,84 @@ namespace Microsoft.ML.Tokenizers.Tests
             Assert.Equal(new int[] { 3034, 5046, 65040, 5046 }, jsonTokenizer.EncodeToIds("test9999999", addBeginningOfSentence: false, addEndOfSentence: false));
         }
 
+        public static IEnumerable<object[]> WordScoringTestData()
+        {
+            // text, Hugging Face tokenizers ids (tokenizer.json), SentencePiece ids (.model)
+            yield return new object[] { "a test9999999", new int[] { 10, 3034, 5046, 65040, 5046 }, new int[] { 9, 3033, 65039, 5045, 5045 } };
+            yield return new object[] { "test test9999999999", new int[] { 3034, 3034, 5046, 65040, 5046, 65040 }, new int[] { 3033, 3033, 5045, 5045, 65039, 65039 } };
+            yield return new object[] { "\u043F\u0440\u0438\u0432\u0435\u0442 test9999999Welt", new int[] { 146038, 3034, 5046, 65040, 5046, 1456, 6704 }, new int[] { 146037, 3033, 5045, 5045, 65039, 1455, 6703 } };
+        }
+
+        [Theory]
+        [MemberData(nameof(WordScoringTestData))]
+        public void CreateFromTokenizerJsonScoresEachWordSeparately(string text, int[] expectedJsonIds, int[] expectedModelIds)
+        {
+            // Hugging Face tokenizers runs the model on each pre-tokenized word on its own, so the words before "test999..."
+            // don't change how its score ties are resolved. SentencePiece scores the whole text at once.
+            Assert.Equal(expectedModelIds, _unigramTokenizer.EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: false));
+
+            using Stream jsonStream = File.OpenRead(Path.Combine("Paraphrase-multilingual-MiniLM-L12-v2", "tokenizer.json"));
+            SentencePieceTokenizer jsonTokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(
+                jsonStream, addBeginningOfSentence: false, addEndOfSentence: false);
+
+            Assert.Equal(expectedJsonIds, jsonTokenizer.EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: false));
+            Assert.Equal(expectedJsonIds, jsonTokenizer.EncodeToTokens(text, out _, addBeginningOfSentence: false, addEndOfSentence: false).Select(t => t.Id));
+        }
+
+        // Vocab for the pre-tokenizer split tests. "▁a▁b", "▁▁b" and "a▁b" cross a word boundary and score higher than the
+        // pieces they replace, so they are chosen only when the whole text is scored as one word.
+        private const string WordScoringVocab =
+            "\"vocab\": [[\"<unk>\", 0.0], [\"\u2581\", -2.0], [\"a\", -2.0], [\"b\", -2.0], [\"\u2581a\", -1.0], [\"\u2581b\", -1.0], " +
+            "[\"\u2581a\u2581b\", -0.5], [\"\u2581\u2581b\", -0.5], [\"a\u2581b\", -0.5]]";
+
+        [Theory]
+        // Metaspace splits the text into words at each "▁" unless "split" is false. A missing or null "split" means true.
+        [InlineData("""{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true }""", "a b", new[] { "\u2581a", "\u2581b" })]
+        [InlineData("""{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": null }""", "a b", new[] { "\u2581a", "\u2581b" })]
+        // Each "▁" in a run starts its own word.
+        [InlineData("""{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": true }""", "a  b", new[] { "\u2581a", "\u2581", "\u2581b" })]
+        // Without a prefix space, the first word has no "▁".
+        [InlineData("""{ "type": "Metaspace", "replacement": "\u2581", "prepend_scheme": "never" }""", "a b", new[] { "a", "\u2581b" })]
+        [InlineData("""{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }""", "a b", new[] { "\u2581a\u2581b" })]
+        // WhitespaceSplit splits the text into words even when Metaspace doesn't.
+        [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "WhitespaceSplit" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }""", "a b", new[] { "\u2581a", "\u2581b" })]
+        public void CreateFromTokenizerJsonScoresEachPreTokenizedWordSeparately(string preTokenizer, string text, string[] expectedTokens)
+        {
+            // The expected tokens are what Hugging Face tokenizers gives for the same tokenizer.json.
+            string json = $$"""
+                {
+                  "pre_tokenizer": {{preTokenizer}},
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WordScoringVocab}}
+                  }
+                }
+                """;
+
+            Assert.Equal(expectedTokens, JsonUnigramTokens(json, text));
+        }
+
+        [Fact]
+        public void CreateFromTokenizerJsonNonBooleanSplitThrows()
+        {
+            // Hugging Face tokenizers only accepts a boolean or null Metaspace 'split'.
+            string json = """
+                {
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    "vocab": [["<unk>", 0.0], ["a", -1.0]]
+                  },
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": "true" }
+                }
+                """;
+
+            using Stream stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+            Assert.Throws<InvalidDataException>(() =>
+                SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false));
+        }
+
         [Fact]
         public void CreateFromVocabNoSpecialTokensTest()
         {
