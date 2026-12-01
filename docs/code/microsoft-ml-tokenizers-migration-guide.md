@@ -23,7 +23,7 @@ This guide provides general guidance on how to migrate from various tokenizer li
 
 This section shows how to get the same token IDs in .NET as the Hugging Face `transformers` and `tokenizers` Python packages. The examples need `Microsoft.ML.Tokenizers` 3.0 or later.
 
-`Microsoft.ML.Tokenizers` has no equivalent of `AutoTokenizer.from_pretrained`. It doesn't download files from the Hugging Face Hub or detect which tokenizer a model uses. Instead, you download the tokenizer files from the model repository and create the matching tokenizer, as shown below. A factory that does this for you is tracked in [#7735](https://github.com/dotnet/machinelearning/issues/7735).
+`Microsoft.ML.Tokenizers` has no equivalent of `AutoTokenizer.from_pretrained`. It doesn't download files from the Hugging Face Hub or detect which tokenizer a model uses. Instead, you download the tokenizer files from the model repository and create the matching tokenizer, as shown below.
 
 ### Choose the tokenizer
 
@@ -34,7 +34,6 @@ Check which tokenizer class the model uses. In Python, `type(AutoTokenizer.from_
 | `BertTokenizer` (for example, BERT and MiniLM models) | `WordPiece` | `BertTokenizer` | `vocab.txt` |
 | `GPT2Tokenizer`, `RobertaTokenizer`, and other BPE tokenizers with a `ByteLevel` pre-tokenizer | `BPE` | `BpeTokenizer` | `vocab.json`, `merges.txt` |
 | `GPT2Tokenizer` for GPT-2 | `BPE` | `TiktokenTokenizer` | None. Install the `Microsoft.ML.Tokenizers.Data.Gpt2` package. |
-| `CodeGenTokenizer` (CodeGen and Phi-2) | `BPE` | `CodeGenTokenizer`, `Phi2Tokenizer` | `vocab.json`, `merges.txt` |
 | `LlamaTokenizer` (Llama 2 and models that use its tokenizer, such as TinyLlama) | `BPE` | `LlamaTokenizer` | `tokenizer.model` |
 | `T5Tokenizer`, `XLMRobertaTokenizer`, and other SentencePiece Unigram tokenizers | `Unigram` | `SentencePieceTokenizer` | `tokenizer.json` |
 
@@ -42,7 +41,7 @@ There's no equivalent for `WordLevel` tokenizers. If a model doesn't include the
 
 ### Examples
 
-The examples assume that the files are in the current directory. Each example gives the same IDs as `tokenizer(text)["input_ids"]` in Python for the model it names, except where a note says otherwise.
+The examples assume that the files are in the current directory. They give the same IDs as `tokenizer(text)["input_ids"]` in Python for the model they name, but some text can give different IDs, so [check the results](#check-the-results) for the text that your app uses.
 
 #### BERT
 
@@ -112,7 +111,7 @@ IReadOnlyList<int> ids = tokenizer.EncodeToIds("Hello, world!"); // [15496, 11, 
 
 - Always set `PreTokenizer` when `ByteLevel` is `true`. Otherwise, spaces and line breaks are dropped. Pass the special tokens to the pre-tokenizer too, so that it keeps them whole.
 - Hugging Face can remove the space next to some added tokens, such as the space before RoBERTa's `<mask>`. `BpeTokenizer` keeps that space, so the IDs differ next to those tokens.
-- Use `BpeTokenizer` rather than `EnglishRobertaTokenizer` for these models. `EnglishRobertaTokenizer` doesn't always produce the same IDs. For example, it gives different IDs for accented characters and drops CJK characters and emoji.
+- Use `BpeTokenizer` rather than `EnglishRobertaTokenizer` for these models, because `EnglishRobertaTokenizer` doesn't always give the same IDs.
 
 #### T5 and XLM-RoBERTa
 
@@ -129,9 +128,8 @@ SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJso
 IReadOnlyList<int> ids = tokenizer.EncodeToIds("Hello, world!"); // T5: [8774, 6, 296, 55, 1]
 ```
 
-- Load `tokenizer.json` rather than the SentencePiece model file. XLM-RoBERTa's `sentencepiece.bpe.model` gives different IDs, and T5's `spiece.model` can't be loaded ([#7756](https://github.com/dotnet/machinelearning/issues/7756)).
-- A run of characters that aren't in the vocabulary gives one `<unk>` for each character, while Hugging Face gives a single `<unk>` ([#7859](https://github.com/dotnet/machinelearning/issues/7859)).
-- `CreateFromTokenizerJson` doesn't read the `decoder` section ([#7660](https://github.com/dotnet/machinelearning/issues/7660)) and doesn't apply the templates for pairs of texts. Its API documentation lists the settings that it reads.
+- Load `tokenizer.json` rather than the SentencePiece model file. For example, XLM-RoBERTa's `sentencepiece.bpe.model` gives different IDs.
+- `CreateFromTokenizerJson` doesn't read every setting in `tokenizer.json`. For example, it doesn't apply the templates for pairs of texts. Its API documentation lists the settings that it reads.
 
 #### Llama 2
 
@@ -149,20 +147,6 @@ IReadOnlyList<int> ids = tokenizer.EncodeToIds("Hello, world!"); // [1, 15043, 2
 
 For text that starts with spaces or comes right after a special token, `transformers` and `tokenizers` don't always give the same IDs for Llama 2 tokenizers. Compare such text with the package that you use in Python.
 
-#### CodeGen and Phi-2
-
-```csharp
-using Microsoft.ML.Tokenizers;
-
-// Salesforce/codegen-350M-mono. For microsoft/phi-2, call Phi2Tokenizer.Create instead.
-using Stream vocab = File.OpenRead("vocab.json");
-using Stream merges = File.OpenRead("merges.txt");
-
-CodeGenTokenizer tokenizer = CodeGenTokenizer.Create(vocab, merges);
-
-IReadOnlyList<int> ids = tokenizer.EncodeToIds("Hello, world!"); // [15496, 11, 995, 0]
-```
-
 ### Common operations
 
 | `transformers` | `Microsoft.ML.Tokenizers` |
@@ -171,15 +155,8 @@ IReadOnlyList<int> ids = tokenizer.EncodeToIds("Hello, world!"); // [15496, 11, 
 | `add_special_tokens=False` | `BertTokenizer`: `EncodeToIds(text, addSpecialTokens: false)`<br>`SentencePieceTokenizer` and `LlamaTokenizer`: `EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: false)`<br>`BpeTokenizer`: don't set `BeginningOfSentenceToken` and `EndOfSentenceToken` |
 | `tokenize(text)`, `return_offsets_mapping=True` | `EncodeToTokens(text, out string? normalizedText)` returns each token's `Value` and `Offset`. When `normalizedText` isn't `null`, the offsets refer to it rather than to `text`. |
 | `decode(ids, skip_special_tokens=True)` | `SentencePieceTokenizer` and `LlamaTokenizer`: `Decode(ids)`<br>`BpeTokenizer`: `Decode(ids, considerSpecialTokens: false)`<br>`BertTokenizer`: `Decode(ids, skipSpecialTokens: true)`<br>Spaces around punctuation can differ from Hugging Face. |
-| `truncation=True, max_length=n` | `BertTokenizer`: `EncodeToIds(text, n, out _, out _)`<br>Other tokenizers drop the end token, such as `</s>`, when they cut the text. See the example after this table. |
+| `truncation=True, max_length=n` | `BertTokenizer`: `EncodeToIds(text, n, out _, out _)`<br>Other tokenizers drop the end token, such as `</s>`, when they cut the text. |
 | `padding`, `attention_mask`, `return_tensors` | No equivalent. Create these arrays from the IDs. |
-
-For a `SentencePieceTokenizer` that adds `</s>`, this function keeps room for it, like `truncation=True`:
-
-```csharp
-static List<int> EncodeWithTruncation(SentencePieceTokenizer tokenizer, string text, int maxLength) =>
-    [.. tokenizer.EncodeToIds(text, addBeginningOfSentence: true, addEndOfSentence: false, maxLength - 1, out _, out _), tokenizer.EndOfSentenceId];
-```
 
 ### Models with only tokenizer.json
 
@@ -232,12 +209,14 @@ static BpeTokenizer CreateByteLevelBpeTokenizer(string path, string? beginningOf
     JsonElement root = json.RootElement;
     JsonElement model = root.GetProperty("model");
     JsonElement preTokenizer = root.GetProperty("pre_tokenizer");
+    JsonElement addedTokens = root.GetProperty("added_tokens");
 
-    // Fail rather than return a tokenizer that gives different IDs.
+    // Fail rather than return a tokenizer that gives different results.
     if (root.GetProperty("normalizer").ValueKind != JsonValueKind.Null ||
         preTokenizer.ValueKind != JsonValueKind.Object ||
         preTokenizer.GetProperty("type").GetString() != "ByteLevel" ||
-        preTokenizer.GetProperty("add_prefix_space").GetBoolean())
+        preTokenizer.GetProperty("add_prefix_space").GetBoolean() ||
+        addedTokens.EnumerateArray().Any(token => !token.GetProperty("special").GetBoolean()))
     {
         throw new NotSupportedException("Only GPT-2 style byte-level BPE files are supported.");
     }
@@ -251,7 +230,7 @@ static BpeTokenizer CreateByteLevelBpeTokenizer(string path, string? beginningOf
         .ToList();
 
     // Hugging Face finds the added tokens in the text before it splits the text.
-    Dictionary<string, int> specialTokens = root.GetProperty("added_tokens").EnumerateArray()
+    Dictionary<string, int> specialTokens = addedTokens.EnumerateArray()
         .ToDictionary(token => token.GetProperty("content").GetString()!, token => token.GetProperty("id").GetInt32());
 
     Regex byteLevelPattern = new(@"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+");
@@ -268,7 +247,7 @@ static BpeTokenizer CreateByteLevelBpeTokenizer(string path, string? beginningOf
 }
 ```
 
-This function only reads files like GPT-2's, which have a `ByteLevel` pre-tokenizer and no normalizer. If `pre_tokenizer` is a `Sequence` of `Split` and `ByteLevel` steps, as in DeepSeek-R1, split the text with the `Split` patterns instead of the GPT-2 pattern and combine them with `CompositePreTokenizer`. `CreateBpeTokenizerFromJson` in [BpeTests.cs](../../test/Microsoft.ML.Tokenizers.Tests/BpeTests.cs) shows how. `BpeTokenizer` has no options for `byte_fallback`, `ignore_merges`, or the `lstrip` and `rstrip` settings of added tokens, so compare the IDs with Hugging Face when a file uses them.
+This function only reads files like GPT-2's, which have a `ByteLevel` pre-tokenizer, no normalizer, and only special tokens in `added_tokens`. It throws for an added token that isn't special: `BpeTokenizer` would treat it as a special token, so `Decode(ids, considerSpecialTokens: false)` would remove it, while Hugging Face keeps it. If `pre_tokenizer` is a `Sequence` of `Split` and `ByteLevel` steps, as in DeepSeek-R1, split the text with the `Split` patterns instead of the GPT-2 pattern and combine them with `CompositePreTokenizer`. `CreateBpeTokenizerFromJson` in [BpeTests.cs](../../test/Microsoft.ML.Tokenizers.Tests/BpeTests.cs) shows how. `BpeTokenizer` has no options for `byte_fallback`, `ignore_merges`, or the `lstrip` and `rstrip` settings of added tokens, so compare the IDs with Hugging Face when a file uses them.
 
 ### Check the results
 
@@ -280,5 +259,3 @@ from transformers import AutoTokenizer
 tokenizer = AutoTokenizer.from_pretrained("google-bert/bert-base-uncased")
 print(tokenizer("Hello, world!")["input_ids"])  # [101, 7592, 1010, 2088, 999, 102]
 ```
-
-Known differences are tracked in the [open Tokenizers issues](https://github.com/dotnet/machinelearning/issues?q=is%3Aissue%20is%3Aopen%20label%3Aarea-Tokenizers).
