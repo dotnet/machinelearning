@@ -637,7 +637,8 @@ namespace Microsoft.ML.Data
 
             public override void FillValues(TRow row)
             {
-                Ch.Check(Position >= 0, Strings.CannotFillValuesTheCursorIsNotActive);
+                if (Position < 0)
+                    throw Ch.Except(Strings.CannotFillValuesTheCursorIsNotActive);
                 base.FillValues(row);
             }
 

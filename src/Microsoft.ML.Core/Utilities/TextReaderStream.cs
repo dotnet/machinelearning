@@ -148,8 +148,10 @@ namespace Microsoft.ML.Internal.Utilities
         public override int Read(byte[] buffer, int offset, int count)
         {
             Contracts.CheckValue(buffer, nameof(buffer));
-            Contracts.CheckParam(0 <= offset && offset <= buffer.Length, nameof(offset), Strings.InvalidForThisSizedArray);
-            Contracts.CheckParam(0 <= count && count <= buffer.Length - offset, nameof(count), Strings.InvalidForThisSizedArray);
+            if (offset < 0 || offset > buffer.Length)
+                throw Contracts.ExceptParam(nameof(offset), Strings.InvalidForThisSizedArray);
+            if (count < 0 || count > buffer.Length - offset)
+                throw Contracts.ExceptParam(nameof(count), Strings.InvalidForThisSizedArray);
             int readCount = 0;
             while (readCount < count)
             {

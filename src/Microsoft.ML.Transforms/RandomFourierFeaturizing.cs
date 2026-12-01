@@ -548,7 +548,8 @@ namespace Microsoft.ML.Transforms
             private void TransformFeatures(in VBuffer<float> src, ref VBuffer<float> dst, TransformInfo transformInfo,
                 AlignedArray featuresAligned, AlignedArray productAligned)
             {
-                Host.Check(src.Length == transformInfo.SrcDim, Strings.ColumnDoesNotHaveTheExpectedDimensionality);
+                if (src.Length != transformInfo.SrcDim)
+                    throw Host.Except(Strings.ColumnDoesNotHaveTheExpectedDimensionality);
 
                 float scale;
                 int newDstLength;

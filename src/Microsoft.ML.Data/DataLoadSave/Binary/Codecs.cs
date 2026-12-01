@@ -324,7 +324,8 @@ namespace Microsoft.ML.Data.IO
 
                 public override void Write(in ReadOnlyMemory<char> value)
                 {
-                    Contracts.Check(_builder != null, Strings.WriterWasAlreadyCommitted);
+                    if (_builder == null)
+                        throw Contracts.Except(Strings.WriterWasAlreadyCommitted);
                     _builder.AppendMemory(value);
                     _boundaries.Add(_builder.Length);
                 }
@@ -375,7 +376,8 @@ namespace Microsoft.ML.Data.IO
 
                 public override void MoveNext()
                 {
-                    Contracts.Check(++_index < _entries, Strings.ReaderAlreadyReadAllValues);
+                    if (++_index >= _entries)
+                        throw Contracts.Except(Strings.ReaderAlreadyReadAllValues);
                 }
 
                 public override void Get(ref ReadOnlyMemory<char> value)
@@ -735,7 +737,8 @@ namespace Microsoft.ML.Data.IO
                 public override void MoveNext()
                 {
                     Contracts.Assert(!_disposed);
-                    Contracts.Check(++_index < _entries, Strings.ReaderAlreadyReadAllValues);
+                    if (++_index >= _entries)
+                        throw Contracts.Except(Strings.ReaderAlreadyReadAllValues);
                 }
 
                 public override void Get(ref DateTimeOffset value)
@@ -905,7 +908,8 @@ namespace Microsoft.ML.Data.IO
 
                 public override void Write(in VBuffer<T> value)
                 {
-                    Contracts.Check(_valuesStream != null, Strings.WriterAlreadyCommitted);
+                    if (_valuesStream == null)
+                        throw Contracts.Except(Strings.WriterAlreadyCommitted);
                     if (FixedLength)
                     {
                         if (value.Length != _size)

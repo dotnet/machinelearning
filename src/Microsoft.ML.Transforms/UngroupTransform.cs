@@ -638,7 +638,8 @@ namespace Microsoft.ML.Transforms
                     (ref T value) =>
                     {
                         // This delegate can be called from within MoveNext, so our own IsGood is not yet set.
-                        Ch.Check(Input.Position >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (Input.Position < 0)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
 
                         Ch.Assert(cachedPosition <= Input.Position);
                         if (cachedPosition < Input.Position)

@@ -249,7 +249,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref TValue val) =>
                     {
-                        Ch.Check(Position >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (Position < 0)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         if (_currentSourceIndex != capturedSourceIndex)
                         {
                             Ch.Assert(0 <= _currentSourceIndex && _currentSourceIndex < Sources.Length);
@@ -336,7 +337,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (!IsGood)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         idGetters[_currentSourceIndex](ref val);
                         val = val.Combine(new DataViewRowId((ulong)_currentSourceIndex, 0));
                     };
@@ -348,7 +350,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref TValue val) =>
                     {
-                        Ch.Check(Position >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (Position < 0)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         Ch.Assert(0 <= _currentSourceIndex && _currentSourceIndex < Sources.Length);
 
                         var rowCursor = _cursorSet[_currentSourceIndex];

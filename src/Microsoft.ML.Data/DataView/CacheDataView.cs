@@ -492,7 +492,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref TValue value) =>
                     {
-                        Ch.Check(Position >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (Position < 0)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         cache.Fetch((int)_index.GetIndex(), ref value);
                     };
             }
@@ -542,7 +543,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Ch.Check(Position >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (Position < 0)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         val = new DataViewRowId((ulong)Position, 0);
                     };
             }
@@ -774,7 +776,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Contracts.Check(_curr >= 0, Strings.CannotCallIDGetterInCurrentState);
+                        if (_curr < 0)
+                            throw Contracts.Except(Strings.CannotCallIDGetterInCurrentState);
                         val = new DataViewRowId((ulong)_curr, 0);
                     };
             }
@@ -839,7 +842,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Contracts.Check(_curr >= 0, Strings.CannotCallIDGetterInCurrentState);
+                        if (_curr < 0)
+                            throw Contracts.Except(Strings.CannotCallIDGetterInCurrentState);
                         val = new DataViewRowId((ulong)_perm[_curr], 0);
                     };
             }
@@ -975,7 +979,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Contracts.Check(_curr >= 0, Strings.CannotCallIDGetterInCurrentState);
+                        if (_curr < 0)
+                            throw Contracts.Except(Strings.CannotCallIDGetterInCurrentState);
                         val = new DataViewRowId((ulong)_curr, 0);
                     };
             }
@@ -1081,7 +1086,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Contracts.Check(_curr >= 0, Strings.CannotCallIDGetterInCurrentState);
+                        if (_curr < 0)
+                            throw Contracts.Except(Strings.CannotCallIDGetterInCurrentState);
                         val = new DataViewRowId((ulong)_perm[_curr], 0);
                     };
             }

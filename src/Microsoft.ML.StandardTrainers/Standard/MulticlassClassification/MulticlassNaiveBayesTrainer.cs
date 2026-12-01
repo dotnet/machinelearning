@@ -595,7 +595,8 @@ namespace Microsoft.ML.Trainers
 
         private void Map(in VBuffer<float> src, ref VBuffer<float> dst)
         {
-            Host.Check(src.Length == _featureCount, Strings.InvalidNumberOfFeaturesPassed);
+            if (src.Length != _featureCount)
+                throw Host.Except(Strings.InvalidNumberOfFeaturesPassed);
 
             var srcValues = src.GetValues();
             var srcIndices = src.GetIndices();

@@ -273,7 +273,8 @@ namespace Microsoft.ML.Trainers
                 editor.Values[c] += mult;
             }
 
-            Contracts.Check(FloatUtils.IsFinite(datumLoss), Strings.DataContainBadValues);
+            if (!FloatUtils.IsFinite(datumLoss))
+                throw Contracts.Except(Strings.DataContainBadValues);
             return weight * datumLoss;
         }
 
@@ -781,7 +782,8 @@ namespace Microsoft.ML.Trainers
 
         private void PredictCore(in VBuffer<float> src, ref VBuffer<float> dst)
         {
-            Host.Check(src.Length == NumberOfFeatures, Strings.SrcLengthShouldEqualTheNumberOfFeatures);
+            if (src.Length != NumberOfFeatures)
+                throw Host.Except(Strings.SrcLengthShouldEqualTheNumberOfFeatures);
             var weights = Weights;
             if (!src.IsDense)
                 weights = DensifyWeights();

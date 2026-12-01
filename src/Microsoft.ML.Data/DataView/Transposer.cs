@@ -376,7 +376,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref VBuffer<T> dst) =>
                     {
-                        Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (!IsGood)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         if (!valid)
                         {
                             var currentColumn = _view.Schema[_col];
@@ -508,7 +509,8 @@ namespace Microsoft.ML.Data
             /// </summary>
             private void EnsureValid()
             {
-                Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                if (!IsGood)
+                    throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                 Ch.Assert(_slotCurr >= 0);
                 if (_colStored == _colCurr)
                     return;
@@ -693,7 +695,8 @@ namespace Microsoft.ML.Data
 
             private void Getter(ref VBuffer<T> dst)
             {
-                Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                if (!IsGood)
+                    throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                 EnsureValid();
                 Ch.Assert(0 <= _slotCurr && _slotCurr < Utils.Size(_cbuff) && _cbuff[_slotCurr].Buffer.Length == _len);
                 _cbuff[_slotCurr].Buffer.CopyTo(ref dst);
@@ -1510,7 +1513,8 @@ namespace Microsoft.ML.Data
 
                 private void GetId(ref DataViewRowId id)
                 {
-                    Ch.Check(_slotCursor.SlotIndex >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                    if (_slotCursor.SlotIndex < 0)
+                        throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                     id = new DataViewRowId((ulong)_slotCursor.SlotIndex, 0);
                 }
 
@@ -1565,7 +1569,8 @@ namespace Microsoft.ML.Data
 
             private void GetId(ref DataViewRowId id)
             {
-                Ch.Check(_slotCursor.SlotIndex >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                if (_slotCursor.SlotIndex < 0)
+                    throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                 id = new DataViewRowId((ulong)_slotCursor.SlotIndex, 0);
             }
 

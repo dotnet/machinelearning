@@ -179,7 +179,8 @@ namespace Microsoft.ML.Data
 
             protected override TRow GetCurrentRowObject()
             {
-                Host.Check(Position >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                if (Position < 0)
+                    throw Host.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                 return _value;
             }
         }
@@ -649,7 +650,8 @@ namespace Microsoft.ML.Data
                         return
                             (ref DataViewRowId val) =>
                             {
-                                Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                                if (!IsGood)
+                                    throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                                 val = new DataViewRowId((ulong)Position, 0);
                             };
                     }
@@ -658,7 +660,8 @@ namespace Microsoft.ML.Data
                         return
                             (ref DataViewRowId val) =>
                             {
-                                Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                                if (!IsGood)
+                                    throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                                 val = new DataViewRowId((ulong)Index, 0);
                             };
                     }
@@ -666,7 +669,8 @@ namespace Microsoft.ML.Data
 
                 protected override TRow GetCurrentRowObject()
                 {
-                    Ch.Check(0 <= Position && Position < _data.Count, Strings.ValuesUnavailableOutsideCursorPosition);
+                    if (Position < 0 || Position >= _data.Count)
+                        throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                     return _data[Index];
                 }
 
@@ -722,7 +726,8 @@ namespace Microsoft.ML.Data
                     return
                         (ref DataViewRowId val) =>
                         {
-                            Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                            if (!IsGood)
+                                throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                             val = new DataViewRowId((ulong)Position, 0);
                         };
                 }
@@ -790,7 +795,8 @@ namespace Microsoft.ML.Data
                     return
                         (ref DataViewRowId val) =>
                         {
-                            Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                            if (!IsGood)
+                                throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                             val = new DataViewRowId((ulong)Position, 0);
                         };
                 }

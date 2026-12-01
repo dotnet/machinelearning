@@ -451,7 +451,8 @@ namespace Microsoft.ML.Transforms
             {
                 return (ref long value) =>
                 {
-                    Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                    if (!IsGood)
+                        throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                     value = Input.Position;
                 };
             }
@@ -470,7 +471,8 @@ namespace Microsoft.ML.Transforms
             {
                 return (ref float value) =>
                 {
-                    Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                    if (!IsGood)
+                        throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                     Ch.Assert(!_bindings.UseCounter[iinfo]);
                     EnsureValue(ref _lastCounters[iinfo], ref _values[iinfo], _rngs[iinfo]);
                     value = _values[iinfo];

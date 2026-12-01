@@ -131,7 +131,8 @@ namespace Microsoft.ML.Data.DataView
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Ch.Check(IsGood, Strings.CannotCallIDGetterInCurrentState);
+                        if (!IsGood)
+                            throw Ch.Except(Strings.CannotCallIDGetterInCurrentState);
                         val = new DataViewRowId((ulong)Position, 0);
                     };
             }

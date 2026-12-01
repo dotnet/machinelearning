@@ -206,7 +206,8 @@ namespace Microsoft.ML.Transforms
                         if (cols[i].Type is VectorDataViewType)
                         {
                             vectorGetters[i](ref srcBuffer);
-                            _host.Check(srcBuffer.Length == cols[i].Type.GetVectorSize(), Strings.ValueCountMismatch);
+                            if (srcBuffer.Length != cols[i].Type.GetVectorSize())
+                                throw _host.Except(Strings.ValueCountMismatch);
                             IncrementVec(builder, i, ref srcBuffer, (uint)labelKey);
                         }
                         else

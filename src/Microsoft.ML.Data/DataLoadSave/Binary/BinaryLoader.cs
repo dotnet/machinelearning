@@ -1661,7 +1661,8 @@ namespace Microsoft.ML.Data.IO
 
                 private void Get(ref T value)
                 {
-                    Ectx.Check(_curr != null, Strings.ValuesUnavailableOutsideCursorPosition);
+                    if (_curr == null)
+                        throw Ectx.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                     long src = _curr.RowIndexLim - _remaining - 1;
                     _mapper(in src, ref value);
                 }
@@ -1950,7 +1951,8 @@ namespace Microsoft.ML.Data.IO
 
                 private void Get(ref T value)
                 {
-                    Contracts.Check(_curr != null, Strings.ValuesUnavailableOutsideCursorPosition);
+                    if (_curr == null)
+                        throw Contracts.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                     _curr.Reader.Get(ref value);
                 }
 
@@ -2063,7 +2065,8 @@ namespace Microsoft.ML.Data.IO
                     return
                         (ref DataViewRowId val) =>
                         {
-                            Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                            if (!IsGood)
+                                throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                             val = new DataViewRowId((ulong)Position, 0);
                         };
                 }
@@ -2082,7 +2085,8 @@ namespace Microsoft.ML.Data.IO
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (!IsGood)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         long pos = Position;
                         if (pos >= firstPositionToCorrect)
                             pos += correction;

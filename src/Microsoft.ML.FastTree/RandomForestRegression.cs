@@ -71,7 +71,8 @@ namespace Microsoft.ML.Trainers.FastTree
             /// </summary>
             public float GetQuantile(float p)
             {
-                Contracts.CheckParam(0 <= p && p <= 1, nameof(p), Strings.QuantileProbabilityOutOfRange);
+                if (p < 0 || p > 1)
+                    throw Contracts.ExceptParam(nameof(p), Strings.QuantileProbabilityOutOfRange);
 
                 if (_data.Length == 0)
                     return float.NaN;

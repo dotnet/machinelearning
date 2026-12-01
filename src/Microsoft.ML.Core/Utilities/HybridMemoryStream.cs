@@ -153,14 +153,16 @@ namespace Microsoft.ML.Internal.Utilities
         private void EnsureOverflow()
         {
             AssertInvariants();
-            Contracts.Check(!_disposed, Strings.StreamAlreadyDisposed);
+            if (_disposed)
+                throw Contracts.Except(Strings.StreamAlreadyDisposed);
             if (_overflowStream != null)
                 return;
             Contracts.Assert(_memStream != null);
             // MemoryStreams return that they cannot read when they are closed.
             // The only way that stream would be closed is if we ourselves have
             // been closed.
-            Contracts.Check(_memStream.CanRead, Strings.AttemptToPerformOperationOnClosedStream);
+            if (!_memStream.CanRead)
+                throw Contracts.Except(Strings.AttemptToPerformOperationOnClosedStream);
 
             string overflowPath = Path.GetTempFileName();
             _overflowStream = new FileStream(overflowPath, FileMode.Open, FileAccess.ReadWrite,
@@ -184,9 +186,11 @@ namespace Microsoft.ML.Internal.Utilities
 
         public override void SetLength(long value)
         {
-            Contracts.CheckParam(0 <= value, nameof(value), Strings.CannotBeNegative);
+            if (value < 0)
+                throw Contracts.ExceptParam(nameof(value), Strings.CannotBeNegative);
             AssertInvariants();
-            Contracts.Check(!_disposed, Strings.StreamAlreadyDisposed);
+            if (_disposed)
+                throw Contracts.Except(Strings.StreamAlreadyDisposed);
             if (value > _overflowBoundary)
                 EnsureOverflow();
             MyStream.SetLength(value);
@@ -196,21 +200,24 @@ namespace Microsoft.ML.Internal.Utilities
         public override long Seek(long offset, SeekOrigin origin)
         {
             AssertInvariants();
-            Contracts.Check(!_disposed, Strings.StreamAlreadyDisposed);
+            if (_disposed)
+                throw Contracts.Except(Strings.StreamAlreadyDisposed);
             return MyStream.Seek(offset, origin);
         }
 
         public override int Read(byte[] buffer, int offset, int count)
         {
             AssertInvariants();
-            Contracts.Check(!_disposed, Strings.StreamAlreadyDisposed);
+            if (_disposed)
+                throw Contracts.Except(Strings.StreamAlreadyDisposed);
             return MyStream.Read(buffer, offset, count);
         }
 
         public override void Write(byte[] buffer, int offset, int count)
         {
             AssertInvariants();
-            Contracts.Check(!_disposed, Strings.StreamAlreadyDisposed);
+            if (_disposed)
+                throw Contracts.Except(Strings.StreamAlreadyDisposed);
             Contracts.CheckValue(buffer, nameof(buffer));
             Contracts.CheckParam(0 <= offset && offset <= buffer.Length, nameof(offset));
             Contracts.CheckParam(0 <= count && count <= buffer.Length - offset, nameof(count));
@@ -223,14 +230,16 @@ namespace Microsoft.ML.Internal.Utilities
         public override int ReadByte()
         {
             AssertInvariants();
-            Contracts.Check(!_disposed, Strings.StreamAlreadyDisposed);
+            if (_disposed)
+                throw Contracts.Except(Strings.StreamAlreadyDisposed);
             return MyStream.ReadByte();
         }
 
         public override void WriteByte(byte value)
         {
             AssertInvariants();
-            Contracts.Check(!_disposed, Strings.StreamAlreadyDisposed);
+            if (_disposed)
+                throw Contracts.Except(Strings.StreamAlreadyDisposed);
             if (IsMemory && _memStream.Position >= _overflowBoundary)
                 EnsureOverflow();
             MyStream.WriteByte(value);

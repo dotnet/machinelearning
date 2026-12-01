@@ -614,7 +614,8 @@ namespace Microsoft.ML.Transforms
                     (ref VBuffer<float> dst) =>
                     {
                         getSrc(ref src);
-                        Host.Check(src.Length == cslotSrc, Strings.InvalidColumnSize);
+                        if (src.Length != cslotSrc)
+                            throw Host.Except(Strings.InvalidColumnSize);
                         FillValues(model, ref src, ref dst, cslotDst);
                     };
                 return del;

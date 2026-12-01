@@ -70,14 +70,16 @@ namespace Microsoft.ML.Internal.Utilities
         {
             get
             {
-                Contracts.CheckParam(0 <= index && index < _length, nameof(index), Strings.IndexOutOfRange);
+                if (index < 0 || index >= _length)
+                    throw Contracts.ExceptParam(nameof(index), Strings.IndexOutOfRange);
                 int bI = (int)(index >> BlockSizeBits);
                 int idx = (int)(index & BlockSizeMinusOne);
                 return _entries[bI][idx];
             }
             set
             {
-                Contracts.CheckParam(0 <= index && index < _length, nameof(index), Strings.IndexOutOfRange);
+                if (index < 0 || index >= _length)
+                    throw Contracts.ExceptParam(nameof(index), Strings.IndexOutOfRange);
                 int bI = (int)(index >> BlockSizeBits);
                 int idx = (int)(index & BlockSizeMinusOne);
                 _entries[bI][idx] = value;
@@ -122,7 +124,8 @@ namespace Microsoft.ML.Internal.Utilities
         public void ApplyAt(long index, Visitor manip)
         {
             Contracts.CheckValue(manip, nameof(manip));
-            Contracts.CheckParam(0 <= index && index < _length, nameof(index), Strings.IndexOutOfRange);
+            if (index < 0 || index >= _length)
+                throw Contracts.ExceptParam(nameof(index), Strings.IndexOutOfRange);
             int bI = (int)(index >> BlockSizeBits);
             int idx = (int)(index & BlockSizeMinusOne);
             manip(index, ref _entries[bI][idx]);
@@ -135,8 +138,10 @@ namespace Microsoft.ML.Internal.Utilities
         public void ApplyRange(long min, long lim, Visitor manip)
         {
             Contracts.CheckValue(manip, nameof(manip));
-            Contracts.CheckParam(min >= 0, nameof(min), Strings.SpecifiedMinimumIndexMustBeNonNegative);
-            Contracts.CheckParam(lim <= _length, nameof(lim), Strings.LimitIndexExceedsArrayLength);
+            if (min < 0)
+                throw Contracts.ExceptParam(nameof(min), Strings.SpecifiedMinimumIndexMustBeNonNegative);
+            if (lim > _length)
+                throw Contracts.ExceptParam(nameof(lim), Strings.LimitIndexExceedsArrayLength);
             if (min >= lim)
                 return;
 
@@ -162,8 +167,10 @@ namespace Microsoft.ML.Internal.Utilities
         /// </summary>
         public void FillRange(long min, long lim, T value)
         {
-            Contracts.CheckParam(min >= 0, nameof(min), Strings.SpecifiedMinimumIndexMustBeNonNegative);
-            Contracts.CheckParam(lim <= _length, nameof(lim), Strings.LimitIndexExceedsArrayLength);
+            if (min < 0)
+                throw Contracts.ExceptParam(nameof(min), Strings.SpecifiedMinimumIndexMustBeNonNegative);
+            if (lim > _length)
+                throw Contracts.ExceptParam(nameof(lim), Strings.LimitIndexExceedsArrayLength);
             if (min >= lim)
                 return;
 
@@ -208,8 +215,10 @@ namespace Microsoft.ML.Internal.Utilities
         /// </summary>
         public void Resize(long newLength)
         {
-            Contracts.CheckParam(newLength >= 0, nameof(newLength), Strings.SpecifiedNewSizeMustBeNonNegative);
-            Contracts.CheckParam(newLength <= MaxSize, nameof(newLength), Strings.SpecifiedNewSizeIsTooLarge);
+            if (newLength < 0)
+                throw Contracts.ExceptParam(nameof(newLength), Strings.SpecifiedNewSizeMustBeNonNegative);
+            if (newLength > MaxSize)
+                throw Contracts.ExceptParam(nameof(newLength), Strings.SpecifiedNewSizeIsTooLarge);
 
             if (newLength == _length)
                 return;

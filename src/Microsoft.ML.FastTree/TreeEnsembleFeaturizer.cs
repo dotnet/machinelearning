@@ -338,7 +338,8 @@ namespace Microsoft.ML.Data
 
                 private void EnsureCachedPosition()
                 {
-                    _ectx.Check(_input.Position >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                    if (_input.Position < 0)
+                        throw _ectx.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                     if (_cachedPosition != _input.Position)
                     {
                         _featureGetter(ref _src);

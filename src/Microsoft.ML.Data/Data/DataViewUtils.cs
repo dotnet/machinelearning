@@ -969,7 +969,8 @@ namespace Microsoft.ML.Data
 
                     protected override void Getter(ref VBuffer<T> value)
                     {
-                        Contracts.Check(_index < _count, Strings.CursorNotInValidState);
+                        if (_index >= _count)
+                            throw Contracts.Except(Strings.CursorNotInValidState);
                         Values[_index].CopyTo(ref value);
                     }
                 }
@@ -983,7 +984,8 @@ namespace Microsoft.ML.Data
 
                     protected override void Getter(ref T value)
                     {
-                        Contracts.Check(_index < _count, Strings.CursorNotInValidState);
+                        if (_index >= _count)
+                            throw Contracts.Except(Strings.CursorNotInValidState);
                         value = Values[_index];
                     }
                 }
@@ -1233,7 +1235,8 @@ namespace Microsoft.ML.Data
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Ch.Check(_icursor >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (_icursor < 0)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         idGetters[_icursor](ref val);
                     };
             }
@@ -1259,7 +1262,8 @@ namespace Microsoft.ML.Data
                 ValueGetter<T> mine =
                     (ref T value) =>
                     {
-                        Ch.Check(_icursor >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (_icursor < 0)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         getters[_icursor](ref value);
                     };
                 return mine;

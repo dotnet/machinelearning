@@ -161,7 +161,8 @@ namespace Microsoft.ML.Internal.Utilities
 
         public void Sample()
         {
-            Contracts.Check(!_locked, Strings.CannotContinueToSampleAfterLockHasBeenCalled);
+            if (_locked)
+                throw Contracts.Except(Strings.CannotContinueToSampleAfterLockHasBeenCalled);
 
             _numSampled++;
 

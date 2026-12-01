@@ -70,7 +70,8 @@ namespace Microsoft.ML.Trainers
             {
                 get
                 {
-                    Contracts.CheckParam(0 <= index && index < Count, nameof(index), Strings.OutOfRange);
+                    if (index < 0 || index >= Count)
+                        throw Contracts.ExceptParam(nameof(index), Strings.OutOfRange);
                     float value = 0;
                     _pred.Weight.GetItemOrDefault(index, ref value);
                     return value;

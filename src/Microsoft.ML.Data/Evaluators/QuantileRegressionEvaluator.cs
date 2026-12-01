@@ -169,7 +169,8 @@ namespace Microsoft.ML.Data
 
                 private void AddCustomLoss(float weight, in VBuffer<Double> loss)
                 {
-                    Contracts.Check(loss.Length == TotalL1Loss.Length, Strings.VectorsMustHaveTheSameDimensionality);
+                    if (loss.Length != TotalL1Loss.Length)
+                        throw Contracts.Except(Strings.VectorsMustHaveTheSameDimensionality);
 
                     var totalLossEditor = VBufferEditor.CreateFromBuffer(ref TotalLoss);
 

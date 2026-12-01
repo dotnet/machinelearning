@@ -358,7 +358,8 @@ namespace Microsoft.ML.Transforms
                 _getter =
                     (ref Single value) =>
                     {
-                        Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (!IsGood)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         value = _value;
                     };
             }
@@ -391,7 +392,8 @@ namespace Microsoft.ML.Transforms
                 _getter =
                     (ref Double value) =>
                     {
-                        Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (!IsGood)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         value = _value;
                     };
             }
@@ -427,7 +429,8 @@ namespace Microsoft.ML.Transforms
                 _getter =
                     (ref T dst) =>
                     {
-                        Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (!IsGood)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         dst = _value;
                     };
                 bool identity;

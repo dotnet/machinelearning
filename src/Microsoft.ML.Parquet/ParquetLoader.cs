@@ -543,7 +543,8 @@ namespace Microsoft.ML.Data
 
                 return (ref TValue value) =>
                 {
-                    Ch.Check(Position >= 0, Strings.ValuesUnavailableOutsideCursorPosition);
+                    if (Position < 0)
+                        throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                     TSource val = (TSource)_columnValues[activeIdx][_curDataSetRow];
                     valueConverter(in val, ref value);
                 };
@@ -613,7 +614,8 @@ namespace Microsoft.ML.Data
                    (ref DataViewRowId val) =>
                    {
                        // Unique row id consists of Position of cursor (how many times MoveNext has been called), and position in file
-                       Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                       if (!IsGood)
+                           throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                        val = new DataViewRowId((ulong)(_readerOptions.Offset + _curDataSetRow), 0);
                    };
             }

@@ -845,7 +845,8 @@ namespace Microsoft.ML.Data.IO
                 return
                     (ref DataViewRowId val) =>
                     {
-                        Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                        if (!IsGood)
+                            throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                         val = new DataViewRowId((ulong)Position, 0);
                     };
             }

@@ -201,7 +201,8 @@ namespace Microsoft.ML.Trainers.FastTree
 
         private void Map(in VBuffer<float> features, ref float response)
         {
-            Host.CheckParam(features.Length == _numInputFeatures, nameof(features), Strings.BadLengthOfInput);
+            if (features.Length != _numInputFeatures)
+                throw Host.ExceptParam(nameof(features), Strings.BadLengthOfInput);
 
             double value = Bias;
             var featuresValues = features.GetValues();

@@ -470,7 +470,8 @@ namespace Microsoft.ML.Data
 
                 private void Getter(ref ReadOnlyMemory<char> val)
                 {
-                    Ch.Check(IsGood, Strings.CannotCallGetterWithCursorInItsCurrentState);
+                    if (!IsGood)
+                        throw Ch.Except(Strings.CannotCallGetterWithCursorInItsCurrentState);
                     Ch.Assert(_isActive);
                     val = _text;
                 }
@@ -491,7 +492,8 @@ namespace Microsoft.ML.Data
                     return
                         (ref DataViewRowId val) =>
                         {
-                            Ch.Check(IsGood, Strings.CannotCallIDGetterInCurrentState);
+                            if (!IsGood)
+                                throw Ch.Except(Strings.CannotCallIDGetterInCurrentState);
                             val = new DataViewRowId((ulong)Position, 0);
                         };
                 }

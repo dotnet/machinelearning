@@ -289,7 +289,8 @@ namespace Microsoft.ML.Data
                         return
                             (ref DataViewRowId val) =>
                             {
-                                Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                                if (!IsGood)
+                                    throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                                 val = new DataViewRowId((ulong)Position, 0);
                             };
                     }
@@ -298,7 +299,8 @@ namespace Microsoft.ML.Data
                         return
                             (ref DataViewRowId val) =>
                             {
-                                Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                                if (!IsGood)
+                                    throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                                 val = new DataViewRowId((ulong)MappedIndex(), 0);
                             };
                     }
@@ -333,7 +335,8 @@ namespace Microsoft.ML.Data
                     return
                         (ref TValue value) =>
                         {
-                            Ch.Check(IsGood, Strings.ValuesUnavailableOutsideCursorPosition);
+                            if (!IsGood)
+                                throw Ch.Except(Strings.ValuesUnavailableOutsideCursorPosition);
                             columnValue.CopyOut(MappedIndex(), ref value);
                         };
                 }
