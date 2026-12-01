@@ -138,7 +138,7 @@ namespace Microsoft.Data.Analysis
                 case ArrowTypeId.Time64:
 
                 default:
-                    throw new NotImplementedException($"{fieldType.Name}");
+                    throw new NotImplementedException(string.Format(Strings.ArrowTypeConversionNotImplemented, fieldType.Name));
             }
 
             if (dataFrameColumn != null)
