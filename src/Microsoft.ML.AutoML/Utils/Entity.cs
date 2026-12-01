@@ -54,7 +54,7 @@ namespace Microsoft.ML.AutoML
             }
             else
             {
-                throw new Exception(Strings.NotImplemented);
+                throw new NotImplementedException();
             }
         }
 

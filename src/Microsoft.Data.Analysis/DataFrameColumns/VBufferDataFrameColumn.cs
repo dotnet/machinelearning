@@ -83,7 +83,7 @@ namespace Microsoft.Data.Analysis
         {
             if (rowIndex >= Length)
             {
-                throw new ArgumentOutOfRangeException(Strings.IndexIsGreaterThanColumnLength, nameof(rowIndex));
+                throw new ArgumentOutOfRangeException(nameof(rowIndex), Strings.IndexIsGreaterThanColumnLength);
             }
 
             return (int)(rowIndex / MaxCapacity);
@@ -205,7 +205,7 @@ namespace Microsoft.Data.Analysis
             }
             else
             {
-                throw new IndexOutOfRangeException(nameof(row));
+                throw new IndexOutOfRangeException(Strings.IndexIsGreaterThanColumnLength);
             }
         }
 

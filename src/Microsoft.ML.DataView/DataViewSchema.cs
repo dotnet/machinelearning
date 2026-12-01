@@ -221,7 +221,7 @@ namespace Microsoft.ML
             public ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
                 if (column.Index >= _getters.Length)
-                    throw new ArgumentException(nameof(column));
+                    throw new ArgumentException(Strings.ColumnIndexIsOutsideTheRangeOfAvailableGetters, nameof(column));
                 var typedGetter = _getters[column.Index] as ValueGetter<TValue>;
                 if (typedGetter == null)
                 {

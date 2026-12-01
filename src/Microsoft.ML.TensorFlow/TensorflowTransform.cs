@@ -554,7 +554,7 @@ namespace Microsoft.ML.Transforms
 
                     var type = inputSchema[_inputColIndices[i]].Type;
                     if (type is VectorDataViewType vecType && vecType.Size == 0)
-                        throw Host.Except(Strings.VariableLengthInputColumnsNotSupported);
+                        throw Host.ExceptNotSupp(Strings.VariableLengthInputColumnsNotSupported);
 
                     _isInputVector[i] = type is VectorDataViewType;
                     var expectedType = Tf2MlNetType(_parent.TFInputTypes[i]);

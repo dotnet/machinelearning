@@ -196,10 +196,6 @@
     <value>index {0} occurred after {1}</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/Dataset/SparseIntArray.cs:135.</comment>
   </data>
-  <data name="IndexOutOfRange" xml:space="preserve">
-    <value>Index out of range.</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/GamModelParameters.cs:275. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamModelParameters.cs:287. Exception or validation message. Source: src/Microsoft.ML.FastTree/GamModelParameters.cs:325.</comment>
-  </data>
   <data name="InitScoreCountMismatch" xml:space="preserve">
     <value>The length of initScores do not match the length of training set</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/Training/ScoreTracker.cs:69.</comment>
@@ -515,10 +511,6 @@
   <data name="ValuesUnavailableOutsideCursorPosition" xml:space="preserve">
     <value>Values cannot be fetched at this time. This method was called either before the first call to MoveNext, or at any point after that method returned false.</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/TreeEnsembleFeaturizer.cs:341.</comment>
-  </data>
-  <data name="Weights_9A129038" xml:space="preserve">
-    <value>weights</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.FastTree/RandomForestRegression.cs:57.</comment>
   </data>
   <data name="WhenCombiningAuxiliaryDataTheTypesOfElementsMustMatch" xml:space="preserve">
     <value>When combining auxiliary data, the types of elements must match. Distinct types {0} detected for data named {1}</value>

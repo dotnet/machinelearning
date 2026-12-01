@@ -86,7 +86,9 @@ public sealed class SchemaShape : IReadOnlyList<SchemaShape.Column>
         [BestFriend]
         internal bool IsCompatibleWith(Column source)
         {
-            Contracts.Check(source.IsValid, nameof(source));
+            if (!source.IsValid)
+                throw Contracts.ExceptParam(nameof(source), Strings.SourceColumnMustBeValid);
+
             if (Name != source.Name)
                 return false;
             if (Kind != source.Kind)
