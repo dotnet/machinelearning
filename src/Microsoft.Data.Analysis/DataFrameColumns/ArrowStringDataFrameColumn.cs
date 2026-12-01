@@ -527,10 +527,8 @@ namespace Microsoft.Data.Analysis
         /// <inheritdoc/>
         public ArrowStringDataFrameColumn FillNulls(string value, bool inPlace = false)
         {
-            if (value == null)
-            {
-                throw new ArgumentNullException(nameof(value));
-            }
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
+
             if (inPlace)
             {
                 /* For now throw an exception if inPlace = true. Need to investigate if Apache Arrow
