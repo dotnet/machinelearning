@@ -39,7 +39,9 @@ namespace Microsoft.ML.Data
         /// </summary>
         public override bool IsColumnActive(DataViewSchema.Column column)
         {
-            Ch.CheckParam(column.Index < _bindings.ColumnCount, nameof(column), Strings.ColumnIndexMustBeLessThanTheNumberOfBoundColumns);
+            if (column.Index >= _bindings.ColumnCount)
+                throw Ch.ExceptParam(nameof(column), Strings.ColumnIndexMustBeLessThanTheNumberOfBoundColumns);
+
             bool isSrc;
             int srcColumnIndex = _bindings.MapColumnIndex(out isSrc, column.Index);
             return isSrc && Input.IsColumnActive(Schema[srcColumnIndex]);
@@ -54,7 +56,9 @@ namespace Microsoft.ML.Data
         /// <param name="column"> is the output column whose getter should be returned.</param>
         public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
         {
-            Ch.CheckParam(IsColumnActive(column), nameof(column), Strings.ColumnMustBeActive);
+            if (!IsColumnActive(column))
+                throw Ch.ExceptParam(nameof(column), Strings.ColumnMustBeActive);
+
             bool isSrc;
             var index = _bindings.MapColumnIndex(out isSrc, column.Index);
             Ch.Assert(isSrc);
