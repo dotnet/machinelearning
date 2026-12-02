@@ -22,6 +22,30 @@ namespace Microsoft.ML.Tokenizers.Tests
             return vocabFile;
         }
 
+        [Theory]
+        [InlineData(false, 3, 8)]
+        [InlineData(true, 2, 9)]
+        public void TestTokenCountIndicesHonorPreTokenization(bool fromEnd, int maxTokenCount, int expectedIndex)
+        {
+            string vocabFile = CreateVocabFile(_vocabTokens);
+            try
+            {
+                WordPieceTokenizer tokenizer = WordPieceTokenizer.Create(vocabFile);
+                const string text = "unwanted running";
+
+                int count;
+                int index = fromEnd
+                    ? tokenizer.GetIndexByTokenCountFromEnd(text, maxTokenCount, out _, out count, considerPreTokenization: true, considerNormalization: false)
+                    : tokenizer.GetIndexByTokenCount(text, maxTokenCount, out _, out count, considerPreTokenization: true, considerNormalization: false);
+                Assert.Equal(expectedIndex, index);
+                Assert.Equal(maxTokenCount, count);
+            }
+            finally
+            {
+                File.Delete(vocabFile);
+            }
+        }
+
         [Fact]
         public void TestCreation()
         {

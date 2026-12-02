@@ -616,7 +616,7 @@ namespace Microsoft.ML.Tokenizers
             IEnumerable<(int Offset, int Length)>? splits = InitializeForEncoding(
                                                                 text,
                                                                 textSpan,
-                                                                settings.ConsiderNormalization,
+                                                                settings.ConsiderPreTokenization,
                                                                 settings.ConsiderNormalization,
                                                                 _normalizer,
                                                                 _preTokenizer,
