@@ -11,13 +11,14 @@ updates:
     schedule:
       interval: "weekly"
     groups:
-      # The ignore rules below leave only test, sample and build tooling packages, so bundle all of
-      # their version updates, including major ones, into a single weekly PR. If one update breaks
-      # the build, drop it with the "@dependabot ignore" commands listed in that PR.
+      # The ignore rules below leave only test, sample and build tooling packages, so put all of
+      # their minor and patch updates into a single weekly PR. Major updates still come as separate
+      # PRs because they often need code changes or newer versions of packages we ship.
       test-and-tooling:
         applies-to: version-updates
         patterns:
           - "*"
+        update-types: ["minor", "patch"]
     ignore:
       # Nightly runs refresh these test placeholders before testing. Maintain usable baseline
       # versions for initial restore/manual use.
