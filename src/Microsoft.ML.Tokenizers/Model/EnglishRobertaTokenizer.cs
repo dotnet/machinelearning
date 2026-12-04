@@ -834,7 +834,7 @@ namespace Microsoft.ML.Tokenizers
                 byte[] bytes = ArrayPool<byte>.Shared.Rent(128);
                 int byteCount = 0;
                 int pendingIds = 0;
-                Span<char> buffer = destination;
+                Span<char> remainingBuffer = destination;
                 try
                 {
                     foreach (int id in ids)
@@ -866,13 +866,13 @@ namespace Microsoft.ML.Tokenizers
                         }
 
                         string decoded = Encoding.UTF8.GetString(bytes, 0, byteCount);
-                        if (decoded.Length > buffer.Length)
+                        if (decoded.Length > remainingBuffer.Length)
                         {
                             return OperationStatus.DestinationTooSmall;
                         }
 
-                        decoded.AsSpan().CopyTo(buffer);
-                        buffer = buffer.Slice(decoded.Length);
+                        decoded.AsSpan().CopyTo(remainingBuffer);
+                        remainingBuffer = remainingBuffer.Slice(decoded.Length);
                         charsWritten += decoded.Length;
                         idsConsumed += pendingIds;
                         pendingIds = 0;
@@ -884,12 +884,12 @@ namespace Microsoft.ML.Tokenizers
                         // Decode matches the string overload and replaces a truncated
                         // final UTF-8 sequence with U+FFFD.
                         string decoded = Encoding.UTF8.GetString(bytes, 0, byteCount);
-                        if (decoded.Length > buffer.Length)
+                        if (decoded.Length > remainingBuffer.Length)
                         {
                             return OperationStatus.DestinationTooSmall;
                         }
 
-                        decoded.AsSpan().CopyTo(buffer);
+                        decoded.AsSpan().CopyTo(remainingBuffer);
                         charsWritten += decoded.Length;
                         idsConsumed += pendingIds;
                     }
