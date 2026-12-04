@@ -804,6 +804,32 @@ namespace Microsoft.ML.Tokenizers.Tests
         }
 
         [Fact]
+        public void TestTokenLimitWithMultibyteCharacterOverlaps()
+        {
+            TiktokenTokenizer tokenizer = TiktokenTokenizer.CreateForEncoding("o200k_base");
+            string text = new string('\u179A', 600);
+
+            int index = tokenizer.GetIndexByTokenCount(text, 2, out _, out int reportedTokenCount);
+            int prefixTokenCount = tokenizer.CountTokens(text.AsSpan(0, index));
+            Assert.True(prefixTokenCount <= 2, $"The prefix token count {prefixTokenCount} exceeds the budget.");
+            Assert.Equal(prefixTokenCount, reportedTokenCount);
+
+            var ids = new List<int>();
+            for (int start = 0; start < text.Length;)
+            {
+                IReadOnlyList<int> chunkIds = tokenizer.EncodeToIds(text.AsSpan(start), 50, out _, out int charsConsumed);
+                Assert.True(charsConsumed > 0, "Encoding did not make progress.");
+                Assert.True(chunkIds.Count <= 50, $"The chunk token count {chunkIds.Count} exceeds the budget.");
+                Assert.True(tokenizer.CountTokens(text.AsSpan(start, charsConsumed)) <= 50, "The consumed chunk exceeds the token budget.");
+
+                ids.AddRange(chunkIds);
+                start += charsConsumed;
+            }
+
+            Assert.Equal(text, tokenizer.Decode(ids));
+        }
+
+        [Fact]
         public void TestPhi4SpecialCases()
         {
             string text = $"{IMStart}Hello{IMSep} World{IMEnd}<|dummy_85|>";
