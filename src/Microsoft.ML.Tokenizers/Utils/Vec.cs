@@ -76,11 +76,6 @@ namespace Microsoft.ML.Tokenizers
 
         public void RemoveAll(Predicate<T> match)
         {
-            if (match is null)
-            {
-                throw new ArgumentNullException(nameof(match));
-            }
-
             int writeIndex = 0;
             while (writeIndex < _count && !match(_buffer![writeIndex]))
             {
