@@ -16,12 +16,6 @@ endif()
 # headers
 include_directories(${ONEDAL_DEVEL_PATH}/include)
 
-if(WIN32)
-    add_compile_options(/wd4996)
-    add_compile_options(/wd4477)
-    add_compile_options(/wd4267)
-endif()
-
 set(SOURCES OneDalAlgorithms.cpp)
 add_library(OneDalNative SHARED ${SOURCES} ${RESOURCES})
 if (MSVC AND NOT MSVC_VERSION LESS 1900)
