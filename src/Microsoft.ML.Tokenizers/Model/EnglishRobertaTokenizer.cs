@@ -618,7 +618,7 @@ namespace Microsoft.ML.Tokenizers
 
             int firstToken = tokens.Count - maxTokens;
             // Keep all byte tokens belonging to a source character together.
-            while (firstToken > 0 &&
+            while (firstToken > 0 && firstToken < tokens.Count &&
                 tokens[firstToken - 1].Offset.End.Value > tokens[firstToken].Offset.Start.Value)
             {
                 firstToken++;
@@ -829,19 +829,77 @@ namespace Microsoft.ML.Tokenizers
 
             if (FilterUnsupportedChars)
             {
-                int[] allIds = ids.ToArray();
-                string decoded = Decode(allIds);
-                if (decoded.Length > destination.Length)
+                idsConsumed = 0;
+                charsWritten = 0;
+                byte[] bytes = ArrayPool<byte>.Shared.Rent(128);
+                int byteCount = 0;
+                int pendingIds = 0;
+                Span<char> buffer = destination;
+                try
                 {
-                    idsConsumed = 0;
-                    charsWritten = 0;
-                    return OperationStatus.DestinationTooSmall;
-                }
+                    foreach (int id in ids)
+                    {
+                        if (MapIdToToken(id) is string token)
+                        {
+                            if (bytes.Length - byteCount < token.Length)
+                            {
+                                Helpers.ArrayPoolGrow(ref bytes, byteCount + token.Length);
+                            }
 
-                decoded.AsSpan().CopyTo(destination);
-                idsConsumed = allIds.Length;
-                charsWritten = decoded.Length;
-                return OperationStatus.Done;
+                            for (int i = 0; i < token.Length; i++)
+                            {
+                                bytes[byteCount++] = (byte)token[i];
+                            }
+                        }
+
+                        pendingIds++;
+                        if (byteCount == 0)
+                        {
+                            idsConsumed += pendingIds;
+                            pendingIds = 0;
+                            continue;
+                        }
+
+                        if (EndsInsideUtf8Char(bytes.AsSpan(0, byteCount)))
+                        {
+                            continue;
+                        }
+
+                        string decoded = Encoding.UTF8.GetString(bytes, 0, byteCount);
+                        if (decoded.Length > buffer.Length)
+                        {
+                            return OperationStatus.DestinationTooSmall;
+                        }
+
+                        decoded.AsSpan().CopyTo(buffer);
+                        buffer = buffer.Slice(decoded.Length);
+                        charsWritten += decoded.Length;
+                        idsConsumed += pendingIds;
+                        pendingIds = 0;
+                        byteCount = 0;
+                    }
+
+                    if (byteCount > 0)
+                    {
+                        // Decode matches the string overload and replaces a truncated
+                        // final UTF-8 sequence with U+FFFD.
+                        string decoded = Encoding.UTF8.GetString(bytes, 0, byteCount);
+                        if (decoded.Length > buffer.Length)
+                        {
+                            return OperationStatus.DestinationTooSmall;
+                        }
+
+                        decoded.AsSpan().CopyTo(buffer);
+                        charsWritten += decoded.Length;
+                        idsConsumed += pendingIds;
+                    }
+
+                    return OperationStatus.Done;
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(bytes);
+                }
             }
 
             Span<char> buffer = destination;
@@ -867,6 +925,31 @@ namespace Microsoft.ML.Tokenizers
             }
 
             return OperationStatus.Done;
+        }
+
+        private static bool EndsInsideUtf8Char(ReadOnlySpan<byte> bytes)
+        {
+            int start = bytes.Length - 1;
+            int continuationCount = 0;
+            while (start >= 0 && (bytes[start] & 0xC0) == 0x80 && continuationCount < 3)
+            {
+                start--;
+                continuationCount++;
+            }
+
+            if (start < 0)
+            {
+                return false;
+            }
+
+            byte lead = bytes[start];
+            int expectedLength = lead < 0x80 ? 1
+                : (lead & 0xE0) == 0xC0 ? 2
+                : (lead & 0xF0) == 0xE0 ? 3
+                : (lead & 0xF8) == 0xF0 ? 4
+                : 1;
+
+            return bytes.Length - start < expectedLength;
         }
 
         /// <summary>

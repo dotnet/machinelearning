@@ -347,12 +347,60 @@ namespace Microsoft.ML.Tokenizers.Tests
         }
 
         [Theory]
-        [InlineData("\uD800")]
-        [InlineData("\uDC00")]
-        [InlineData("a\uD800b")]
-        [InlineData("a\uDC00b")]
-        public void TestTokenizerReplacesUnpairedSurrogates(string text)
+        [InlineData("음악을 들으면서")]
+        [InlineData("He😁llo")]
+        [InlineData("日本語のテキスト")]
+        public void TestReverseTokenLimitKeepsCharactersTogether(string text)
         {
+            Tokenizer tokenizer = GetRobertaTokenizer();
+            int totalTokens = tokenizer.CountTokens(text);
+
+            for (int limit = 1; limit < totalTokens; limit++)
+            {
+                int index = tokenizer.GetIndexByTokenCountFromEnd(text, limit, out _, out int tokenCount);
+                Assert.True(tokenCount <= limit);
+                Assert.Equal(tokenCount, tokenizer.CountTokens(text.Substring(index)));
+            }
+        }
+
+        [Theory]
+        [InlineData("Hello Berta")]
+        [InlineData("음악을 들으면서")]
+        [InlineData("He😁llo Ber😁ta")]
+        public void TestDecodeToSpanResumesFromIdsConsumed(string text)
+        {
+            Tokenizer tokenizer = GetRobertaTokenizer();
+            int[] ids = tokenizer.EncodeToIds(text).ToArray();
+            char[] destination = new char[6];
+            StringBuilder decoded = new StringBuilder();
+            int start = 0;
+
+            while (true)
+            {
+                OperationStatus status = tokenizer.Decode(ids.Skip(start), destination, out int idsConsumed, out int charsWritten);
+                decoded.Append(destination, 0, charsWritten);
+                start += idsConsumed;
+                if (status == OperationStatus.Done)
+                {
+                    break;
+                }
+
+                Assert.Equal(OperationStatus.DestinationTooSmall, status);
+                Assert.True(idsConsumed > 0, "Decoding must make progress when returning DestinationTooSmall.");
+            }
+
+            Assert.Equal(text, decoded.ToString());
+        }
+
+        [Theory]
+        [InlineData("", 0xD800, "")]
+        [InlineData("", 0xDC00, "")]
+        [InlineData("a", 0xD800, "b")]
+        [InlineData("a", 0xDC00, "b")]
+        public void TestTokenizerReplacesUnpairedSurrogates(string prefix, int surrogate, string suffix)
+        {
+            // xUnit serializes lone surrogates as U+FFFD, so construct them in the test.
+            string text = prefix + (char)surrogate + suffix;
             Tokenizer tokenizer = GetRobertaTokenizer();
             string replacementFallbackText = Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(text));
 
