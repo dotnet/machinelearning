@@ -766,19 +766,10 @@ namespace Microsoft.ML.Tokenizers.Tests
             for (int tokenCount = 1; tokenCount <= ids.Length; tokenCount++)
             {
                 int length = GPT4.GetIndexByTokenCount(text, tokenCount, out _, out int count);
-                Assert.True(count <= ids.Length);
+                Assert.True(count <= tokenCount);
+                Assert.Equal(count, GPT4.CountTokens(text.AsSpan(0, length)));
 
-                if (count < tokenCount)
-                {
-                    Assert.True(count < ids.Length - 1);
-                    Assert.True(offsets[count + 1].Index < offsets[count].Index + offsets[count].Length);
-                }
-
-                if (count > 0)
-                {
-                    Assert.Equal(offsets[count - 1].Index + offsets[count - 1].Length, length);
-                }
-                else
+                if (count == 0)
                 {
                     Assert.Equal(0, length);
                 }
@@ -807,26 +798,34 @@ namespace Microsoft.ML.Tokenizers.Tests
         public void TestTokenLimitWithMultibyteCharacterOverlaps()
         {
             TiktokenTokenizer tokenizer = TiktokenTokenizer.CreateForEncoding("o200k_base");
-            string text = new string('\u179A', 600);
 
-            int index = tokenizer.GetIndexByTokenCount(text, 2, out _, out int reportedTokenCount);
-            int prefixTokenCount = tokenizer.CountTokens(text.AsSpan(0, index));
-            Assert.True(prefixTokenCount <= 2, $"The prefix token count {prefixTokenCount} exceeds the budget.");
-            Assert.Equal(prefixTokenCount, reportedTokenCount);
-
-            var ids = new List<int>();
-            for (int start = 0; start < text.Length;)
+            foreach (char repeatedChar in new[] { '\u179A', '\u10D0' })
             {
-                IReadOnlyList<int> chunkIds = tokenizer.EncodeToIds(text.AsSpan(start), 50, out _, out int charsConsumed);
-                Assert.True(charsConsumed > 0, "Encoding did not make progress.");
-                Assert.True(chunkIds.Count <= 50, $"The chunk token count {chunkIds.Count} exceeds the budget.");
-                Assert.True(tokenizer.CountTokens(text.AsSpan(start, charsConsumed)) <= 50, "The consumed chunk exceeds the token budget.");
+                string text = new string(repeatedChar, 600);
 
-                ids.AddRange(chunkIds);
-                start += charsConsumed;
+                int index = tokenizer.GetIndexByTokenCount(text, 2, out _, out int reportedTokenCount);
+                int prefixTokenCount = tokenizer.CountTokens(text.AsSpan(0, index));
+                Assert.True(prefixTokenCount <= 2, $"The prefix token count {prefixTokenCount} exceeds the budget.");
+                Assert.Equal(prefixTokenCount, reportedTokenCount);
+
+                foreach (bool considerPreTokenization in new[] { true, false })
+                {
+                    var ids = new List<int>();
+                    for (int start = 0; start < text.Length;)
+                    {
+                        IReadOnlyList<int> chunkIds = tokenizer.EncodeToIds(text.AsSpan(start), 50, out _, out int charsConsumed, considerPreTokenization);
+                        Assert.True(charsConsumed > 0, "Encoding did not make progress.");
+                        Assert.True(chunkIds.Count <= 50, $"The chunk token count {chunkIds.Count} exceeds the budget.");
+                        Assert.True(tokenizer.CountTokens(text.AsSpan(start, charsConsumed), considerPreTokenization) <= 50, "The consumed chunk exceeds the token budget.");
+                        Assert.Equal(text.Substring(start, charsConsumed), tokenizer.Decode(chunkIds));
+
+                        ids.AddRange(chunkIds);
+                        start += charsConsumed;
+                    }
+
+                    Assert.Equal(text, tokenizer.Decode(ids));
+                }
             }
-
-            Assert.Equal(text, tokenizer.Decode(ids));
         }
 
         [Fact]
