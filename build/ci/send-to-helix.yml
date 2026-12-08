@@ -12,6 +12,7 @@ parameters:
   TestTargetFramework: ''
   HelixConfiguration: ''                 # optional -- additional property attached to a job
   EnableXUnitReporter: true              # optional -- true enables XUnit result reporting to Mission Control
+  EnableAzurePipelinesReporter: true     # optional -- true creates Azure DevOps test runs for Helix results
   WaitForWorkItemCompletion: true        # optional -- true will make the task wait until work items have been completed and fail the build if work items fail. False is "fire and forget."
   HelixBaseUri: 'https://helix.dot.net' # optional -- sets the Helix API base URI (allows targeting int)
   Creator: 'ML.NET'                      # optional -- if the build is external, use this to specify who is sending the job
@@ -34,6 +35,7 @@ steps:
             /p:HelixConfiguration="${{ parameters.HelixConfiguration }}"
             /p:HelixAccessToken="${{ parameters.HelixAccessToken }}"
             /p:EnableXUnitReporter=${{ parameters.EnableXUnitReporter }}
+            /p:EnableAzurePipelinesReporter=${{ parameters.EnableAzurePipelinesReporter }}
             /p:WaitForWorkItemCompletion=${{ parameters.WaitForWorkItemCompletion }}
             /p:HelixBaseUri=${{ parameters.HelixBaseUri }}
             ${{ parameters.WarnAsError }}
@@ -59,6 +61,7 @@ steps:
             /p:HelixConfiguration="${{ parameters.HelixConfiguration }}"
             /p:HelixAccessToken="${{ parameters.HelixAccessToken }}"
             /p:EnableXUnitReporter=${{ parameters.EnableXUnitReporter }}
+            /p:EnableAzurePipelinesReporter=${{ parameters.EnableAzurePipelinesReporter }}
             /p:WaitForWorkItemCompletion=${{ parameters.WaitForWorkItemCompletion }}
             /p:HelixBaseUri=${{ parameters.HelixBaseUri }}
             ${{ parameters.WarnAsError }}

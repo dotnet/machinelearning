@@ -50,6 +50,9 @@ jobs:
         hardLink: '/p:CreateHardLinksForCopyFilesToOutputDirectoryIfPossible=True /p:CreateHardLinksForCopyLocalIfPossible=True'
         arcadeCiOption: ''
       testTargetFramework: '/p:TestTargetFramework=$(_targetFramework)'
+      # Temporary workaround: System.AccessToken in fork PR builds is currently rejected (401) by the Azure DevOps
+      # test APIs, which makes Helix test submission fail. Skip Azure DevOps test reporting for fork PRs until that's fixed.
+      enableAzurePipelinesReporter: $[ne(variables['System.PullRequest.IsFork'], 'True')]
     strategy:
       matrix:
         ${{ if eq(parameters.customMatrixes, '') }}:
@@ -188,6 +191,7 @@ jobs:
               HelixTargetQueues: ${{ parameters.helixQueue }}
               Configuration: $(_configuration)
               Architecture: ${{ parameters.architecture }}
+              EnableAzurePipelinesReporter: $(enableAzurePipelinesReporter)
               ${{ if eq(parameters.buildScript, 'build.cmd') }}:
                 MsBuildScript: 'powershell $(Build.SourcesDirectory)/eng/common/msbuild.ps1 -ci'
                 WarnAsError: '-warnAsError 0'
