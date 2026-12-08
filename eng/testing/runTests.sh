@@ -59,11 +59,12 @@ fi
 
 
 
-# The helix work item should not exit with non-zero if tests ran and produced results
+# The Helix reporter normally uploads xUnit failures and expects successful work items.
+# Without it, preserve the xUnit exit code so failed tests fail the Helix work item.
 
 # The xunit console runner returns 1 when tests fail
 
-if [[ "$test_exitcode" == "1" && "$has_test_results" == "1" ]]; then
+if [[ "$test_exitcode" == "1" && "$has_test_results" == "1" && "$ML_FAIL_ON_TEST_FAILURE" != "true" ]]; then
 
   if [ -n "$HELIX_WORKITEM_PAYLOAD" ]; then
 

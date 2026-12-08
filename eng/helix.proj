@@ -106,6 +106,10 @@
       <HelixPreCommands Condition="$(IsPosixShell)">$(HelixPreCommands);export ML_TEST_DATADIR=$HELIX_CORRELATION_PAYLOAD;export MICROSOFTML_RESOURCE_PATH=$HELIX_WORKITEM_ROOT;sudo chmod -R 777 $HELIX_WORKITEM_ROOT;sudo chown -R $USER $HELIX_WORKITEM_ROOT</HelixPreCommands>
       <HelixPreCommands Condition="!$(IsPosixShell)">$(HelixPreCommands);set ML_TEST_DATADIR=%HELIX_CORRELATION_PAYLOAD%;set MICROSOFTML_RESOURCE_PATH=%HELIX_WORKITEM_ROOT%</HelixPreCommands>
 
+      <!-- Keep failed xUnit work items failing when Azure DevOps test reporting is disabled. -->
+      <HelixPreCommands Condition="'$(EnableAzurePipelinesReporter)' == 'false' And $(IsPosixShell)">$(HelixPreCommands);export ML_FAIL_ON_TEST_FAILURE=true</HelixPreCommands>
+      <HelixPreCommands Condition="'$(EnableAzurePipelinesReporter)' == 'false' And !$(IsPosixShell)">$(HelixPreCommands);set ML_FAIL_ON_TEST_FAILURE=true</HelixPreCommands>
+
       <HelixPreCommands Condition="$(IsPosixShell)">$(HelixPreCommands);export PATH=$HELIX_CORRELATION_PAYLOAD/$(DotNetCliDestination):$PATH</HelixPreCommands>
       <HelixPreCommands Condition="!$(IsPosixShell)">$(HelixPreCommands);set PATH=%HELIX_CORRELATION_PAYLOAD%\$(DotNetCliDestination)%3B%PATH%</HelixPreCommands> 
 

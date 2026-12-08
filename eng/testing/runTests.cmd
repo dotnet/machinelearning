@@ -29,12 +29,15 @@ if not %_exit_code%==0 (
     )
 )
 
-:: The helix work item should not exit with non-zero if tests ran and produced results
+:: The Helix reporter normally uploads xUnit failures and expects successful work items.
+:: Without it, preserve the xUnit exit code so failed tests fail the Helix work item.
 :: The xunit console runner returns 1 when tests fail
 if %_exit_code%==1 (
-  if %HAS_TEST_RESULTS%==1 (
-    if not "%HELIX_WORKITEM_PAYLOAD%"=="" (
-      exit /b 0
+  if not "%ML_FAIL_ON_TEST_FAILURE%"=="true" (
+    if %HAS_TEST_RESULTS%==1 (
+      if not "%HELIX_WORKITEM_PAYLOAD%"=="" (
+        exit /b 0
+      )
     )
   )
 )
