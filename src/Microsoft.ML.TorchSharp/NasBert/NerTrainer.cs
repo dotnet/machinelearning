@@ -113,6 +113,47 @@ namespace Microsoft.ML.TorchSharp.NasBert
 
         internal static bool TokenStartsWithSpace(string token) => token is null || (token.Length != 0 && token[0] == StartChar);
 
+        /// <summary>
+        /// Picks one predicted tag per word. The model input starts with the init token, so the prediction
+        /// for token i is at position i + 1. Each word gets the prediction for its first token, the token
+        /// its label is aligned to in training. A word whose first token was cut off by the 512-token limit
+        /// gets 0, which is no tag.
+        /// </summary>
+        internal static uint[] TagsPerWord(IReadOnlyList<string> tokens, IReadOnlyList<long> prediction)
+        {
+            if (tokens.Count == 0)
+            {
+                return Array.Empty<uint>();
+            }
+
+            var wordCount = 1;
+            for (var i = 0; i < tokens.Count; i++)
+            {
+                if (TokenStartsWithSpace(tokens[i]))
+                {
+                    wordCount++;
+                }
+            }
+
+            var tags = new uint[wordCount];
+            var word = 0;
+            for (var i = 0; i < tokens.Count; i++)
+            {
+                var startsWord = TokenStartsWithSpace(tokens[i]);
+                if (startsWord)
+                {
+                    word++;
+                }
+
+                if ((startsWord || i == 0) && i + 1 < prediction.Count)
+                {
+                    tags[word] = (uint)prediction[i + 1];
+                }
+            }
+
+            return tags;
+        }
+
         private protected class Trainer : NasBertTrainerBase
         {
             private const string ModelUrlString = "models/pretrained_NasBert_14M_encoder.tsm";
@@ -382,30 +423,10 @@ namespace Microsoft.ML.TorchSharp.NasBert
                 var argmax = (outputCacher as BertTensorCacher).Result.argmax(-1);
                 var prediction = argmax.ToArray<long>();
 
-                var targetIndex = 0;
-                // Figure out actual count of output tokens
-                for (var i = 0; i < encoding.Count; i++)
-                {
-                    if (NerTrainer.TokenStartsWithSpace(encoding[i].Value))
-                    {
-                        targetIndex++;
-                    }
-                }
+                var tags = NerTrainer.TagsPerWord(encoding.Select(token => token.Value).ToArray(), prediction);
 
-                var editor = VBufferEditor.Create(ref dst, targetIndex + 1);
-                var newValues = editor.Values;
-                targetIndex = 0;
-
-                newValues[targetIndex++] = (uint)prediction[0];
-
-                for (var i = 1; i < encoding.Count; i++)
-                {
-                    if (NerTrainer.TokenStartsWithSpace(encoding[i].Value))
-                    {
-                        newValues[targetIndex++] = (uint)prediction[i];
-                    }
-                }
-
+                var editor = VBufferEditor.Create(ref dst, tags.Length);
+                tags.AsSpan().CopyTo(editor.Values);
                 dst = editor.Commit();
             }
 
