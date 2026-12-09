@@ -380,8 +380,10 @@ namespace Microsoft.ML.AutoML.Test
             }
         }
 
-        [Fact]
-        public async Task AutoMLExperiment_return_current_best_trial_when_tuner_update_throws_on_cancellation_Async()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task AutoMLExperiment_return_current_best_trial_when_tuner_update_throws_on_cancellation_Async(bool cancelRunAsyncToken)
         {
             var context = new MLContext(1);
             using var cts = new CancellationTokenSource();
@@ -390,8 +392,13 @@ namespace Microsoft.ML.AutoML.Test
                 .SetRegressionMetric(RegressionMetric.RSquared)
                 .SetTrialRunner(provider => new FixedMetricTrialRunner(provider.GetRequiredService<IMetricManager>()))
                 .SetTuner(new CancelWhileUpdatingTuner(cts));
+            if (!cancelRunAsyncToken)
+            {
+                // a stop that doesn't come from RunAsync's token, standing in for the training time running out.
+                experiment.ServiceCollection.AddScoped<IStopTrainingManager>(provider => new CancellationTokenStopTrainingManager(cts.Token, null));
+            }
 
-            var result = await experiment.RunAsync(cts.Token);
+            var result = await experiment.RunAsync(cancelRunAsyncToken ? cts.Token : CancellationToken.None);
 
             Assert.True(cts.IsCancellationRequested);
             Assert.Equal(0, result.TrialSettings.TrialId);
@@ -423,47 +430,75 @@ namespace Microsoft.ML.AutoML.Test
             }
         }
 
-        [Fact]
-        public async Task AutoMLExperiment_throws_tuner_cancellation_not_caused_by_ct_Async()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task AutoMLExperiment_return_current_best_trial_when_tuner_throws_after_stop_while_proposing_Async(bool throwCancellation)
         {
             var context = new MLContext(1);
             using var stopCts = new CancellationTokenSource();
-            using var tunerCts = new CancellationTokenSource();
             var experiment = context.Auto().CreateExperiment()
                 .SetMaxModelToExplore(2)
                 .SetRegressionMetric(RegressionMetric.RSquared)
                 .SetTrialRunner(provider => new FixedMetricTrialRunner(provider.GetRequiredService<IMetricManager>()))
-                .SetTuner(new ThrowOwnCancellationWhileProposingTuner(stopCts, tunerCts));
+                .SetTuner(new ThrowWhileProposingTuner(stopCts, CreateTunerException(throwCancellation)));
             // a stop that doesn't come from RunAsync's token, standing in for the training time running out.
             experiment.ServiceCollection.AddScoped<IStopTrainingManager>(provider => new CancellationTokenStopTrainingManager(stopCts.Token, null));
 
-            var ex = await Assert.ThrowsAsync<OperationCanceledException>(() => experiment.RunAsync());
+            var result = await experiment.RunAsync();
 
-            Assert.Equal(tunerCts.Token, ex.CancellationToken);
+            Assert.True(stopCts.IsCancellationRequested);
+            Assert.Equal(0, result.TrialSettings.TrialId);
+            Assert.Equal(0.2, result.Metric);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task AutoMLExperiment_throws_tuner_exception_when_no_stop_was_requested_Async(bool throwCancellation)
+        {
+            var context = new MLContext(1);
+            var exception = CreateTunerException(throwCancellation);
+            var experiment = context.Auto().CreateExperiment()
+                .SetMaxModelToExplore(2)
+                .SetRegressionMetric(RegressionMetric.RSquared)
+                .SetTrialRunner(provider => new FixedMetricTrialRunner(provider.GetRequiredService<IMetricManager>()))
+                .SetTuner(new ThrowWhileProposingTuner(null, exception));
+
+            var thrown = await Assert.ThrowsAnyAsync<Exception>(() => experiment.RunAsync());
+
+            Assert.Same(exception, thrown);
         }
 
         /// <summary>
-        /// While proposing the second trial, requests a stop through the given stop source and then throws a cancellation
-        /// of its own, which doesn't come from the token passed to RunAsync.
+        /// Creates what a tuner throws: a cancellation of its own, which doesn't come from the token passed to RunAsync, or a failure.
         /// </summary>
-        private sealed class ThrowOwnCancellationWhileProposingTuner : ITuner
+        private static Exception CreateTunerException(bool throwCancellation)
+        {
+            return throwCancellation ? new OperationCanceledException(new CancellationToken(canceled: true)) : new InvalidOperationException("The tuner failed.");
+        }
+
+        /// <summary>
+        /// While proposing the second trial, requests a stop through the given <see cref="CancellationTokenSource"/>, if there is one,
+        /// and then throws the given exception.
+        /// </summary>
+        private sealed class ThrowWhileProposingTuner : ITuner
         {
             private readonly CancellationTokenSource _stopCts;
-            private readonly CancellationTokenSource _tunerCts;
+            private readonly Exception _exception;
 
-            public ThrowOwnCancellationWhileProposingTuner(CancellationTokenSource stopCts, CancellationTokenSource tunerCts)
+            public ThrowWhileProposingTuner(CancellationTokenSource stopCts, Exception exception)
             {
                 _stopCts = stopCts;
-                _tunerCts = tunerCts;
+                _exception = exception;
             }
 
             public Parameter Propose(TrialSettings settings)
             {
                 if (settings.TrialId == 1)
                 {
-                    _stopCts.Cancel();
-                    _tunerCts.Cancel();
-                    throw new OperationCanceledException(_tunerCts.Token);
+                    _stopCts?.Cancel();
+                    throw _exception;
                 }
 
                 return Parameter.CreateNestedParameter();

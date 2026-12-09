@@ -247,14 +247,17 @@ namespace Microsoft.ML.AutoML
                     StartedAtUtc = DateTime.UtcNow,
                 };
 
-                // a tuner that sees the caller's cancellation may throw instead of returning; finish normally so the best trial so far is still returned.
+                // a tuner may throw instead of returning, for example when it sees the stop itself. If a stop was requested, this trial
+                // won't run anyway, so like the catch around the trial below, stop and return the best trial so far.
                 try
                 {
                     var parameter = tuner.Propose(trialSettings);
                     trialSettings.Parameter = parameter;
                 }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                catch (Exception ex) when (aggregateTrainingStopManager.IsStopTrainingRequested())
                 {
+                    logger.Trace($"tuner threw while proposing trial {trialSettings.TrialId} - {ex.Message}, stop training");
+
                     break;
                 }
 
@@ -307,9 +310,10 @@ namespace Microsoft.ML.AutoML
                         {
                             tuner.Update(trialResult);
                         }
-                        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                        catch (Exception ex) when (aggregateTrainingStopManager.IsStopTrainingRequested())
                         {
-                            // the tuner saw the caller's cancellation; still record this completed trial below, then the loop stops.
+                            // training is stopping, so keep this completed trial; it's recorded below, then the loop stops.
+                            logger.Trace($"tuner threw while being updated with trial {trialSettings.TrialId} - {ex.Message}, keep the trial and stop training");
                         }
 
                         trialResultManager?.AddOrUpdateTrialResult(trialResult);
