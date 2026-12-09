@@ -1039,6 +1039,26 @@ namespace Microsoft.ML.Tokenizers.Tests
             }
         }
 
+        // .NET regex matches UTF-16 code units, so "^." removes only the first half of the emoji. The other half becomes U+FFFD, whatever
+        // steps follow, so Unicode normalization doesn't throw on it and Normalizer.Normalize gives the same text as EncodeToTokens. Hugging
+        // Face matches whole characters, so it removes the whole emoji.
+        [Theory]
+        [InlineData(null)]
+        [InlineData("""{ "type": "NFKC" }""")]
+        [InlineData("""{ "type": "Lowercase" }""")]
+        [InlineData("""{ "type": "StripAccents" }""")]
+        public void CreateFromTokenizerJsonRegexReplaceLeavesNoLoneSurrogate(string? nextStep)
+        {
+            string replace = """{ "type": "Replace", "pattern": { "Regex": "^." }, "content": "" }""";
+            string normalizer = nextStep is null ? replace : $$"""{ "type": "Sequence", "normalizers": [ {{replace}}, {{nextStep}} ] }""";
+            using Stream stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(TokenizerJson(normalizer)));
+            SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
+
+            Assert.Equal("\u2581\uFFFDa", tokenizer.Normalizer!.Normalize("\U0001F600a"));
+            tokenizer.EncodeToTokens("\U0001F600a", out string? normalizedText, addBeginningOfSentence: false, addEndOfSentence: false);
+            Assert.Equal("\u2581\uFFFDa", normalizedText);
+        }
+
         [Fact]
         public void CreateFromTokenizerJsonStripAccentsDropsAstralCombiningMark()
         {

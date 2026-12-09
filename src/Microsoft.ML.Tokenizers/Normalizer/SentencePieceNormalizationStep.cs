@@ -476,7 +476,10 @@ namespace Microsoft.ML.Tokenizers
                     // Hugging Face replaces the matched range with 'content' literally; escape '$' so Regex.Replace
                     // does not interpret it as a substitution pattern (e.g. "$0", "$&") and diverge from the reference.
                     string replacement = _content.IndexOf('$') < 0 ? _content : _content.Replace("$", "$$");
-                    return _regex.Replace(text, replacement);
+
+                    // .NET regex matches UTF-16 code units, so a match can split a surrogate pair. Replace the half that's left with U+FFFD,
+                    // so the next steps only see well-formed text.
+                    return ReplaceLoneSurrogates(_regex.Replace(text, replacement));
                 }
 
                 return string.IsNullOrEmpty(_literal) ? text : text.Replace(_literal, _content);
