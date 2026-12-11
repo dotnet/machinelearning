@@ -30,7 +30,7 @@ namespace Microsoft.ML.Tokenizers
         {
             if (cacheSize <= 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(cacheSize), "Cache size must be a positive number.");
+                throw new ArgumentOutOfRangeException(nameof(cacheSize), Strings.CacheSizeMustBeAPositiveNumber);
             }
 
             _cacheSize = cacheSize;

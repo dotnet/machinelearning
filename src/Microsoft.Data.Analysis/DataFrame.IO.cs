@@ -669,7 +669,7 @@ namespace Microsoft.Data.Analysis
 
             if (cultureInfo.NumberFormat.NumberDecimalSeparator.Equals(separator.ToString()))
             {
-                throw new ArgumentException("Decimal separator cannot match the column separator");
+                throw new ArgumentException(Strings.DecimalSeparatorCannotMatchTheColumnSeparator);
             }
 
             if (encoding is null)

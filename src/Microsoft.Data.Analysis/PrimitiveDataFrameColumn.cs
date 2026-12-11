@@ -891,7 +891,7 @@ namespace Microsoft.Data.Analysis
                 return NumberDataViewType.Double;
             }
 
-            throw new NotSupportedException("Type is " + typeof(T).Name);
+            throw new NotSupportedException(string.Format(Strings.TypeIs, typeof(T).Name));
         }
 
         protected internal override Delegate GetDataViewGetter(DataViewRowCursor cursor)

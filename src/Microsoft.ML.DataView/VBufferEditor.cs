@@ -156,9 +156,8 @@ namespace Microsoft.ML.Data
         /// </remarks>
         public VBuffer<T> CommitTruncated(int physicalValuesCount)
         {
-            Contracts.CheckParam(physicalValuesCount <= Values.Length, nameof(physicalValuesCount),
-                "Updating " + nameof(physicalValuesCount) + " during " + nameof(CommitTruncated) +
-                " cannot be greater than the original physicalValuesCount value used in " + nameof(VBufferEditor.Create) + ".");
+            if (physicalValuesCount > Values.Length)
+                throw Contracts.ExceptParam(nameof(physicalValuesCount), Strings.CommitTruncatedPhysicalValuesCountCannotIncrease);
 
             return new VBuffer<T>(_logicalLength, physicalValuesCount, _values, _indices);
         }
