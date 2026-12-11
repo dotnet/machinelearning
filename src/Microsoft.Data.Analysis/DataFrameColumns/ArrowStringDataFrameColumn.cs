@@ -335,12 +335,16 @@ namespace Microsoft.Data.Analysis
             return _offsetsBuffers[offsetsBufferIndex].Length - indexInBuffer;
         }
 
-        private int GetNullCount(long startIndex, int numberOfRows)
+        private static int GetNullCount(ReadOnlySpan<byte> nullBitmap, int startIndex, int numberOfRows)
         {
+            if (nullBitmap.IsEmpty)
+                return 0;
+
             int nullCount = 0;
-            for (long i = startIndex; i < numberOfRows; i++)
+            int endIndex = startIndex + numberOfRows;
+            for (int i = startIndex; i < endIndex; i++)
             {
-                if (!IsValid(i))
+                if ((nullBitmap[i / 8] & (1 << (i & 7))) == 0)
                     nullCount++;
             }
             return nullCount;
@@ -359,7 +363,7 @@ namespace Microsoft.Data.Analysis
             ArrowBuffer dataBuffer = new ArrowBuffer(_dataBuffers[offsetsBufferIndex].ReadOnlyBuffer);
             ArrowBuffer offsetsBuffer = new ArrowBuffer(_offsetsBuffers[offsetsBufferIndex].ReadOnlyBuffer);
             ArrowBuffer nullBuffer = new ArrowBuffer(_nullBitMapBuffers[offsetsBufferIndex].ReadOnlyBuffer);
-            int nullCount = GetNullCount(indexInBuffer, numberOfRows);
+            int nullCount = GetNullCount(nullBuffer.Span, indexInBuffer, numberOfRows);
             return new StringArray(numberOfRows, offsetsBuffer, dataBuffer, nullBuffer, nullCount, indexInBuffer);
         }
 
