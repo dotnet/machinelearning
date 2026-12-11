@@ -107,10 +107,12 @@ namespace Microsoft.Data.Analysis
 
         public GroupBy(DataFrame dataFrame, int groupByColumnIndex, IDictionary<TKey, ICollection<long>> keyToRowIndices)
         {
-            if (dataFrame.Columns.Count < groupByColumnIndex || groupByColumnIndex < 0)
-                throw new ArgumentException(nameof(groupByColumnIndex));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(groupByColumnIndex, dataFrame.Columns.Count, nameof(groupByColumnIndex));
+            ArgumentOutOfRangeException.ThrowIfNegative(groupByColumnIndex, nameof(groupByColumnIndex));
+            ArgumentNullException.ThrowIfNull(keyToRowIndices, nameof(keyToRowIndices));
+
             _groupByColumnIndex = groupByColumnIndex;
-            _keyToRowIndicesMap = keyToRowIndices ?? throw new ArgumentException(nameof(keyToRowIndices));
+            _keyToRowIndicesMap = keyToRowIndices;
             _dataFrame = dataFrame;
         }
 

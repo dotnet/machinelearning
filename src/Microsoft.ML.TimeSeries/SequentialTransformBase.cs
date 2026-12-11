@@ -411,7 +411,9 @@ namespace Microsoft.ML.Transforms.TimeSeries
             /// </summary>
             public override bool IsColumnActive(DataViewSchema.Column column)
             {
-                Ch.Check(column.Index < Schema.Count, nameof(column));
+                if (column.Index >= Schema.Count)
+                    throw Ch.ExceptParam(nameof(column), Strings.ColumnIndexMustBeLessThanTheSchemaColumnCount);
+
                 return Input.IsColumnActive(column);
             }
 
@@ -424,7 +426,9 @@ namespace Microsoft.ML.Transforms.TimeSeries
             /// <param name="column"> is the output column whose getter should be returned.</param>
             public override ValueGetter<TValue> GetGetter<TValue>(DataViewSchema.Column column)
             {
-                Ch.Check(IsColumnActive(column), nameof(column));
+                if (!IsColumnActive(column))
+                    throw Ch.ExceptParam(nameof(column), Strings.ColumnMustBeActive);
+
                 return Input.GetGetter<TValue>(column);
             }
         }

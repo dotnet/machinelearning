@@ -150,7 +150,7 @@ namespace Microsoft.ML.TensorFlow
         {
             var mlNetType = Tf2MlNetTypeOrNull(type);
             if (mlNetType == null)
-                throw new NotSupportedException(Strings.TensorFlowTypeNotSupported);
+                throw new NotSupportedException(string.Format(Strings.TensorFlowTypeNotSupported, type));
             return mlNetType;
         }
 
@@ -260,7 +260,7 @@ namespace Microsoft.ML.TensorFlow
 
         private static Session LoadTFSession(IHostEnvironment env, string exportDirSavedModel)
         {
-            Contracts.Check(env != null, nameof(env));
+            Contracts.CheckValue(env, nameof(env));
             env.CheckValue(exportDirSavedModel, nameof(exportDirSavedModel));
             return Session.LoadFromSavedModel(exportDirSavedModel);
         }
@@ -269,7 +269,7 @@ namespace Microsoft.ML.TensorFlow
         // Given a modelPath, this utility method determines if we should treat it as a SavedModel or not
         internal static bool IsSavedModel(IHostEnvironment env, string modelPath)
         {
-            Contracts.Check(env != null, nameof(env));
+            Contracts.CheckValue(env, nameof(env));
             env.CheckNonWhiteSpace(modelPath, nameof(modelPath));
             FileAttributes attr = File.GetAttributes(modelPath);
             return attr.HasFlag(FileAttributes.Directory);
@@ -283,7 +283,7 @@ namespace Microsoft.ML.TensorFlow
         /// </summary>
         internal static void CreateFolderWithAclIfNotExists(IHostEnvironment env, string folder)
         {
-            Contracts.Check(env != null, nameof(env));
+            Contracts.CheckValue(env, nameof(env));
             env.CheckNonWhiteSpace(folder, nameof(folder));
 
             //if directory exists, do nothing.
@@ -319,7 +319,7 @@ namespace Microsoft.ML.TensorFlow
 
         internal static void DeleteFolderWithRetries(IHostEnvironment env, string folder)
         {
-            Contracts.Check(env != null, nameof(env));
+            Contracts.CheckValue(env, nameof(env));
             int currentRetry = 0;
             int maxRetryCount = 10;
             using (var ch = env.Start("Delete folder"))
@@ -397,7 +397,7 @@ namespace Microsoft.ML.TensorFlow
 
         internal static Session GetSession(IHostEnvironment env, string modelPath, bool metaGraph = false)
         {
-            Contracts.Check(env != null, nameof(env));
+            Contracts.CheckValue(env, nameof(env));
             if (IsSavedModel(env, modelPath))
             {
                 env.CheckUserArg(Directory.Exists(modelPath), nameof(modelPath));

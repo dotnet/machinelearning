@@ -479,7 +479,7 @@ namespace Microsoft.ML.AutoML
                 BinaryClassificationMetric.NegativePrecision => metrics.NegativePrecision,
                 BinaryClassificationMetric.NegativeRecall => metrics.NegativeRecall,
                 BinaryClassificationMetric.F1Score => metrics.F1Score,
-                _ => throw new NotImplementedException(string.Format(Strings.IsNotSupported, metric)),
+                _ => throw new NotSupportedException(string.Format(Strings.IsNotSupported, metric)),
             };
         }
     }
