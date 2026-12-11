@@ -99,6 +99,7 @@ namespace Microsoft.ML.Transforms.Text
         }
 
         private const uint VerTfIdfSupported = 0x00010002;
+        private const uint VerUseAllLengthsSupported = 0x00010004;
 
         internal const string LoaderSignature = "NgramTransform";
         internal const string Summary = "Produces a bag of counts of n-grams (sequences of consecutive values of length 1-n) in a given vector of keys. "
@@ -112,8 +113,9 @@ namespace Microsoft.ML.Transforms.Text
                 modelSignature: "NGRAMTRN",
                 // verWrittenCur: 0x00010001, // Initial
                 // verWrittenCur: 0x00010002, // Add support for TF-IDF
-                verWrittenCur: 0x00010003, // Get rid of writing float size in model context
-                verReadableCur: 0x00010003,
+                // verWrittenCur: 0x00010003, // Get rid of writing float size in model context
+                verWrittenCur: 0x00010004, // Save UseAllLengths so ONNX export after a reload writes the correct min_gram_length
+                verReadableCur: 0x00010004,
                 verWeCanReadBack: 0x00010001,
                 loaderSignature: LoaderSignature,
                 loaderAssemblyName: typeof(NgramExtractingTransformer).Assembly.FullName);
@@ -139,7 +141,7 @@ namespace Microsoft.ML.Transforms.Text
                 NonEmptyLevels = new bool[NgramLength];
             }
 
-            public TransformInfo(ModelLoadContext ctx, bool readWeighting)
+            public TransformInfo(ModelLoadContext ctx, bool readWeighting, bool readUseAllLengths)
             {
                 Contracts.AssertValue(ctx);
 
@@ -148,6 +150,7 @@ namespace Microsoft.ML.Transforms.Text
                 // int: SkipLength
                 // int: Weighting Criteria (if readWeighting == true)
                 // bool[NgramLength]: NonEmptyLevels
+                // byte: UseAllLengths (if readUseAllLengths == true)
 
                 NgramLength = ctx.Reader.ReadInt32();
                 Contracts.CheckDecode(0 < NgramLength && NgramLength <= NgramBufferBuilder.MaxSkipNgramLength);
@@ -159,6 +162,18 @@ namespace Microsoft.ML.Transforms.Text
                     Weighting = (NgramExtractingEstimator.WeightingCriteria)ctx.Reader.ReadInt32();
                 Contracts.CheckDecode(Enum.IsDefined(typeof(NgramExtractingEstimator.WeightingCriteria), Weighting));
                 NonEmptyLevels = ctx.Reader.ReadBoolArray(NgramLength);
+                if (readUseAllLengths)
+                {
+                    UseAllLengths = ctx.Reader.ReadBoolByte();
+                }
+                else
+                {
+                    // Models written before UseAllLengths was saved do not record it. The pool
+                    // only contains n-grams shorter than NgramLength when all lengths were
+                    // used, so recover the setting from the saved levels. When no shorter
+                    // level is present, min_gram_length makes no difference to the output.
+                    UseAllLengths = NonEmptyLevels.Take(NgramLength - 1).Any(level => level);
+                }
             }
 
             internal void Save(ModelSaveContext ctx)
@@ -170,6 +185,7 @@ namespace Microsoft.ML.Transforms.Text
                 // int: SkipLength
                 // int: Weighting Criteria
                 // bool[NgramLength]: NonEmptyLevels
+                // byte: UseAllLengths
 
                 Contracts.Assert(0 < NgramLength && NgramLength <= NgramBufferBuilder.MaxSkipNgramLength);
                 ctx.Writer.Write(NgramLength);
@@ -180,6 +196,7 @@ namespace Microsoft.ML.Transforms.Text
                 ctx.Writer.Write((int)Weighting);
                 Contracts.Assert(Utils.Size(NonEmptyLevels) == NgramLength);
                 ctx.Writer.WriteBoolBytesNoCount(NonEmptyLevels);
+                ctx.Writer.WriteBoolByte(UseAllLengths);
             }
         }
 
@@ -392,7 +409,7 @@ namespace Microsoft.ML.Transforms.Text
             _invDocFreqs = new double[columnsLength][];
             for (int i = 0; i < columnsLength; i++)
             {
-                transformInfos[i] = new TransformInfo(ctx, ctx.Header.ModelVerWritten >= VerTfIdfSupported);
+                transformInfos[i] = new TransformInfo(ctx, ctx.Header.ModelVerWritten >= VerTfIdfSupported, ctx.Header.ModelVerWritten >= VerUseAllLengthsSupported);
                 _ngramMaps[i] = new SequencePool(ctx.Reader);
 
                 if (ctx.Header.ModelVerWritten >= VerTfIdfSupported)
