@@ -11,21 +11,14 @@ updates:
     schedule:
       interval: "weekly"
     groups:
+      # The ignore rules below leave only test, sample and build tooling packages, so put all of
+      # their minor and patch updates into a single weekly PR. Major updates still come as separate
+      # PRs because they often need code changes or newer versions of packages we ship.
       test-and-tooling:
         applies-to: version-updates
         patterns:
-          - "BenchmarkDotNet*"
-          - "coverlet.*"
-          - "Microsoft.DotNet.Build.Tasks.Templating"
-          - "Microsoft.DotNet.IBCMerge"
-          - "Microsoft.DotNet.PlatformAbstractions"
-          - "Microsoft.DotNet.RemoteExecutor"
-          - "Microsoft.Extensions.DependencyModel"
-          - "Microsoft.ML.Test*"
-          - "MSTest.*"
-          - "Xunit.Combinatorial"
+          - "*"
         update-types: ["minor", "patch"]
-    # Other unmatched build/test-only packages retain unrestricted weekly update proposals.
     ignore:
       # Nightly runs refresh these test placeholders before testing. Maintain usable baseline
       # versions for initial restore/manual use.
