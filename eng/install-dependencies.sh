@@ -18,7 +18,20 @@ if [ "$os" = "linux" ]; then
     fi
 fi
 
-"$(dirname "$0")"/common/native/install-dependencies.sh "$os"
+if ! "$(dirname "$0")"/common/native/install-dependencies.sh "$os"; then
+    case "$os" in
+        osx|maccatalyst|ios|iossimulator|tvos|tvossimulator)
+            # On some macOS CI images, stale python symlinks in /usr/local/bin make
+            # `brew bundle` fail to link python3 ("Target ... already exists").
+            # Force-link python3 and retry the install once.
+            brew link --overwrite python3 || brew link --overwrite python@3.15
+            "$(dirname "$0")"/common/native/install-dependencies.sh "$os"
+            ;;
+        *)
+            exit 1
+            ;;
+    esac
+fi
 
 case "$os" in
     linux)

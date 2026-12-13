@@ -228,8 +228,8 @@ namespace Microsoft.ML.AutoML.Test
             if (File.Exists(Path.Combine(destFolder, flag)))
                 return;
 
-            ZipFile.ExtractToDirectory(gzArchiveName, destFolder);
-            File.Create(Path.Combine(destFolder, flag));
+            ZipFile.ExtractToDirectory(gzArchiveName, destFolder, overwriteFiles: true);
+            using (File.Create(Path.Combine(destFolder, flag))) { }
         }
 
         public static string GetAbsolutePath(string relativePath) =>
