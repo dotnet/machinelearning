@@ -126,10 +126,9 @@ namespace Microsoft.ML
         /// <param name="numberOfFolds">Number of cross-validation folds.</param>
         /// <param name="labelColumnName">The label column (for evaluation).</param>
         /// <param name="samplingKeyColumnName">Name of a column to use for grouping rows. If two examples share the same value of the <paramref name="samplingKeyColumnName"/>,
-        /// they are guaranteed to appear in the same subset (train or test). Use this to keep related rows together, for example all rows from the same user or session,
-        /// so that information about a group does not leak from the train set into the test set.
-        /// Do not use the label column as the <paramref name="samplingKeyColumnName"/>: all rows with the same label value would end up in the same subset,
-        /// so the train or test set could be missing some label values entirely. Grouping rows is not the same as stratifying by label.
+        /// they are guaranteed to appear in the same subset (train or test).
+        /// Don't use the user or item column here: matrix factorization can't score users or items it didn't see during training.
+        /// Don't use the label column either: all rows with the same rating would end up in the same subset.
         /// If <see langword="null"/> no row grouping will be performed.</param>
         /// <param name="seed">Optional parameter used in combination with the <paramref name="samplingKeyColumnName"/>.
         /// If the <paramref name="samplingKeyColumnName"/> is not provided, the random numbers generated to create it, will use this seed as value.
