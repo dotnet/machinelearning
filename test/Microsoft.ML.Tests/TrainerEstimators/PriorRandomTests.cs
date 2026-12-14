@@ -36,5 +36,23 @@ namespace Microsoft.ML.Tests.TrainerEstimators
             TestEstimatorCore(pipe, dataView);
             Done();
         }
+
+        [Fact]
+        public void TestEstimatorOneVersusAllPrior()
+        {
+            var dataView = ML.Data.LoadFromTextFile(GetDataPath(TestDatasets.iris.trainFilename), new[]
+            {
+                new TextLoader.Column("Label", DataKind.Single, 0),
+                new TextLoader.Column("Features", DataKind.Single, 1, 4),
+            }, hasHeader: true);
+
+            var pipe = ML.Transforms.Conversion.MapValueToKey("Label")
+                .Append(ML.MulticlassClassification.Trainers.OneVersusAll(ML.BinaryClassification.Trainers.Prior()));
+
+            var model = pipe.Fit(dataView);
+            var metrics = ML.MulticlassClassification.Evaluate(model.Transform(dataView));
+            Assert.True(metrics.MacroAccuracy > 0);
+            Done();
+        }
     }
 }
