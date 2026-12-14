@@ -5,12 +5,12 @@ You can build ML.NET either via the command line or by using Visual Studio.
 ## Required software
 
 1. [Git](https://git-scm.com/download/win).
-2. [Visual Studio 2026](https://visualstudio.microsoft.com/downloads/) with the **Desktop development with C++** and **.NET desktop development** workloads.
-3. [CMake](https://cmake.org/download/) available on `PATH`.
+2. [Visual Studio 2026](https://visualstudio.microsoft.com/downloads/) with the **Desktop development with C++** and **.NET desktop development** workloads, plus **C++ Spectre-mitigated libraries for x64/x86 (Latest MSVC)** from **Individual components**. The native libraries are compiled with `/Qspectre`, so the build fails without them.
+3. [CMake](https://cmake.org/download/) 4.2 or newer. Older versions cannot use the Visual Studio 2026 generator and fail with "Could not create named generator Visual Studio 18 2026". The build uses the first `cmake.exe` on `PATH`; the CMake bundled with Visual Studio 2026 works, or you can set the `CMakePath` environment variable to the full path of the `cmake.exe` to use.
 
 The build scripts acquire the .NET SDK selected by `global.json`; you do not need to install that exact SDK separately.
 
-For ARM or ARM64 cross-compilation, install the corresponding Visual Studio C++ build tools.
+For ARM or ARM64 cross-compilation, install the corresponding Visual Studio C++ build tools and Spectre-mitigated libraries (for example, **C++ ARM64/ARM64EC Spectre-mitigated libraries (Latest MSVC)**).
 
 Use a current C++ toolset that supports `/guard:cast`.
 
