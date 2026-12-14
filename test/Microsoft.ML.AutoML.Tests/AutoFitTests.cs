@@ -64,6 +64,51 @@ namespace Microsoft.ML.AutoML.Test
         }
 
         [Fact]
+        public void AutoFitBinaryClassificationUsesExampleWeightColumn()
+        {
+            // Every X appears once as true and once as false, so only the weights make the label depend on X.
+            var context = new MLContext(1);
+            var rows = new List<WeightedBinaryRow>();
+            var rnd = new Random(1);
+            for (int i = 0; i < 1000; i++)
+            {
+                var x = (float)rnd.NextDouble();
+                var y = (float)rnd.NextDouble();
+                rows.Add(new WeightedBinaryRow { X = x, Y = y, Label = true, W = x > 0.5f ? 10 : 1 });
+                rows.Add(new WeightedBinaryRow { X = x, Y = y, Label = false, W = x > 0.5f ? 1 : 10 });
+            }
+            var trainData = context.Data.LoadFromEnumerable(rows);
+
+            var settings = new BinaryExperimentSettings { MaxModels = 1 };
+            settings.Trainers.Clear();
+            settings.Trainers.Add(BinaryClassificationTrainer.LbfgsLogisticRegression);
+
+            var columnInformation = new ColumnInformation { LabelColumnName = "Label", ExampleWeightColumnName = "W" };
+            columnInformation.NumericColumnNames.Add("X");
+            columnInformation.NumericColumnNames.Add("Y");
+            var result = context.Auto()
+                .CreateBinaryClassificationExperiment(settings)
+                .Execute(trainData, columnInformation);
+
+            var probes = context.Data.LoadFromEnumerable(new[]
+            {
+                new WeightedBinaryRow { X = 0.9f, Y = 0.5f },
+                new WeightedBinaryRow { X = 0.1f, Y = 0.5f },
+            });
+            var probabilities = result.BestRun.Model.Transform(probes).GetColumn<float>("Probability").ToArray();
+            Assert.True(probabilities[0] > 0.7, $"P(true | X=0.9) = {probabilities[0]}");
+            Assert.True(probabilities[1] < 0.3, $"P(true | X=0.1) = {probabilities[1]}");
+        }
+
+        private class WeightedBinaryRow
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public bool Label { get; set; }
+            public float W { get; set; }
+        }
+
+        [Fact]
         public void AutoFit_UCI_Adult_AutoZero_Test()
         {
             var context = new MLContext(1);
