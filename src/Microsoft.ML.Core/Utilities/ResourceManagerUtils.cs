@@ -154,7 +154,7 @@ namespace Microsoft.ML.Internal.Utilities
         /// <returns>Returns the error message if an error occurred, null if download was successful.</returns>
         private async Task<string> DownloadFromUrlAsync(IHostEnvironment env, IChannel ch, string url, string fileName, int timeout, string filePath)
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             using (var downloadCancel = new CancellationTokenSource())
             {
                 var t = Task.Run(() => DownloadResource(env, ch, client, new Uri(url), filePath, fileName, downloadCancel.Token));
@@ -173,6 +173,9 @@ namespace Microsoft.ML.Internal.Utilities
                 return null;
             }
         }
+
+        // DownloadFromUrlAsync enforces the caller's timeout itself, so HttpClient's own 100 second default must not cut it short.
+        internal static HttpClient CreateHttpClient() => new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
 
         private static void TryDelete(IChannel ch, string filePath, bool warn = true)
         {
