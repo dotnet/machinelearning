@@ -85,7 +85,6 @@ namespace Microsoft.ML.AutoML
         /// so that information about a group does not leak from the train set into the test set.
         /// Don't use the label column here: all rows with the same label value would end up in the same subset,
         /// so the train or test set could be missing some label values entirely. Grouping rows is not the same as stratifying by label.
-        /// Binary classification, multiclass classification and regression experiments currently ignore this setting.
         /// If <see langword="null"/>, no row grouping will be performed.
         /// </remarks>
         public string SamplingKeyColumnName { get; set; }

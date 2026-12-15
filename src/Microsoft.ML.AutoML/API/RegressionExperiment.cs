@@ -152,12 +152,10 @@ namespace Microsoft.ML.AutoML
             // Else, run experiment using train-validate split.
             const int crossValRowCountThreshold = 15000;
             var rowCount = DatasetDimensionsUtil.CountRows(trainData, crossValRowCountThreshold);
-            // TODO
-            // split cross validation result according to sample key as well.
             if (rowCount < crossValRowCountThreshold)
             {
                 int numCrossValFolds = 10;
-                _experiment.SetDataset(trainData, numCrossValFolds);
+                _experiment.SetDataset(trainData, numCrossValFolds, columnInformation.SamplingKeyColumnName);
                 _pipeline = CreateRegressionPipeline(trainData, columnInformation, preFeaturizer);
                 _experiment.SetPipeline(_pipeline);
                 TrialResultMonitor<RegressionMetrics> monitor = null;
@@ -186,7 +184,7 @@ namespace Microsoft.ML.AutoML
             }
             else
             {
-                var splitData = Context.Data.TrainTestSplit(trainData);
+                var splitData = Context.Data.TrainTestSplit(trainData, samplingKeyColumnName: columnInformation.SamplingKeyColumnName);
                 return Execute(splitData.TrainSet, splitData.TestSet, columnInformation, preFeaturizer, progressHandler);
             }
         }
@@ -251,7 +249,7 @@ namespace Microsoft.ML.AutoML
         {
             var label = columnInformation.LabelColumnName;
             _experiment.SetRegressionMetric(Settings.OptimizingMetric, label);
-            _experiment.SetDataset(trainData, (int)numberOfCVFolds);
+            _experiment.SetDataset(trainData, (int)numberOfCVFolds, columnInformation.SamplingKeyColumnName);
 
             _pipeline = CreateRegressionPipeline(trainData, columnInformation, preFeaturizer);
             _experiment.SetPipeline(_pipeline);
@@ -397,7 +395,7 @@ namespace Microsoft.ML.AutoML
                             var stopWatch = new Stopwatch();
                             stopWatch.Start();
                             var fold = datasetManager.Fold;
-                            var metrics = _context.Regression.CrossValidate(datasetManager.Dataset, pipeline, fold, metricManager.LabelColumn);
+                            var metrics = _context.Regression.CrossValidate(datasetManager.Dataset, pipeline, fold, metricManager.LabelColumn, datasetManager.SamplingKeyColumnName);
 
                             // now we just randomly pick a model, but a better way is to provide option to pick a model which score is the cloest to average or the best.
                             var res = metrics[_rnd.Next(fold)];
