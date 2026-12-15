@@ -989,6 +989,42 @@ namespace Microsoft.ML.Tokenizers.Tests
             Assert.Equal("Helloworld!", bpeTokenizer.Decode(ids, considerSpecialTokens: false));
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void TestEncodeToIdsWithMaxTokenCountKeepsEndOfSentence(bool considerPreTokenization)
+        {
+            BpeOptions options = new BpeOptions(Path.Combine(@"Gpt-2", "vocab.json"), Path.Combine(@"Gpt-2", "merges.txt"))
+            {
+                SpecialTokens = new Dictionary<string, int>
+                {
+                    { "<|sos|>", 50257 },
+                    { "<|eos|>", 50258 }
+                },
+                BeginningOfSentenceToken = "<|sos|>",
+                EndOfSentenceToken = "<|eos|>"
+            };
+
+            BpeTokenizer bpeTokenizer = BpeTokenizer.Create(options);
+            string text = "Hello world, how are you?";
+
+            IReadOnlyList<int> fullIds = bpeTokenizer.EncodeToIds(text, considerPreTokenization: considerPreTokenization);
+            Assert.Equal(50257, fullIds[0]);
+            Assert.Equal(50258, fullIds[^1]);
+
+            for (int maxTokenCount = 2; maxTokenCount < fullIds.Count; maxTokenCount++)
+            {
+                // The end of sentence token is kept when the text has to be truncated.
+                IReadOnlyList<int> ids = bpeTokenizer.EncodeToIds(text, maxTokenCount, out _, out int charsConsumed, considerPreTokenization: considerPreTokenization);
+                Assert.Equal(fullIds.Take(maxTokenCount - 1).Append(50258), ids);
+
+                Assert.Equal(charsConsumed, bpeTokenizer.GetIndexByTokenCount(text, maxTokenCount, out _, out int tokenCount, considerPreTokenization: considerPreTokenization));
+                Assert.Equal(maxTokenCount, tokenCount);
+            }
+
+            Assert.Equal([50257], bpeTokenizer.EncodeToIds(text, maxTokenCount: 1, out _, out _, considerPreTokenization: considerPreTokenization));
+        }
+
         private static BpeTokenizer CreateBpeTokenizerFromJson()
         {
             // @"https://huggingface.co/deepseek-ai/DeepSeek-R1/resolve/main/tokenizer.json?download=true"

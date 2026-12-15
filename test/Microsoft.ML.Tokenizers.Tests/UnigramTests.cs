@@ -421,6 +421,10 @@ namespace Microsoft.ML.Tokenizers.Tests
 
             for (int i = 1; i <= ids.Length; i++)
             {
+                int[] expectedTruncatedIds = i == 1 ?
+                    new[] { _unigramTokenizer.BeginningOfSentenceId } :
+                    new[] { _unigramTokenizer.BeginningOfSentenceId }.Concat(ids.Take(i - 2)).Append(_unigramTokenizer.EndOfSentenceId).ToArray();
+
                 result = _unigramTokenizer.EncodeToIds(inputText, addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: i, out string? normalized, out int charConsumed);
                 Assert.Equal(ids.Take(i), result);
                 Assert.Equal(normalizedText, normalized);
@@ -430,32 +434,14 @@ namespace Microsoft.ML.Tokenizers.Tests
                 Assert.Equal(normalizedText, normalized);
 
                 result = _unigramTokenizer.EncodeToIds(inputText, addBeginningOfSentence: true, addEndOfSentence: true, maxTokenCount: i, out normalized, out charConsumed);
-                ints = result is List<int> ? (List<int>)result : result.ToList();
-                if (ints.Count > 0)
-                {
-                    ints.RemoveAt(0);
-                }
-                if (ints.Count > ids.Length)
-                {
-                    ints.RemoveAt(ints.Count - 1);
-                }
-                Assert.Equal(ids.Take(i - 1), ints); // Exclude the counted BoS token
+                Assert.Equal(expectedTruncatedIds, result); // The BoS and EoS tokens are kept when the text is truncated
                 if (normalized is not null)
                 {
                     Assert.Equal(normalizedText, normalized);
                 }
 
                 result = _unigramTokenizer.EncodeToIds(inputText.AsSpan(), addBeginningOfSentence: true, addEndOfSentence: true, maxTokenCount: i, out normalized, out charConsumed);
-                ints = result is List<int> ? (List<int>)result : result.ToList();
-                if (ints.Count > 0)
-                {
-                    ints.RemoveAt(0);
-                }
-                if (ints.Count > ids.Length)
-                {
-                    ints.RemoveAt(ints.Count - 1);
-                }
-                Assert.Equal(ids.Take(i - 1), ints); // Exclude the counted BoS token
+                Assert.Equal(expectedTruncatedIds, result); // The BoS and EoS tokens are kept when the text is truncated
                 if (normalized is not null)
                 {
                     Assert.Equal(normalizedText, normalized);
@@ -594,6 +580,39 @@ namespace Microsoft.ML.Tokenizers.Tests
 
             string decoded = tokenizer.Decode(ids, considerSpecialTokens: false);
             Assert.Equal("Hello, world!", decoded);
+        }
+
+        [Fact]
+        public void EncodeToIdsWithMaxTokenCountKeepsEndOfSentenceTest()
+        {
+            var vocab = new List<(string Piece, float Score)>
+            {
+                ("<unk>", 0f),
+                ("<s>",   0f),
+                ("</s>",  0f),
+                ("▁Hello", -1f),
+                (",",      -2f),
+                ("▁world", -3f),
+                ("!",      -4f),
+            };
+
+            SentencePieceTokenizer tokenizer = SentencePieceTokenizer.Create(
+                vocab, unkId: 0, addBeginningOfSentence: true, addEndOfSentence: true);
+
+            string text = "Hello, world!";
+            Assert.Equal(new[] { 1, 3, 4, 5, 6, 2 }, tokenizer.EncodeToIds(text, addBeginningOfSentence: true, addEndOfSentence: true));
+
+            // The end of sentence token is kept when the text has to be truncated.
+            Assert.Equal(new[] { 1, 3, 4, 2 }, tokenizer.EncodeToIds(text, addBeginningOfSentence: true, addEndOfSentence: true, maxTokenCount: 4, out _, out int charsConsumed));
+            Assert.Equal(4, tokenizer.CountTokens(text, addBeginningOfSentence: true, addEndOfSentence: true, considerPreTokenization: true, considerNormalization: true, out _, out int countCharsConsumed, maxTokenCount: 4));
+            Assert.Equal(charsConsumed, countCharsConsumed);
+            Assert.Equal(charsConsumed, tokenizer.GetIndexByTokenCount(text, addBeginningOfSentence: true, addEndOfSentence: true, maxTokenCount: 4, out _, out int tokenCount));
+            Assert.Equal(4, tokenCount);
+
+            Assert.Equal(new[] { 1, 2 }, tokenizer.EncodeToIds(text, addBeginningOfSentence: true, addEndOfSentence: true, maxTokenCount: 2, out _, out charsConsumed));
+            Assert.Equal(0, charsConsumed);
+            Assert.Equal(new[] { 1 }, tokenizer.EncodeToIds(text, addBeginningOfSentence: true, addEndOfSentence: true, maxTokenCount: 1, out _, out _));
+            Assert.Equal(new[] { 3, 4, 5, 2 }, tokenizer.EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: true, maxTokenCount: 4, out _, out _));
         }
 
         [Fact]
