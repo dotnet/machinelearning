@@ -751,6 +751,7 @@ namespace Microsoft.ML.Tokenizers.Tests
         [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "Whitespace" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }""", "a b", new[] { "\u2581a", "\u2581b" })]
         // After Metaspace, the spaces are already replaced by "▁", so WhitespaceSplit has nothing to split at.
         [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }, { "type": "WhitespaceSplit" }] }""", "a b", new[] { "\u2581a\u2581b" })]
+        [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "Sequence", "pretokenizers": [{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }, { "type": "WhitespaceSplit" }] }""", "a b", new[] { "\u2581a\u2581b" })]
         public void CreateFromTokenizerJsonScoresEachPreTokenizedWordSeparately(string preTokenizer, string text, string[] expectedTokens)
         {
             // The expected tokens are what Hugging Face tokenizers gives for the same tokenizer.json.
@@ -766,6 +767,26 @@ namespace Microsoft.ML.Tokenizers.Tests
                 """;
 
             Assert.Equal(expectedTokens, JsonUnigramTokens(json, text));
+        }
+
+        [Fact]
+        public void CreateFromTokenizerJsonWhitespaceAfterMetaspaceSplitsWords()
+        {
+            // Unlike WhitespaceSplit, Whitespace still splits the text after Metaspace: Hugging Face splits "▁" from the letters next
+            // to it. Without "▁a" or "▁b" pieces, splitting the text at each "▁" gives the same tokens, and "▁a▁b" isn't used.
+            string json = """
+                {
+                  "pre_tokenizer": { "type": "Sequence", "pretokenizers": [{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }, { "type": "Whitespace" }] },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    "vocab": [["<unk>", 0.0], ["\u2581", -2.0], ["a", -2.0], ["b", -2.0], ["\u2581a\u2581b", -0.5]]
+                  }
+                }
+                """;
+
+            // The expected tokens are what Hugging Face tokenizers gives for the same tokenizer.json.
+            Assert.Equal(new[] { "\u2581", "a", "\u2581", "b" }, JsonUnigramTokens(json, "a b"));
         }
 
         [Fact]
@@ -874,6 +895,8 @@ namespace Microsoft.ML.Tokenizers.Tests
             SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
             Tokenizer baseTokenizer = tokenizer;
 
+            Assert.Equal(expectedCount, tokenizer.EncodeToIds("a b<sep>a b", addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization).Count);
+            Assert.Equal(expectedCount, tokenizer.EncodeToTokens("a b<sep>a b", out _, addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization).Count);
             Assert.Equal(expectedCount, tokenizer.CountTokens("a b<sep>a b", addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization));
             Assert.Equal(0, baseTokenizer.GetIndexByTokenCountFromEnd("a b<sep>a b", maxTokenCount: 10, out _, out int tokenCount, considerPreTokenization));
             Assert.Equal(expectedCount, tokenCount);
