@@ -153,6 +153,7 @@ namespace Microsoft.ML.Tokenizers
                                                         out string? normalizedText,
                                                         bool addBeginningOfSentence,
                                                         bool addEndOfSentence,
+                                                        bool considerPreTokenization,
                                                         bool considerNormalization);
 
         public abstract IReadOnlyList<int> EncodeToIds(
@@ -160,6 +161,7 @@ namespace Microsoft.ML.Tokenizers
                                             ReadOnlySpan<char> textSpan,
                                             bool addBeginningOfSentence,
                                             bool addEndOfSentence,
+                                            bool considerPreTokenization,
                                             bool considerNormalization,
                                             out string? normalizedText,
                                             out int charsConsumed,
@@ -170,6 +172,7 @@ namespace Microsoft.ML.Tokenizers
                         ReadOnlySpan<char> textSpan,
                         bool addBeginningOfSentence,
                         bool addEndOfSentence,
+                        bool considerPreTokenization,
                         bool considerNormalization,
                         out string? normalizedText,
                         out int charsConsumed,
@@ -181,6 +184,7 @@ namespace Microsoft.ML.Tokenizers
                         bool addBeginningOfSentence,
                         bool addEndOfSentence,
                         int maxTokenCount,
+                        bool considerPreTokenization,
                         bool considerNormalization,
                         out string? normalizedText,
                         out int tokenCount);

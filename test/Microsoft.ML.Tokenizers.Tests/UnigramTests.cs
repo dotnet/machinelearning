@@ -746,8 +746,11 @@ namespace Microsoft.ML.Tokenizers.Tests
         // Without a prefix space, the first word has no "▁".
         [InlineData("""{ "type": "Metaspace", "replacement": "\u2581", "prepend_scheme": "never" }""", "a b", new[] { "a", "\u2581b" })]
         [InlineData("""{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }""", "a b", new[] { "\u2581a\u2581b" })]
-        // WhitespaceSplit splits the text into words even when Metaspace doesn't.
+        // WhitespaceSplit and Whitespace split the text into words even when Metaspace doesn't.
         [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "WhitespaceSplit" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }""", "a b", new[] { "\u2581a", "\u2581b" })]
+        [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "Whitespace" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }""", "a b", new[] { "\u2581a", "\u2581b" })]
+        // After Metaspace, the spaces are already replaced by "▁", so WhitespaceSplit has nothing to split at.
+        [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }, { "type": "WhitespaceSplit" }] }""", "a b", new[] { "\u2581a\u2581b" })]
         public void CreateFromTokenizerJsonScoresEachPreTokenizedWordSeparately(string preTokenizer, string text, string[] expectedTokens)
         {
             // The expected tokens are what Hugging Face tokenizers gives for the same tokenizer.json.
@@ -783,6 +786,99 @@ namespace Microsoft.ML.Tokenizers.Tests
             using Stream stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
             Assert.Throws<InvalidDataException>(() =>
                 SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false));
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void CreateFromTokenizerJsonScoresWholeTextWithoutPreTokenization(bool considerPreTokenization)
+        {
+            // Without pre-tokenization, the model scores the whole text as one word, as the Hugging Face tokenizers model does
+            // when it runs on the text directly. "▁a▁b" then wins over "▁a" "▁b".
+            string json = $$"""
+                {
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WordScoringVocab}}
+                  }
+                }
+                """;
+
+            using Stream stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+            SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
+            Tokenizer baseTokenizer = tokenizer;
+            const string text = "a b";
+            const string expectedNormalizedText = "\u2581a\u2581b";
+            int[] expectedIds = considerPreTokenization ? new[] { 4, 5 } : new[] { 6 };
+
+            Assert.Equal(expectedIds, tokenizer.EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization));
+            Assert.Equal(expectedIds, tokenizer.EncodeToIds(text.AsSpan(), addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization));
+            Assert.Equal(expectedIds, tokenizer.EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: 10, out _, out _, considerPreTokenization));
+            Assert.Equal(expectedIds, tokenizer.EncodeToIds(text.AsSpan(), addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: 10, out _, out _, considerPreTokenization));
+            Assert.Equal(expectedIds, baseTokenizer.EncodeToIds(text, considerPreTokenization));
+            Assert.Equal(expectedIds, tokenizer.EncodeToTokens(text, out _, addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization).Select(t => t.Id));
+            Assert.Equal(expectedIds, tokenizer.EncodeToTokens(text.AsSpan(), out _, addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization).Select(t => t.Id));
+            Assert.Equal(expectedIds, baseTokenizer.EncodeToTokens(text, out _, considerPreTokenization).Select(t => t.Id));
+
+            Assert.Equal(expectedIds.Length, tokenizer.CountTokens(text, addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization));
+            Assert.Equal(expectedIds.Length, tokenizer.CountTokens(text.AsSpan(), addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization));
+            Assert.Equal(expectedIds.Length, tokenizer.CountTokens(text, addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization, considerNormalization: true, out _, out _));
+            Assert.Equal(expectedIds.Length, tokenizer.CountTokens(text.AsSpan(), addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization, considerNormalization: true, out _, out _));
+            Assert.Equal(expectedIds.Length, baseTokenizer.CountTokens(text, considerPreTokenization));
+
+            // With room for one token: "▁a" from the start and "▁b" from the end, or the whole text either way.
+            int expectedIndex = considerPreTokenization ? 2 : expectedNormalizedText.Length;
+            int expectedIndexFromEnd = considerPreTokenization ? 2 : 0;
+            string? normalizedText;
+            int tokenCount;
+
+            Assert.Equal(expectedIndex, tokenizer.GetIndexByTokenCount(text, addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: 1, out normalizedText, out tokenCount, considerPreTokenization));
+            Assert.Equal((expectedNormalizedText, 1), (normalizedText, tokenCount));
+            Assert.Equal(expectedIndex, tokenizer.GetIndexByTokenCount(text.AsSpan(), addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: 1, out normalizedText, out tokenCount, considerPreTokenization));
+            Assert.Equal((expectedNormalizedText, 1), (normalizedText, tokenCount));
+            Assert.Equal(expectedIndex, baseTokenizer.GetIndexByTokenCount(text, maxTokenCount: 1, out normalizedText, out tokenCount, considerPreTokenization));
+            Assert.Equal((expectedNormalizedText, 1), (normalizedText, tokenCount));
+            Assert.Equal(expectedIndexFromEnd, baseTokenizer.GetIndexByTokenCountFromEnd(text, maxTokenCount: 1, out normalizedText, out tokenCount, considerPreTokenization));
+            Assert.Equal((expectedNormalizedText, 1), (normalizedText, tokenCount));
+
+            // These overloads have no considerPreTokenization parameter, so they always score each word separately.
+            Assert.Equal(2, tokenizer.GetIndexByTokenCountFromEnd(text, addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: 1, considerNormalization: true, out normalizedText, out tokenCount));
+            Assert.Equal((expectedNormalizedText, 1), (normalizedText, tokenCount));
+            Assert.Equal(2, tokenizer.GetIndexByTokenCountFromEnd(text.AsSpan(), addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: 1, considerNormalization: true, out normalizedText, out tokenCount));
+            Assert.Equal((expectedNormalizedText, 1), (normalizedText, tokenCount));
+        }
+
+        [Theory]
+        [InlineData(true, 5)]
+        [InlineData(false, 3)]
+        public void CreateFromTokenizerJsonWithSpecialTokenScoresWholeTextWithoutPreTokenization(bool considerPreTokenization, int expectedCount)
+        {
+            // The text on each side of a special token is encoded on its own, and is split into words only with
+            // pre-tokenization: "a b" gives two pieces with it, and one ("▁a▁b" or "a▁b") without it.
+            string json = """
+                {
+                  "added_tokens": [ { "id": 8, "content": "<sep>", "special": true } ],
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    "vocab": [["<unk>", 0.0], ["\u2581", -2.0], ["a", -2.0], ["b", -2.0], ["\u2581a", -1.0], ["\u2581b", -1.0],
+                              ["\u2581a\u2581b", -0.5], ["a\u2581b", -0.5], ["<sep>", 0.0]]
+                  }
+                }
+                """;
+
+            using Stream stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+            SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
+            Tokenizer baseTokenizer = tokenizer;
+
+            Assert.Equal(expectedCount, tokenizer.CountTokens("a b<sep>a b", addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization));
+            Assert.Equal(0, baseTokenizer.GetIndexByTokenCountFromEnd("a b<sep>a b", maxTokenCount: 10, out _, out int tokenCount, considerPreTokenization));
+            Assert.Equal(expectedCount, tokenCount);
+            Assert.Equal(0, baseTokenizer.GetIndexByTokenCountFromEnd("a b", maxTokenCount: 10, out _, out tokenCount, considerPreTokenization));
+            Assert.Equal(considerPreTokenization ? 2 : 1, tokenCount);
         }
 
         [Fact]

@@ -29,8 +29,9 @@ namespace Microsoft.ML.Tokenizers
         // True to keep path scores in double precision as Hugging Face tokenizers does; false to round them to single
         // precision as SentencePiece does. The two can resolve segmentations with equal total scores differently.
         private readonly bool _useDoublePrecisionScores;
-        // True to segment each pre-tokenized word on its own as Hugging Face tokenizers does; false to segment the whole text
-        // at once as SentencePiece does. A word starts at the beginning of the text and at each whitespace marker (U+2581).
+        // True to segment each pre-tokenized word on its own as Hugging Face tokenizers does, unless the caller skips
+        // pre-tokenization; false to segment the whole text at once as SentencePiece does. A word starts at the beginning of
+        // the text and at each whitespace marker (U+2581).
         private readonly bool _scoreWordsSeparately;
         private const double UnkPenalty = 10.0;
 
@@ -413,7 +414,7 @@ namespace Microsoft.ML.Tokenizers
 
         public int MaxIdByteFallbackId { get; }
 
-        public override IReadOnlyList<EncodedToken> EncodeToTokens(string? text, ReadOnlySpan<char> textSpan, out string? normalizedText, bool addBeginningOfSentence, bool addEndOfSentence, bool considerNormalization)
+        public override IReadOnlyList<EncodedToken> EncodeToTokens(string? text, ReadOnlySpan<char> textSpan, out string? normalizedText, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization, bool considerNormalization)
         {
             ReadOnlySpan<char> textToEncode = string.IsNullOrEmpty(text) ? textSpan : text.AsSpan();
             if (textToEncode.IsEmpty)
@@ -430,13 +431,15 @@ namespace Microsoft.ML.Tokenizers
             // Hold the Utf16 normalized string.
             char[] normalizedString = ArrayPool<char>.Shared.Rent(textToEncode.Length + 2);
 
+            bool scoreWordsSeparately = _scoreWordsSeparately && considerPreTokenization;
+
             if (SpecialTokensRegex is not null)
             {
-                EncodeToTokensWithSpecialTokens(textToEncode, addBeginningOfSentence, addEndOfSentence, considerNormalization, tokens, buffer, ref normalizedString, out normalizedText);
+                EncodeToTokensWithSpecialTokens(textToEncode, addBeginningOfSentence, addEndOfSentence, considerNormalization, scoreWordsSeparately, tokens, buffer, ref normalizedString, out normalizedText);
             }
             else
             {
-                EncodeToTokensWithoutSpecialTokens(textToEncode, addBeginningOfSentence, addEndOfSentence, considerNormalization, tokens, buffer, ref normalizedString, out normalizedText);
+                EncodeToTokensWithoutSpecialTokens(textToEncode, addBeginningOfSentence, addEndOfSentence, considerNormalization, scoreWordsSeparately, tokens, buffer, ref normalizedString, out normalizedText);
             }
 
             ArrayPool<char>.Shared.Return(normalizedString);
@@ -528,6 +531,7 @@ namespace Microsoft.ML.Tokenizers
                         bool addBeginningOfSentence,
                         bool addEndOfSentence,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         List<EncodedToken> tokens,
                         int[] buffer,
                         ref char[] normalizedString,
@@ -548,7 +552,7 @@ namespace Microsoft.ML.Tokenizers
             {
                 if (Offset > currentOffset)
                 {
-                    EncodeToTokensInternal(text.Slice(currentOffset, Offset - currentOffset), considerNormalization, ref progressOffset, tokens, buffer, ref normalizedString, ref normalizedStringIndex);
+                    EncodeToTokensInternal(text.Slice(currentOffset, Offset - currentOffset), considerNormalization, scoreWordsSeparately, ref progressOffset, tokens, buffer, ref normalizedString, ref normalizedStringIndex);
                 }
 
                 if (InternalSpecialTokens!.TryGetValue(text.Slice(Offset, Length), out int id))
@@ -564,7 +568,7 @@ namespace Microsoft.ML.Tokenizers
 
             if (currentOffset < text.Length)
             {
-                EncodeToTokensInternal(text.Slice(currentOffset), considerNormalization, ref progressOffset, tokens, buffer, ref normalizedString, ref normalizedStringIndex);
+                EncodeToTokensInternal(text.Slice(currentOffset), considerNormalization, scoreWordsSeparately, ref progressOffset, tokens, buffer, ref normalizedString, ref normalizedStringIndex);
             }
 
             if (addEndOfSentence)
@@ -580,6 +584,7 @@ namespace Microsoft.ML.Tokenizers
                         bool addBeginningOfSentence,
                         bool addEndOfSentence,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         List<EncodedToken> tokens,
                         int[] buffer,
                         ref char[] normalizedString,
@@ -593,7 +598,7 @@ namespace Microsoft.ML.Tokenizers
             int progressOffset = 0;
             int normalizedStringIndex = 0;
 
-            EncodeToTokensInternal(text, considerNormalization, ref progressOffset, tokens, buffer, ref normalizedString, ref normalizedStringIndex);
+            EncodeToTokensInternal(text, considerNormalization, scoreWordsSeparately, ref progressOffset, tokens, buffer, ref normalizedString, ref normalizedStringIndex);
 
             if (addEndOfSentence)
             {
@@ -645,6 +650,7 @@ namespace Microsoft.ML.Tokenizers
         private void EncodeToTokensInternal(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         ref int tokensOffset,
                         List<EncodedToken> tokens,
                         int[] buffer,
@@ -663,7 +669,7 @@ namespace Microsoft.ML.Tokenizers
 
             BestPathNode[] bestPathEndsAt = ArrayPool<BestPathNode>.Shared.Rent(normalizationSpan.Length + 1);
 
-            Encode(normalizationSpan, bestPathEndsAt);
+            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately);
 
             //
             // Fill the results
@@ -793,7 +799,7 @@ namespace Microsoft.ML.Tokenizers
         private static double RoundScore(double score, bool useDoublePrecisionScores)
             => useDoublePrecisionScores ? score : (float)score;
 
-        private void Encode(ReadOnlySpan<byte> normalized, Span<BestPathNode> bestPathEndsAt)
+        private void Encode(ReadOnlySpan<byte> normalized, Span<BestPathNode> bestPathEndsAt, bool scoreWordsSeparately)
         {
             Debug.Assert(normalized.Length > 0);
 
@@ -811,7 +817,7 @@ namespace Microsoft.ML.Tokenizers
 
             // When words are scored separately, the end of the first word is found once the loop starts; otherwise the whole
             // text is a single word.
-            int wordEnd = _scoreWordsSeparately ? 0 : size;
+            int wordEnd = scoreWordsSeparately ? 0 : size;
 
             // Generate lattice on-the-fly (not stored) and update best_path_ends_at.
             int startsAt = 0;
@@ -893,6 +899,7 @@ namespace Microsoft.ML.Tokenizers
                                             ReadOnlySpan<char> textSpan,
                                             bool addBeginningOfSentence,
                                             bool addEndOfSentence,
+                                            bool considerPreTokenization,
                                             bool considerNormalization,
                                             out string? normalizedText,
                                             out int charsConsumed,
@@ -929,13 +936,15 @@ namespace Microsoft.ML.Tokenizers
             // when maxTokenCount == int.MaxValue we don't need to return the normalized string as most likely we can handle the whole input text without need to continuation.
             char[]? normalizedString = maxTokenCount == int.MaxValue ? null : ArrayPool<char>.Shared.Rent(textToEncode.Length + 2);
 
+            bool scoreWordsSeparately = _scoreWordsSeparately && considerPreTokenization;
+
             if (SpecialTokensRegex is not null)
             {
-                EncodeToIdsWithSpecialTokens(textToEncode, considerNormalization, ids, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
+                EncodeToIdsWithSpecialTokens(textToEncode, considerNormalization, scoreWordsSeparately, ids, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
             }
             else
             {
-                EncodeToIdsWithoutSpecialTokens(textToEncode, considerNormalization, ids, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
+                EncodeToIdsWithoutSpecialTokens(textToEncode, considerNormalization, scoreWordsSeparately, ids, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
             }
 
             if (addEndOfSentence)
@@ -983,6 +992,7 @@ namespace Microsoft.ML.Tokenizers
         private void EncodeToIdsWithSpecialTokens(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         List<int> ids,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1012,7 +1022,7 @@ namespace Microsoft.ML.Tokenizers
                     }
                     else
                     {
-                        EncodeToIdsInternal(text.Slice(currentOffset, Offset - currentOffset), considerNormalization, ids, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
+                        EncodeToIdsInternal(text.Slice(currentOffset, Offset - currentOffset), considerNormalization, scoreWordsSeparately, ids, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
                     }
                 }
 
@@ -1038,7 +1048,7 @@ namespace Microsoft.ML.Tokenizers
             {
                 if (ids.Count < maxTokenCount)
                 {
-                    EncodeToIdsInternal(text.Slice(currentOffset), considerNormalization, ids, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
+                    EncodeToIdsInternal(text.Slice(currentOffset), considerNormalization, scoreWordsSeparately, ids, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
                 }
                 else if (normalizedString is not null)
                 {
@@ -1055,6 +1065,7 @@ namespace Microsoft.ML.Tokenizers
         private void EncodeToIdsWithoutSpecialTokens(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         List<int> ids,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1066,7 +1077,7 @@ namespace Microsoft.ML.Tokenizers
             normalizedText = null;
             int normalizedStringIndex = 0;
 
-            EncodeToIdsInternal(text, considerNormalization, ids, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
+            EncodeToIdsInternal(text, considerNormalization, scoreWordsSeparately, ids, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
 
             if (normalizedString is not null)
             {
@@ -1111,6 +1122,7 @@ namespace Microsoft.ML.Tokenizers
         private void EncodeToIdsInternal(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         List<int> ids,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1135,7 +1147,7 @@ namespace Microsoft.ML.Tokenizers
 
             BestPathNode[] bestPathEndsAt = ArrayPool<BestPathNode>.Shared.Rent(normalizationSpan.Length + 1);
 
-            Encode(normalizationSpan, bestPathEndsAt);
+            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately);
 
             // Backtrack to identify the best path.
             int insertionStartPosition = ids.Count;
@@ -1293,6 +1305,7 @@ namespace Microsoft.ML.Tokenizers
                         ReadOnlySpan<char> textSpan,
                         bool addBeginningOfSentence,
                         bool addEndOfSentence,
+                        bool considerPreTokenization,
                         bool considerNormalization,
                         out string? normalizedText,
                         out int charsConsumed,
@@ -1329,13 +1342,15 @@ namespace Microsoft.ML.Tokenizers
             // when maxTokenCount == int.MaxValue we don't need to return the normalized string as most likely we can handle the whole input text without need to continuation.
             char[]? normalizedString = maxTokenCount == int.MaxValue ? null : ArrayPool<char>.Shared.Rent(textToEncode.Length + 2);
 
+            bool scoreWordsSeparately = _scoreWordsSeparately && considerPreTokenization;
+
             if (SpecialTokensRegex is not null)
             {
-                CountTokensWithSpecialTokens(textToEncode, considerNormalization, ref tokenCount, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
+                CountTokensWithSpecialTokens(textToEncode, considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
             }
             else
             {
-                CountTokensWithoutSpecialTokens(textToEncode, considerNormalization, ref tokenCount, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
+                CountTokensWithoutSpecialTokens(textToEncode, considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
             }
 
             if (addEndOfSentence && tokenCount < maxTokenCount)
@@ -1364,6 +1379,7 @@ namespace Microsoft.ML.Tokenizers
         private void CountTokensWithSpecialTokens(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         ref int tokenCount,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1393,7 +1409,7 @@ namespace Microsoft.ML.Tokenizers
                     }
                     else
                     {
-                        CountTokensInternal(text.Slice(currentOffset, Offset - currentOffset), considerNormalization, ref tokenCount, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
+                        CountTokensInternal(text.Slice(currentOffset, Offset - currentOffset), considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
                     }
                 }
 
@@ -1418,7 +1434,7 @@ namespace Microsoft.ML.Tokenizers
             {
                 if (tokenCount < maxTokenCount)
                 {
-                    CountTokensInternal(text.Slice(currentOffset), considerNormalization, ref tokenCount, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
+                    CountTokensInternal(text.Slice(currentOffset), considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
                 }
                 else if (normalizedString is not null)
                 {
@@ -1435,6 +1451,7 @@ namespace Microsoft.ML.Tokenizers
         private void CountTokensWithoutSpecialTokens(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         ref int tokenCount,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1446,7 +1463,7 @@ namespace Microsoft.ML.Tokenizers
             normalizedText = null;
             int normalizedStringIndex = 0;
 
-            CountTokensInternal(text, considerNormalization, ref tokenCount, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
+            CountTokensInternal(text, considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, ref normalizedStringIndex, ref charsConsumed, maxTokenCount);
 
             if (normalizedString is not null)
             {
@@ -1457,6 +1474,7 @@ namespace Microsoft.ML.Tokenizers
         private void CountTokensInternal(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         ref int tokenCount,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1476,7 +1494,7 @@ namespace Microsoft.ML.Tokenizers
 
             BestPathNode[] bestPathEndsAt = ArrayPool<BestPathNode>.Shared.Rent(normalizationSpan.Length + 1);
 
-            Encode(normalizationSpan, bestPathEndsAt);
+            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately);
 
             // Need to check for unknown tokens and update the charsConsumed.
 
@@ -1574,6 +1592,7 @@ namespace Microsoft.ML.Tokenizers
                         bool addBeginningOfSentence,
                         bool addEndOfSentence,
                         int maxTokenCount,
+                        bool considerPreTokenization,
                         bool considerNormalization,
                         out string? normalizedText,
                         out int tokenCount)
@@ -1607,14 +1626,15 @@ namespace Microsoft.ML.Tokenizers
             char[]? normalizedString = maxTokenCount == int.MaxValue ? null : ArrayPool<char>.Shared.Rent(textToEncode.Length + 2);
 
             int charConsumedFromEnd;
+            bool scoreWordsSeparately = _scoreWordsSeparately && considerPreTokenization;
 
             if (SpecialTokensRegex is not null)
             {
-                GetIndexByTokenCountFromEndWithSpecialTokens(textToEncode, considerNormalization, ref tokenCount, buffer, ref normalizedString, out charConsumedFromEnd, out normalizedText, maxTokenCount);
+                GetIndexByTokenCountFromEndWithSpecialTokens(textToEncode, considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, out charConsumedFromEnd, out normalizedText, maxTokenCount);
             }
             else
             {
-                GetIndexByTokenCountFromEndWithoutSpecialTokens(textToEncode, considerNormalization, ref tokenCount, buffer, ref normalizedString, out charConsumedFromEnd, out normalizedText, maxTokenCount);
+                GetIndexByTokenCountFromEndWithoutSpecialTokens(textToEncode, considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, out charConsumedFromEnd, out normalizedText, maxTokenCount);
             }
 
             if (addBeginningOfSentence && tokenCount < maxTokenCount)
@@ -1638,6 +1658,7 @@ namespace Microsoft.ML.Tokenizers
         private void GetIndexByTokenCountFromEndWithSpecialTokens(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         ref int tokenCount,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1655,7 +1676,7 @@ namespace Microsoft.ML.Tokenizers
 
             if (splits.Length == 0)
             {
-                GetIndexByTokenCountFromEndInternal(text, considerNormalization, ref tokenCount, buffer, ref normalizedString, ref normalizedStringCountFromEnd, ref charConsumedFromEnd, maxTokenCount);
+                GetIndexByTokenCountFromEndInternal(text, considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, ref normalizedStringCountFromEnd, ref charConsumedFromEnd, maxTokenCount);
                 normalizedText = normalizedString is not null ? normalizedString.AsSpan(normalizedString.Length - normalizedStringCountFromEnd).ToString() : null;
                 return;
             }
@@ -1665,7 +1686,7 @@ namespace Microsoft.ML.Tokenizers
             // Last part is not a special token
             if (current.Offset + current.Length < text.Length)
             {
-                GetIndexByTokenCountFromEndInternal(text.Slice(current.Offset + current.Length), considerNormalization, ref tokenCount, buffer, ref normalizedString, ref normalizedStringCountFromEnd, ref charConsumedFromEnd, maxTokenCount);
+                GetIndexByTokenCountFromEndInternal(text.Slice(current.Offset + current.Length), considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, ref normalizedStringCountFromEnd, ref charConsumedFromEnd, maxTokenCount);
             }
 
             for (int i = splits.Length - 1; i >= 0; i--)
@@ -1690,7 +1711,7 @@ namespace Microsoft.ML.Tokenizers
                 if (current.Offset > 0)
                 {
                     int start = i > 0 ? splits[i - 1].Offset + splits[i - 1].Length : 0;
-                    GetIndexByTokenCountFromEndInternal(text.Slice(start, current.Offset - start), considerNormalization, ref tokenCount, buffer, ref normalizedString, ref normalizedStringCountFromEnd, ref charConsumedFromEnd, maxTokenCount);
+                    GetIndexByTokenCountFromEndInternal(text.Slice(start, current.Offset - start), considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, ref normalizedStringCountFromEnd, ref charConsumedFromEnd, maxTokenCount);
                 }
             }
 
@@ -1700,6 +1721,7 @@ namespace Microsoft.ML.Tokenizers
         private void GetIndexByTokenCountFromEndWithoutSpecialTokens(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         ref int tokenCount,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1710,7 +1732,7 @@ namespace Microsoft.ML.Tokenizers
             charConsumedFromEnd = 0;
             int normalizedStringCountFromEnd = 0;
 
-            GetIndexByTokenCountFromEndInternal(text, considerNormalization, ref tokenCount, buffer, ref normalizedString, ref normalizedStringCountFromEnd, ref charConsumedFromEnd, maxTokenCount);
+            GetIndexByTokenCountFromEndInternal(text, considerNormalization, scoreWordsSeparately, ref tokenCount, buffer, ref normalizedString, ref normalizedStringCountFromEnd, ref charConsumedFromEnd, maxTokenCount);
 
             normalizedText = normalizedString is not null ? normalizedString.AsSpan().Slice(normalizedString.Length - normalizedStringCountFromEnd).ToString() : null;
         }
@@ -1718,6 +1740,7 @@ namespace Microsoft.ML.Tokenizers
         private void GetIndexByTokenCountFromEndInternal(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
+                        bool scoreWordsSeparately,
                         ref int tokenCount,
                         int[] buffer,
                         ref char[]? normalizedString,
@@ -1737,7 +1760,7 @@ namespace Microsoft.ML.Tokenizers
 
             BestPathNode[] bestPathEndsAt = ArrayPool<BestPathNode>.Shared.Rent(normalizationSpan.Length + 1);
 
-            Encode(normalizationSpan, bestPathEndsAt);
+            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately);
 
             int consumedCharacters = 0;
             int endsAt = normalizationSpan.Length;
