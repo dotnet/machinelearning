@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 
 namespace Microsoft.ML.Tokenizers;
 
+[JsonSerializable(typeof(Dictionary<string, int>))]
 [JsonSerializable(typeof(Dictionary<StringSpanOrdinalKey, int>))]
 [JsonSerializable(typeof(Vocabulary))]
 internal partial class ModelSourceGenerationContext : JsonSerializerContext;

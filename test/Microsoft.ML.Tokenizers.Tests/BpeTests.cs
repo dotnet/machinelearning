@@ -14,6 +14,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.DotNet.RemoteExecutor;
 using Xunit;
 using static System.Net.Mime.MediaTypeNames;
 
@@ -450,6 +451,19 @@ namespace Microsoft.ML.Tokenizers.Tests
                 Utils.DeleteFile(vocabFile);
                 Utils.DeleteFile(mergesFile);
             }
+        }
+
+        [ConditionalFact(typeof(RemoteExecutor), nameof(RemoteExecutor.IsSupported))]
+        public void BpeOptionsLoadsVocabularyWithoutJsonReflection()
+        {
+            RemoteExecutor.Invoke(static () =>
+            {
+                AppContext.SetSwitch("System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault", false);
+                Assert.False(JsonSerializer.IsReflectionEnabledByDefault);
+
+                var options = new BpeOptions(Path.Combine("Gpt-2", "vocab.json"), Path.Combine("Gpt-2", "merges.txt"));
+                Assert.Equal(new[] { 15496 }, BpeTokenizer.Create(options).EncodeToIds("Hello"));
+            }).Dispose();
         }
 
         [Fact]
