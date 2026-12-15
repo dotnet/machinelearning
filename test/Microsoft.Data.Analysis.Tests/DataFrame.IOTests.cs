@@ -754,6 +754,24 @@ CMT,1,1,181,0.6,CSH,4.5,0";
         }
 
         [Fact]
+        public void TestLoadCsvWithInvalidValueReportsLocation()
+        {
+            string data = @"Date,Temperature
+1/1/1981,20.7
+1/2/1981,17.9
+7/20/1982,?0.2";
+
+            FormatException ex = Assert.Throws<FormatException>(() => DataFrame.LoadCsv(GetStream(data), guessRows: 2));
+            Assert.Contains("Line 4", ex.Message);
+            Assert.Contains("'?0.2'", ex.Message);
+            Assert.Contains("Temperature", ex.Message);
+            Assert.IsType<FormatException>(ex.InnerException);
+
+            ex = Assert.Throws<FormatException>(() => DataFrame.LoadCsvFromString(data, guessRows: 2));
+            Assert.Contains("Line 4", ex.Message);
+        }
+
+        [Fact]
         public void TestLoadCsvWithLessColumnsInRow()
         {
             string data = @"vendor_id,rate_code,passenger_count,trip_time_in_secs,trip_distance,payment_type,fare_amount

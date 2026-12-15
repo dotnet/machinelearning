@@ -592,7 +592,14 @@ namespace Microsoft.Data.Analysis
                     }
                     if (value != null)
                     {
-                        value = Convert.ChangeType(value, column.DataType, cultureInfo);
+                        try
+                        {
+                            value = Convert.ChangeType(value, column.DataType, cultureInfo);
+                        }
+                        catch (FormatException e)
+                        {
+                            throw new FormatException(string.Format(Strings.CannotConvertValue, value, column.DataType, column.Name), e);
+                        }
 
                         if (value is null)
                         {
