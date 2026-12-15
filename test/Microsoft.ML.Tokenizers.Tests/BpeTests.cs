@@ -10,6 +10,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -459,11 +460,19 @@ namespace Microsoft.ML.Tokenizers.Tests
             RemoteExecutor.Invoke(static () =>
             {
                 AppContext.SetSwitch("System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault", false);
-                Assert.False(JsonSerializer.IsReflectionEnabledByDefault);
-
-                var options = new BpeOptions(Path.Combine("Gpt-2", "vocab.json"), Path.Combine("Gpt-2", "merges.txt"));
-                Assert.Equal(new[] { 15496 }, BpeTokenizer.Create(options).EncodeToIds("Hello"));
+                LoadBpeOptionsWithoutJsonReflection();
             }).Dispose();
+        }
+
+        // JsonSerializer reads the switch once, when it's initialized. On .NET Framework, optimized code can initialize
+        // it while compiling a method that uses it, before that method runs, so use it only after the switch is set.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void LoadBpeOptionsWithoutJsonReflection()
+        {
+            Assert.False(JsonSerializer.IsReflectionEnabledByDefault);
+
+            var options = new BpeOptions(Path.Combine("Gpt-2", "vocab.json"), Path.Combine("Gpt-2", "merges.txt"));
+            Assert.Equal(new[] { 15496 }, BpeTokenizer.Create(options).EncodeToIds("Hello"));
         }
 
         [Fact]
