@@ -185,12 +185,12 @@ namespace Microsoft.Data.Analysis
             Schema schema = schemaBuilder.Build();
 
             int recordBatchLength = Int32.MaxValue;
-            int numberOfRowsInThisRecordBatch = (int)Math.Min(recordBatchLength, Rows.Count);
             long numberOfRowsProcessed = 0;
 
             // Sometimes .NET for Spark passes in DataFrames with no rows. In those cases, we just return a RecordBatch with the right Schema and no rows
             do
             {
+                int numberOfRowsInThisRecordBatch = (int)Math.Min(recordBatchLength, Rows.Count - numberOfRowsProcessed);
                 for (int i = 0; i < columnCount; i++)
                 {
                     DataFrameColumn column = Columns[i];
