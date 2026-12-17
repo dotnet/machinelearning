@@ -47,7 +47,7 @@ namespace Microsoft.ML.Tokenizers
             }
 
             using Stream vocabStream = File.OpenRead(vocabFile);
-            Dictionary<string, int>? dictionary = JsonSerializer.Deserialize<Dictionary<string, int>>(vocabStream);
+            Dictionary<string, int>? dictionary = JsonSerializer.Deserialize(vocabStream, ModelSourceGenerationContext.Default.DictionaryStringInt32);
 
             if (dictionary is null)
             {

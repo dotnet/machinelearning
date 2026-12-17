@@ -47,7 +47,7 @@ namespace Samples.Dynamic
             //      * OutputTokensColumnName: None
             //      * KeepDiacritics: false, KeepPunctuations: true, KeepNumbers:
             //          true
-            //      * WordFeatureExtractor: NgramLength = 1
+            //      * WordFeatureExtractor: NgramLength = 2, UseAllLengths = true
             //      * CharFeatureExtractor: NgramLength = 3, UseAllLengths = false
             // The length of the output feature vector depends on these settings.
             var textPipeline = mlContext.Transforms.Text.FeaturizeText("Features",
