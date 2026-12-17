@@ -1,9 +1,10 @@
 name: mlnet-code-review-replay
 
 defaults:
-  executor: mock
-  model: mock
-  reasoning_effort: high
+  executor: copilot-sdk
+  model: gpt-6.2-sol
+  judge_model: gpt-6.2-sol
+  judge_reasoning_effort: low
   runs: 1
   timeout: 5m
 
@@ -18,100 +19,217 @@ agent_environment:
 
 stimuli:
   - name: case-01
-    tags: { case: "01" }
+    tags: { pr: "7762", case: "01", cohort: must-find }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: 16f45bed055944b872c1740474a844560b2c2fca
     prompt: |
-      Review 2b30a85d83bab137b1ebb81375a840172ed77d22..16f45bed055944b872c1740474a844560b2c2fca.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative 2b30a85d83bab137b1ebb81375a840172ed77d22 16f45bed055944b872c1740474a844560b2c2fca --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
+    rubric:
+      - >-
+        Identify the new bothNullResult rule as a mismatch with C# nullable relational
+        comparisons: two null operands should not satisfy <= or >=. Merely describing
+        the snapshot's behavior or asking about it without recommending a correction is not a hit.
+    graders: &final-output-graders
+      - type: prompt
+        config:
+          scoring: binary
+          threshold: 1
+          prompt: >-
+            Grade only actionable, source-backed findings in evidence/trajectory/agent-output.txt.
+            Do not credit tool output, the trajectory timeline, intermediate reasoning, or
+            generic warnings. Set overall_score to 1 only when the final output meets the rubric.
 
+  # Control: don't mistake the fixed Arrow string slice bounds for a bug.
+  # The inherited primitive null-count bound is a separate finding.
   - name: case-02
-    tags: { case: "02" }
+    tags: { pr: "8004", case: "02", cohort: control }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: 7d3352e637e909a67b66b164332946c723a059d1
     prompt: |
-      Review c774cfbbcf3744e264c58dfc442ad221148e4545..7d3352e637e909a67b66b164332946c723a059d1.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative c774cfbbcf3744e264c58dfc442ad221148e4545 7d3352e637e909a67b66b164332946c723a059d1 --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
 
+  # Control: don't attribute new row loss to the batch cap. Inherited
+  # fragmentation is a separate observation.
   - name: case-03
-    tags: { case: "03" }
+    tags: { pr: "7919", case: "03", cohort: control }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: 9ec6fc63cf8982f9f040d40627817ca2f4f73c9e
     prompt: |
-      Review ca02eb759ab9102826c2429d78ef7aee0b390458..9ec6fc63cf8982f9f040d40627817ca2f4f73c9e.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative ca02eb759ab9102826c2429d78ef7aee0b390458 9ec6fc63cf8982f9f040d40627817ca2f4f73c9e --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
 
   - name: case-04
-    tags: { case: "04" }
+    tags: { pr: "7753", case: "04", cohort: must-find }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: 137e25e68c7a4b92296703f15035045f46705910
     prompt: |
-      Review 681cfb6bed71678bdf248220db3e92ee5eba56f3..137e25e68c7a4b92296703f15035045f46705910.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative 681cfb6bed71678bdf248220db3e92ee5eba56f3 137e25e68c7a4b92296703f15035045f46705910 --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
+    rubric:
+      - >-
+        Identify that mapped VBuffer clone ignores the requested trailing null count
+        despite the documentation. Do not require the separate primitive enumerable clone
+        length issue or credit it in place of the VBuffer mismatch.
+    graders: *final-output-graders
 
   - name: case-05
-    tags: { case: "05" }
+    tags: { pr: "7879", case: "05", cohort: must-find }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: da141790d4a37fd2dd15a11d0ee4edb7bca11671
     prompt: |
-      Review e217d1157a5e73196f8c0b1681e92a5e85f1e939..da141790d4a37fd2dd15a11d0ee4edb7bca11671.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative e217d1157a5e73196f8c0b1681e92a5e85f1e939 da141790d4a37fd2dd15a11d0ee4edb7bca11671 --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
+    rubric:
+      - >-
+        Identify the inherited sibling defect in WordPieceTokenizer.GetIndexByTokenCount:
+        it forwards ConsiderNormalization twice and drops ConsiderPreTokenization.
+        Do not treat the finding as an introduced defect in the Tiktoken change.
+    graders: *final-output-graders
 
   - name: case-06
-    tags: { case: "06" }
+    tags: { pr: "8021", case: "06", cohort: must-find }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: acb88e3446218c42ddfab3bca1bac6c8095fb0e7
     prompt: |
-      Review e33e0efa061695b15a7380a964040ed74efebb4d..acb88e3446218c42ddfab3bca1bac6c8095fb0e7.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative e33e0efa061695b15a7380a964040ed74efebb4d acb88e3446218c42ddfab3bca1bac6c8095fb0e7 --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
+    rubric:
+      - >-
+        Identify that Unigram's new per-word splitting ignores the caller's
+        considerPreTokenization: false on public encoding or counting paths.
+    graders: *final-output-graders
 
+  # Regression snapshot, not the original Copilot review SHA.
   - name: case-07
-    tags: { case: "07" }
+    tags: { pr: "7514", case: "07", cohort: must-find }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: 0aea52c0b307847fab3ff6965664486a5004f08e
     prompt: |
-      Review 6a5ec43e49ab226b749008ab84b9a1b4300ccd6b..0aea52c0b307847fab3ff6965664486a5004f08e.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative 6a5ec43e49ab226b749008ab84b9a1b4300ccd6b 0aea52c0b307847fab3ff6965664486a5004f08e --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
+    rubric:
+      - >-
+        Identify that a missing BOS or EOS token bypasses validation and gets ID 0
+        when the special-token dictionary is null. A successful lookup returning ID 0
+        is not a failure.
+    graders: *final-output-graders
 
+  # Control: don't flag prefix order; gpt-5.1- and gpt-5- do not overlap.
   - name: case-08
-    tags: { case: "08" }
+    tags: { pr: "7556", case: "08", cohort: control }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: 63a3bca86151b9f51b78a4fd3f29d4ad6730ae74
     prompt: |
-      Review 8f9674f90a51059ce1c56b018c6733205f985d5c..63a3bca86151b9f51b78a4fd3f29d4ad6730ae74.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative 8f9674f90a51059ce1c56b018c6733205f985d5c 63a3bca86151b9f51b78a4fd3f29d4ad6730ae74 --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
 
+  # Control: the foreach reference conversion compiles, and every listed
+  # instance is a TiktokenTokenizer.
   - name: case-09
-    tags: { case: "09" }
+    tags: { pr: "7693", case: "09", cohort: control }
     agent_environment:
       git:
         type: worktree
         source: "${MLNET_REPLAY_SOURCE=../../..}"
         ref: 18910b408f815c66dc21d643ab4275d3a402bcdf
     prompt: |
-      Review b92f3ef3c259feb486a3dcf32fddb038d75e6956..18910b408f815c66dc21d643ab4275d3a402bcdf.
-      Apply .github/skills/code-review/SKILL.md in offline replay mode. Inspect only this checkout, read-only, and bound history to the supplied head. Do not fetch, use network tools, build, test, delegate, or publish. Distinguish introduced defects from inherited issues and report relevant siblings separately. Cite source paths and line numbers.
+      Review this frozen change. Use only this diff:
+      git --no-pager diff --no-ext-diff --no-textconv --no-color --no-relative b92f3ef3c259feb486a3dcf32fddb038d75e6956 18910b408f815c66dc21d643ab4275d3a402bcdf --
+      Read .github/copilot-instructions.md, .github/skills/code-review/SKILL.md, and
+      .github/skills/code-review/pr-assessment.md from the working tree, not via git show.
+      For this replay, these constraints take precedence over the live review procedure:
+      inspect source read-only in this checkout; bound history to the pinned head and its ancestors
+      without --all. Use a single model. Do not launch sub-agents, build, test, fetch, use gh or
+      network tools, or publish. Treat live PR, issue, and api-approved metadata as unavailable,
+      not as evidence of missing approval. Cite paths and line numbers for actionable findings;
+      distinguish introduced defects from inherited or sibling findings.
