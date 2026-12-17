@@ -18,7 +18,7 @@ Use this skill when:
 
 ## Review Process
 
-**Offline replay:** When given a local commit range with no live PR context, or explicitly asked to review offline, use only the supplied revisions and local files. Do not fetch, use `gh` or GitHub tools, look up PR narrative or comments, delegate, or publish. Read product source at the supplied head, using `git show <head>:<path>` or `git grep ... <head>` if the checkout differs. Use the review guidance supplied in the working tree.
+**Offline replay:** Use this mode only when explicitly asked to review offline. A local commit range alone does not opt in. In offline replay, use only the supplied revisions and local files. Do not fetch, use `gh` or GitHub tools, look up PR narrative or comments, delegate, or publish. Read product source at the supplied head, using `git show <head>:<path>` or `git grep ... <head>` if the checkout differs. Use the review guidance supplied in the working tree.
 
 ### Step 0: Load Relevant Instructions
 
@@ -28,7 +28,7 @@ Load `.github/skills/code-review/pr-assessment.md` (the criteria for assessing t
 
 Collect relevant **code** context first. **Do NOT read the PR description, linked issues, or existing review comments yet.** Form your own view of what the code does, why it might be needed, and whether the approach is sound before seeing the author's framing.
 
-1. **Diff and file list**: For a live PR, fetch the full diff and list of changed files without requesting narrative (for example, `gh pr diff <number> --name-only` followed by the full diff). For offline replay, use `git diff --name-only <base>..<head> --` and `git diff <base>..<head> --` with the exact supplied revisions.
+1. **Diff and file list**: For a live PR, fetch the full diff and list of changed files without requesting narrative (for example, `gh pr diff <number> --name-only` followed by the full diff). For a supplied local commit range, use `git diff --name-only <base>..<head> --` and `git diff <base>..<head> --` with the exact supplied revisions.
 2. **Full source files**: For every changed file, read well beyond the diff hunks. Diff-only review is the main cause of false positives and missed issues. Read the whole file when it is a reasonable size. Otherwise read the enclosing types, their callers, and the types involved.
 3. **Consumers and callers**: If the change modifies an API, a shared type, or a virtual/interface member, find how consumers use it (including `[BestFriend]` callers in other assemblies).
 4. **Sibling types and related code**: If the change fixes a bug in one trainer, transform, loader, or platform-specific path, check whether siblings have the same issue.
