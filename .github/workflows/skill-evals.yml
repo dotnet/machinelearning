@@ -1,0 +1,33 @@
+name: Skill eval lint
+
+on:
+  pull_request:
+    paths:
+      - 'eng/skill-evals/**'
+      - '.github/skills/code-review/**'
+      - '.github/workflows/skill-evals.yml'
+
+permissions: {}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      VALLY_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install pinned Vally CLI
+        run: npm --prefix eng/skill-evals/evaluation-tools ci --omit=optional --ignore-scripts --no-audit --no-fund --replace-registry-host=never
+      - name: Lint evaluation spec
+        run: |
+          suite=eng/skill-evals/code-review
+          ./eng/skill-evals/evaluation-tools/node_modules/.bin/vally lint --strict --eval-spec "$suite/corpus-replay.vally.yaml" .github/skills/code-review

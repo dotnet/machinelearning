@@ -1,0 +1,8 @@
+{
+  "name": "mlnet-skill-evaluation-tools",
+  "private": true,
+  "engines": { "node": ">=22.15.0" },
+  "dependencies": {
+    "@microsoft/vally-cli": "0.22.0"
+  }
+}
