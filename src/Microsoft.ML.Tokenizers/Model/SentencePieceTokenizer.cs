@@ -567,7 +567,8 @@ namespace Microsoft.ML.Tokenizers
         /// As in Hugging Face tokenizers, scores are read and accumulated in double precision, and each pre-tokenized word is
         /// scored on its own. The text is split into words by a <c>Metaspace</c> pre-tokenizer whose <c>split</c> isn't
         /// <see langword="false"/>, by a <c>Whitespace</c> pre-tokenizer, or by a <c>WhitespaceSplit</c> pre-tokenizer that
-        /// runs before <c>Metaspace</c>, which splits it only at whitespace. The result can therefore differ from
+        /// runs before <c>Metaspace</c>. <c>WhitespaceSplit</c> splits only at whitespace, so a U+2581 that was in the text
+        /// stays in its word. The result can therefore differ from
         /// <see cref="Create(Stream, bool, bool, IReadOnlyDictionary{string, int})"/> loading the equivalent SentencePiece
         /// model, which scores the whole text at once in single precision, for example when several segmentations have the
         /// same total score. Encoding with <c>considerPreTokenization</c> set to <see langword="false"/> also scores the whole

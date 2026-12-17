@@ -825,6 +825,30 @@ namespace Microsoft.ML.Tokenizers.Tests
             Assert.Equal(3, tokenizer.CountTokens("\u2581a\u2581b\u2581b", addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization: true, considerNormalization: false, out _, out _));
         }
 
+        [Theory]
+        // A normalizer that changes the text runs first, as in Hugging Face tokenizers, and WhitespaceSplit then splits only where
+        // whitespace is left: a "▁" from the text or from the normalizer stays in its word.
+        [InlineData("""{ "type": "Lowercase" }""", "A\u2581B b", new[] { "\u2581a\u2581b", "\u2581b" })]
+        [InlineData("""{ "type": "Replace", "pattern": { "String": " " }, "content": "\u2581" }""", "a b", new[] { "\u2581a\u2581b" })]
+        [InlineData("""{ "type": "Lowercase" }""", "A B", new[] { "\u2581a", "\u2581b" })]
+        public void CreateFromTokenizerJsonWhitespaceSplitAfterNormalizer(string normalizer, string text, string[] expectedTokens)
+        {
+            // The expected tokens are what Hugging Face tokenizers gives for the same tokenizer.json.
+            string json = $$"""
+                {
+                  "normalizer": {{normalizer}},
+                  "pre_tokenizer": { "type": "Sequence", "pretokenizers": [{ "type": "WhitespaceSplit" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WordScoringVocab}}
+                  }
+                }
+                """;
+
+            Assert.Equal(expectedTokens, JsonUnigramTokens(json, text));
+        }
+
         [Fact]
         public void CreateFromTokenizerJsonNonBooleanSplitThrows()
         {

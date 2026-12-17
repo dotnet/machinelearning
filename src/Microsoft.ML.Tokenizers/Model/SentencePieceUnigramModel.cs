@@ -615,11 +615,15 @@ namespace Microsoft.ML.Tokenizers
             normalizedText = normalizedString.AsSpan().Slice(0, normalizedStringIndex).ToString();
         }
 
-        // Returns a list for the normalizer to fill with the offsets where the words start, when the words start only where
-        // whitespace was; null when each whitespace marker (U+2581) starts a word. Text that isn't normalized has no whitespace
-        // left, so each marker in it starts a word.
-        private List<int>? CreateWordStarts(bool scoreWordsSeparately, bool considerNormalization)
-            => scoreWordsSeparately && considerNormalization && _wordsSplitAtWhitespaceOnly ? new List<int>() : null;
+        // Returns a list for the normalizer to fill with the offsets where the words start, when they start only where whitespace
+        // was. It's needed only when the normalized text can hold a U+2581 that didn't replace whitespace: one from the text, or
+        // one a tokenizer.json normalizer step added. Otherwise, and for text that isn't normalized, which has no whitespace left,
+        // it returns null, and each U+2581 starts a word.
+        private List<int>? CreateWordStarts(ReadOnlySpan<char> text, bool scoreWordsSeparately, bool considerNormalization)
+            => scoreWordsSeparately && considerNormalization && _wordsSplitAtWhitespaceOnly &&
+               (Normalizer!.NormalizationChain is not null || text.IndexOf(SentencePieceNormalizer.DummyPrefix) >= 0)
+                ? new List<int>()
+                : null;
 
         private void NormalizeText(
                         ReadOnlySpan<char> text,
@@ -675,7 +679,7 @@ namespace Microsoft.ML.Tokenizers
             // Normalize text
             //
 
-            List<int>? wordStarts = CreateWordStarts(scoreWordsSeparately, considerNormalization);
+            List<int>? wordStarts = CreateWordStarts(text, scoreWordsSeparately, considerNormalization);
             NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan, wordStarts);
 
             //
@@ -1169,7 +1173,7 @@ namespace Microsoft.ML.Tokenizers
             // Normalize the input text.
             //
 
-            List<int>? wordStarts = CreateWordStarts(scoreWordsSeparately, considerNormalization);
+            List<int>? wordStarts = CreateWordStarts(text, scoreWordsSeparately, considerNormalization);
             NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan, wordStarts);
 
             //
@@ -1517,7 +1521,7 @@ namespace Microsoft.ML.Tokenizers
             // Normalize the input text.
             //
 
-            List<int>? wordStarts = CreateWordStarts(scoreWordsSeparately, considerNormalization);
+            List<int>? wordStarts = CreateWordStarts(text, scoreWordsSeparately, considerNormalization);
             NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan, wordStarts);
 
             //
@@ -1784,7 +1788,7 @@ namespace Microsoft.ML.Tokenizers
             // Normalize the input text.
             //
 
-            List<int>? wordStarts = CreateWordStarts(scoreWordsSeparately, considerNormalization);
+            List<int>? wordStarts = CreateWordStarts(text, scoreWordsSeparately, considerNormalization);
             NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan, wordStarts);
 
             //
