@@ -6,10 +6,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Threading.Tasks;
 using Microsoft.ML.Data;
 using Microsoft.ML.TestFrameworkCommon;
 
@@ -25,6 +21,8 @@ namespace Microsoft.ML.AutoML.Test
         public const int IrisDatasetLabelColIndex = 0;
 
         public static string TrivialMulticlassDatasetPath = Path.Combine("TestData", "TrivialMulticlassDataset.txt");
+
+        private static readonly object _flowersDatasetLock = new object();
 
         private static IDataView _uciAdultDataView;
 
@@ -124,31 +122,47 @@ namespace Microsoft.ML.AutoML.Test
             return _taxiFareTestDataView;
         }
 
-        public static string GetFlowersDataset()
+        // Use a separate cache from the old in-place extraction, which could leave partial files.
+        public static string GetFlowersDataset() => GetFlowersDataset(GetAbsolutePath(Path.Combine("assets", "flowers")));
+
+        internal static string GetFlowersDataset(string datasetFolder)
         {
-            const string datasetName = @"flowers";
-            string assetsRelativePath = @"assets";
-            string assetsPath = GetAbsolutePath(assetsRelativePath);
-            string imagesDownloadFolderPath = Path.Combine(assetsPath, "inputs",
-                "images");
+            const string imageSet = "flower_photos_tiny_set_for_unit_tests";
+            string manifestPath = Path.Combine(datasetFolder, "flowers.csv");
 
-            //Download the image set and unzip
-            string finalImagesFolderName = DownloadImageSet(
-                imagesDownloadFolderPath);
-
-            string fullImagesetFolderPath = Path.Combine(
-                imagesDownloadFolderPath, finalImagesFolderName);
-
-            var images = LoadImagesFromDirectory(folder: fullImagesetFolderPath);
-
-            using (StreamWriter file = new StreamWriter(datasetName))
+            lock (_flowersDatasetLock)
             {
-                file.WriteLine("Label,ImagePath");
-                foreach (var image in images)
-                    file.WriteLine(image.Label + "," + image.ImagePath);
-            }
+                if (File.Exists(manifestPath))
+                    return manifestPath;
 
-            return datasetName;
+                string imagesFolder = Path.Combine(datasetFolder, imageSet);
+                if (!Directory.Exists(imagesFolder))
+                {
+                    string archivePath = imagesFolder + ".zip";
+                    const string url = "https://mlpublicassets.blob.core.windows.net/assets/datasets/" + imageSet + ".zip";
+                    TestDownloadUtils.DownloadFile(url, archivePath, TimeSpan.FromSeconds(100));
+                    ExtractImages(archivePath, imagesFolder);
+                }
+
+                string temporaryManifest = manifestPath + "." + Path.GetRandomFileName();
+                try
+                {
+                    using (var file = new StreamWriter(temporaryManifest))
+                    {
+                        file.WriteLine("Label,ImagePath");
+                        foreach (var image in LoadImagesFromDirectory(imagesFolder))
+                            file.WriteLine(image.Label + "," + image.ImagePath);
+                    }
+
+                    File.Move(temporaryManifest, manifestPath);
+                }
+                finally
+                {
+                    File.Delete(temporaryManifest);
+                }
+
+                return manifestPath;
+            }
         }
 
         public static IEnumerable<ImageData> LoadImagesFromDirectory(string folder)
@@ -182,54 +196,19 @@ namespace Microsoft.ML.AutoML.Test
             }
         }
 
-        public static string DownloadImageSet(string imagesDownloadFolder)
+        private static void ExtractImages(string archivePath, string imagesFolder)
         {
-            string fileName = "flower_photos_tiny_set_for_unit_tests.zip";
-            string url = "https://mlpublicassets.blob.core.windows.net/assets/datasets/flower_photos_tiny_set_for_unit_tests.zip";
-
-            Download(url, imagesDownloadFolder, fileName).Wait();
-            UnZip(Path.Combine(imagesDownloadFolder, fileName), imagesDownloadFolder);
-
-            return Path.GetFileNameWithoutExtension(fileName);
-        }
-
-        private static async Task Download(string url, string destDir, string destFileName)
-        {
-            if (destFileName == null)
-                destFileName = Path.GetFileName(new Uri(url).AbsolutePath); ;
-
-            Directory.CreateDirectory(destDir);
-
-            string relativeFilePath = Path.Combine(destDir, destFileName);
-
-            if (File.Exists(relativeFilePath))
-                return;
-
-            using (var client = new HttpClient())
+            string stagingFolder = Path.Combine(Path.GetDirectoryName(imagesFolder), Path.GetRandomFileName());
+            try
             {
-                var response = await client.GetAsync(url).ConfigureAwait(false);
-                var stream = await response.EnsureSuccessStatusCode().Content.ReadAsStreamAsync().ConfigureAwait(false);
-                var fileInfo = new FileInfo(relativeFilePath);
-                using (var fileStream = fileInfo.OpenWrite())
-                {
-                    await stream.CopyToAsync(fileStream).ConfigureAwait(false);
-                }
+                ZipFile.ExtractToDirectory(archivePath, stagingFolder);
+                Directory.Move(Path.Combine(stagingFolder, Path.GetFileName(imagesFolder)), imagesFolder);
             }
-            return;
-        }
-
-        private static void UnZip(String gzArchiveName, String destFolder)
-        {
-            var flag = gzArchiveName.Split(Path.DirectorySeparatorChar)
-                .Last()
-                .Split('.')
-                .First() + ".bin";
-
-            if (File.Exists(Path.Combine(destFolder, flag)))
-                return;
-
-            ZipFile.ExtractToDirectory(gzArchiveName, destFolder);
-            File.Create(Path.Combine(destFolder, flag));
+            finally
+            {
+                if (Directory.Exists(stagingFolder))
+                    Directory.Delete(stagingFolder, recursive: true);
+            }
         }
 
         public static string GetAbsolutePath(string relativePath) =>
