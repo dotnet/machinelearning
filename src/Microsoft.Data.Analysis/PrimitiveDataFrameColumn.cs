@@ -148,9 +148,10 @@ namespace Microsoft.Data.Analysis
                 ReadOnlyDataFrameBuffer<byte> nullBuffer = (numberOfRows == 0) ? null : _columnContainer.NullBitMapBuffers[bufferIndex];
 
                 ReadOnlySpan<DateTime> valueSpan = MemoryMarshal.Cast<T, DateTime>(valueBuffer.ReadOnlySpan);
-                Date64Array.Builder builder = new Date64Array.Builder().Reserve(valueBuffer.Length);
+                Date64Array.Builder builder = new Date64Array.Builder().Reserve(numberOfRows);
 
-                for (int i = 0; i < valueBuffer.Length; i++)
+                int endIndex = offset + numberOfRows;
+                for (int i = offset; i < endIndex; i++)
                 {
                     if (BitUtility.GetBit(nullBuffer.ReadOnlySpan, i))
                         builder.Append(valueSpan[i]);
