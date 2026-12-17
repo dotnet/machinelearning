@@ -33,6 +33,10 @@ namespace Microsoft.ML.Tokenizers
         // pre-tokenization; false to segment the whole text at once as SentencePiece does. A word starts at the beginning of
         // the text and at each whitespace marker (U+2581).
         private readonly bool _scoreWordsSeparately;
+        // True when the pre-tokenizer splits the text into words only at whitespace, as Hugging Face's WhitespaceSplit does
+        // before a Metaspace that doesn't split. A word then starts only at a marker that replaced whitespace, not at a U+2581
+        // that was in the text.
+        private readonly bool _wordsSplitAtWhitespaceOnly;
         private const double UnkPenalty = 10.0;
 
         // UTF-8 encoding of the whitespace marker U+2581 (SentencePieceNormalizer.DummyPrefix).
@@ -151,7 +155,7 @@ namespace Microsoft.ML.Tokenizers
                    CheckSpecialId(addBos, FindSpecialTokenId(ValidateVocab(pieces, unkId), "<s>"), "addBeginningOfSentence"),
                    CheckSpecialId(addEos, FindSpecialTokenId(pieces, "</s>"), "addEndOfSentence"),
                    FindSpecialTokenId(pieces, "<pad>"), prefixTokens: null, suffixTokens: null, useDoublePrecisionScores,
-                   scoreWordsSeparately: false)
+                   scoreWordsSeparately: false, wordsSplitAtWhitespaceOnly: false)
         {
         }
 
@@ -174,11 +178,12 @@ namespace Microsoft.ML.Tokenizers
             IReadOnlyList<(int Id, string Token)> suffixTokens,
             int padId,
             bool useDoublePrecisionScores,
-            bool scoreWordsSeparately)
+            bool scoreWordsSeparately,
+            bool wordsSplitAtWhitespaceOnly)
             : this(pieces, unkId, addBos, addEos, precompiledCharsmap, addDummyPrefix, escapeWhiteSpaces,
                    treatWhitespaceAsSuffix, removeExtraWhitespaces, byteFallback, specialTokens,
                    FirstId(prefixTokens), FirstId(suffixTokens), padId, prefixTokens, suffixTokens, useDoublePrecisionScores,
-                   scoreWordsSeparately)
+                   scoreWordsSeparately, wordsSplitAtWhitespaceOnly)
         {
         }
 
@@ -198,7 +203,8 @@ namespace Microsoft.ML.Tokenizers
             IReadOnlyList<(int Id, string Token)>? prefixTokens,
             IReadOnlyList<(int Id, string Token)>? suffixTokens,
             bool useDoublePrecisionScores,
-            bool scoreWordsSeparately)
+            bool scoreWordsSeparately,
+            bool wordsSplitAtWhitespaceOnly)
             : base(addBos, addEos,
                    bosId >= 0 && bosId < GetPieceCount(pieces) ? pieces[bosId].Piece : "<s>", bosId,
                    eosId >= 0 && eosId < GetPieceCount(pieces) ? pieces[eosId].Piece : "</s>", eosId,
@@ -212,6 +218,7 @@ namespace Microsoft.ML.Tokenizers
 
             _useDoublePrecisionScores = useDoublePrecisionScores;
             _scoreWordsSeparately = scoreWordsSeparately;
+            _wordsSplitAtWhitespaceOnly = wordsSplitAtWhitespaceOnly;
             _vocab = new SortedDictionary<string, int>(OrdinalUtf8StringComparer.Instance);
             _vocabReverse = new (string Piece, double Score, ModelProto.Types.SentencePiece.Types.Type Type)[pieces!.Count];
             _minScore = float.MaxValue;
@@ -608,12 +615,19 @@ namespace Microsoft.ML.Tokenizers
             normalizedText = normalizedString.AsSpan().Slice(0, normalizedStringIndex).ToString();
         }
 
+        // Returns a list for the normalizer to fill with the offsets where the words start, when the words start only where
+        // whitespace was; null when each whitespace marker (U+2581) starts a word. Text that isn't normalized has no whitespace
+        // left, so each marker in it starts a word.
+        private List<int>? CreateWordStarts(bool scoreWordsSeparately, bool considerNormalization)
+            => scoreWordsSeparately && considerNormalization && _wordsSplitAtWhitespaceOnly ? new List<int>() : null;
+
         private void NormalizeText(
                         ReadOnlySpan<char> text,
                         bool considerNormalization,
                         int[] buffer,
                         out byte[]? normalizedArrayPool,
-                        out Span<byte> normalizationSpan)
+                        out Span<byte> normalizationSpan,
+                        List<int>? wordStarts = null)
         {
             Debug.Assert(Encoding.UTF8.GetMaxByteCount(text.Length) * 3 <= buffer.Length * sizeof(int));
             Span<byte> byteSpan = MemoryMarshal.AsBytes(buffer.AsSpan());
@@ -628,7 +642,7 @@ namespace Microsoft.ML.Tokenizers
 
             if (considerNormalization)
             {
-                int normalizationCount = Normalizer!.Normalize(byteSpan.Slice(0, byteCount), ref normalizationSpan, ref normalizedArrayPool);
+                int normalizationCount = Normalizer!.Normalize(byteSpan.Slice(0, byteCount), ref normalizationSpan, ref normalizedArrayPool, wordStarts);
                 normalizationSpan = normalizationSpan.Slice(0, normalizationCount);
                 if (normalizationCount == 0)
                 {
@@ -661,7 +675,8 @@ namespace Microsoft.ML.Tokenizers
             // Normalize text
             //
 
-            NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan);
+            List<int>? wordStarts = CreateWordStarts(scoreWordsSeparately, considerNormalization);
+            NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan, wordStarts);
 
             //
             // Encode using Unigram algorithm
@@ -669,7 +684,7 @@ namespace Microsoft.ML.Tokenizers
 
             BestPathNode[] bestPathEndsAt = ArrayPool<BestPathNode>.Shared.Rent(normalizationSpan.Length + 1);
 
-            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately);
+            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately, wordStarts);
 
             //
             // Fill the results
@@ -799,7 +814,9 @@ namespace Microsoft.ML.Tokenizers
         private static double RoundScore(double score, bool useDoublePrecisionScores)
             => useDoublePrecisionScores ? score : (float)score;
 
-        private void Encode(ReadOnlySpan<byte> normalized, Span<BestPathNode> bestPathEndsAt, bool scoreWordsSeparately)
+        // wordStarts, when not null, lists the offsets where the words after the first start, in place of each whitespace marker
+        // (see CreateWordStarts).
+        private void Encode(ReadOnlySpan<byte> normalized, Span<BestPathNode> bestPathEndsAt, bool scoreWordsSeparately, List<int>? wordStarts)
         {
             Debug.Assert(normalized.Length > 0);
 
@@ -818,6 +835,7 @@ namespace Microsoft.ML.Tokenizers
             // When words are scored separately, the end of the first word is found once the loop starts; otherwise the whole
             // text is a single word.
             int wordEnd = scoreWordsSeparately ? 0 : size;
+            int wordStartsIndex = 0;
 
             // Generate lattice on-the-fly (not stored) and update best_path_ends_at.
             int startsAt = 0;
@@ -826,11 +844,23 @@ namespace Microsoft.ML.Tokenizers
             {
                 if (startsAt == wordEnd)
                 {
-                    // A new word starts here and ends at the next whitespace marker. Its path scores start from zero, as if it were
+                    // A new word starts here and ends where the next one starts. Its path scores start from zero, as if it were
                     // segmented on its own. StartsAt and Id are kept so the best path can still be traced back through earlier words.
                     bestPathEndsAt[startsAt].BestPathScore = 0d;
-                    int nextWordStart = normalized.Slice(startsAt + 1).IndexOf(WhitespaceMarkerUtf8);
-                    wordEnd = nextWordStart < 0 ? size : startsAt + 1 + nextWordStart;
+                    if (wordStarts is null)
+                    {
+                        int nextWordStart = normalized.Slice(startsAt + 1).IndexOf(WhitespaceMarkerUtf8);
+                        wordEnd = nextWordStart < 0 ? size : startsAt + 1 + nextWordStart;
+                    }
+                    else
+                    {
+                        while (wordStartsIndex < wordStarts.Count && wordStarts[wordStartsIndex] <= startsAt)
+                        {
+                            wordStartsIndex++;
+                        }
+
+                        wordEnd = wordStartsIndex < wordStarts.Count ? wordStarts[wordStartsIndex] : size;
+                    }
                 }
 
                 int nodePos = 0;
@@ -1139,7 +1169,8 @@ namespace Microsoft.ML.Tokenizers
             // Normalize the input text.
             //
 
-            NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan);
+            List<int>? wordStarts = CreateWordStarts(scoreWordsSeparately, considerNormalization);
+            NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan, wordStarts);
 
             //
             // Do the actual encoding
@@ -1147,7 +1178,7 @@ namespace Microsoft.ML.Tokenizers
 
             BestPathNode[] bestPathEndsAt = ArrayPool<BestPathNode>.Shared.Rent(normalizationSpan.Length + 1);
 
-            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately);
+            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately, wordStarts);
 
             // Backtrack to identify the best path.
             int insertionStartPosition = ids.Count;
@@ -1486,7 +1517,8 @@ namespace Microsoft.ML.Tokenizers
             // Normalize the input text.
             //
 
-            NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan);
+            List<int>? wordStarts = CreateWordStarts(scoreWordsSeparately, considerNormalization);
+            NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan, wordStarts);
 
             //
             // Do the actual encoding
@@ -1494,7 +1526,7 @@ namespace Microsoft.ML.Tokenizers
 
             BestPathNode[] bestPathEndsAt = ArrayPool<BestPathNode>.Shared.Rent(normalizationSpan.Length + 1);
 
-            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately);
+            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately, wordStarts);
 
             // Need to check for unknown tokens and update the charsConsumed.
 
@@ -1752,7 +1784,8 @@ namespace Microsoft.ML.Tokenizers
             // Normalize the input text.
             //
 
-            NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan);
+            List<int>? wordStarts = CreateWordStarts(scoreWordsSeparately, considerNormalization);
+            NormalizeText(text, considerNormalization, buffer, out byte[]? normalizedArrayPool, out Span<byte> normalizationSpan, wordStarts);
 
             //
             // Do the actual encoding
@@ -1760,7 +1793,7 @@ namespace Microsoft.ML.Tokenizers
 
             BestPathNode[] bestPathEndsAt = ArrayPool<BestPathNode>.Shared.Rent(normalizationSpan.Length + 1);
 
-            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately);
+            Encode(normalizationSpan, bestPathEndsAt, scoreWordsSeparately, wordStarts);
 
             int consumedCharacters = 0;
             int endsAt = normalizationSpan.Length;

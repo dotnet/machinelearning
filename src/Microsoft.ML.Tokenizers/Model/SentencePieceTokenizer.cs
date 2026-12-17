@@ -567,7 +567,7 @@ namespace Microsoft.ML.Tokenizers
         /// As in Hugging Face tokenizers, scores are read and accumulated in double precision, and each pre-tokenized word is
         /// scored on its own. The text is split into words by a <c>Metaspace</c> pre-tokenizer whose <c>split</c> isn't
         /// <see langword="false"/>, by a <c>Whitespace</c> pre-tokenizer, or by a <c>WhitespaceSplit</c> pre-tokenizer that
-        /// runs before <c>Metaspace</c>. The result can therefore differ from
+        /// runs before <c>Metaspace</c>, which splits it only at whitespace. The result can therefore differ from
         /// <see cref="Create(Stream, bool, bool, IReadOnlyDictionary{string, int})"/> loading the equivalent SentencePiece
         /// model, which scores the whole text at once in single precision, for example when several segmentations have the
         /// same total score. Encoding with <c>considerPreTokenization</c> set to <see langword="false"/> also scores the whole
@@ -715,6 +715,9 @@ namespace Microsoft.ML.Tokenizers
             // Hugging Face tokenizers runs the model on each word from the pre-tokenizer separately. Without a pre-tokenizer
             // that splits the text into words, the model sees the whole text as one word.
             bool scoreWordsSeparately = false;
+            // Whether a U+2581 that was in the text also starts a word, as it does with Metaspace and Whitespace. WhitespaceSplit
+            // splits the text only at whitespace.
+            bool splitsAtEachMarker = false;
             if (root.TryGetProperty("pre_tokenizer", out JsonElement preTokenizerElement) &&
                 preTokenizerElement.ValueKind == JsonValueKind.Object)
             {
@@ -723,7 +726,7 @@ namespace Microsoft.ML.Tokenizers
                 ValidatePreTokenizer(preTokenizerElement);
 
                 bool metaspaceSeen = false;
-                ExtractPreTokenizerSettings(preTokenizerElement, ref addDummyPrefix, ref escapeWhiteSpaces, ref scoreWordsSeparately, ref metaspaceSeen);
+                ExtractPreTokenizerSettings(preTokenizerElement, ref addDummyPrefix, ref escapeWhiteSpaces, ref scoreWordsSeparately, ref splitsAtEachMarker, ref metaspaceSeen);
 
                 // A WhitespaceSplit pre-tokenizer splits on whitespace and drops the empties, which collapses runs of
                 // whitespace and strips leading/trailing whitespace before Metaspace adds the dummy prefix. That is
@@ -770,7 +773,8 @@ namespace Microsoft.ML.Tokenizers
                 precompiledCharsMap is not null ? precompiledCharsMap.AsSpan() : default,
                 addDummyPrefix, escapeWhiteSpaces, treatWhitespaceAsSuffix, removeExtraWhitespaces, byteFallback,
                 mergedSpecialTokens.Count > 0 ? mergedSpecialTokens : null,
-                prefixTokens, suffixTokens, padId, useDoublePrecisionScores: true, scoreWordsSeparately);
+                prefixTokens, suffixTokens, padId, useDoublePrecisionScores: true, scoreWordsSeparately,
+                wordsSplitAtWhitespaceOnly: scoreWordsSeparately && !splitsAtEachMarker);
 
             if (chainNormalizer is not null)
             {
@@ -1235,8 +1239,9 @@ namespace Microsoft.ML.Tokenizers
 
         // Reads the pre-tokenizer settings, walking a Sequence in order. splitsIntoWords is set when the text is split into
         // words: by Metaspace unless its 'split' is false, by Whitespace, and by WhitespaceSplit when it runs before Metaspace.
-        // After Metaspace, the spaces are already replaced by U+2581, which WhitespaceSplit doesn't split at.
-        private static void ExtractPreTokenizerSettings(JsonElement preTokenizer, ref bool addDummyPrefix, ref bool escapeWhiteSpaces, ref bool splitsIntoWords, ref bool metaspaceSeen)
+        // After Metaspace, the spaces are already replaced by U+2581, which WhitespaceSplit doesn't split at. splitsAtEachMarker
+        // is set when a U+2581 that was in the text also splits it, as with Metaspace and Whitespace but not WhitespaceSplit.
+        private static void ExtractPreTokenizerSettings(JsonElement preTokenizer, ref bool addDummyPrefix, ref bool escapeWhiteSpaces, ref bool splitsIntoWords, ref bool splitsAtEachMarker, ref bool metaspaceSeen)
         {
             if (preTokenizer.ValueKind != JsonValueKind.Object)
             {
@@ -1301,6 +1306,7 @@ namespace Microsoft.ML.Tokenizers
                 if (split)
                 {
                     splitsIntoWords = true;
+                    splitsAtEachMarker = true;
                 }
 
                 metaspaceSeen = true;
@@ -1311,7 +1317,7 @@ namespace Microsoft.ML.Tokenizers
             {
                 foreach (JsonElement inner in preTokenizersElement.EnumerateArray())
                 {
-                    ExtractPreTokenizerSettings(inner, ref addDummyPrefix, ref escapeWhiteSpaces, ref splitsIntoWords, ref metaspaceSeen);
+                    ExtractPreTokenizerSettings(inner, ref addDummyPrefix, ref escapeWhiteSpaces, ref splitsIntoWords, ref splitsAtEachMarker, ref metaspaceSeen);
                 }
             }
             else if (string.Equals(type, "WhitespaceSplit", StringComparison.OrdinalIgnoreCase))
@@ -1325,6 +1331,7 @@ namespace Microsoft.ML.Tokenizers
             {
                 // Whitespace also splits U+2581 from the letters next to it, so it splits the words even after Metaspace.
                 splitsIntoWords = true;
+                splitsAtEachMarker = true;
             }
         }
     }

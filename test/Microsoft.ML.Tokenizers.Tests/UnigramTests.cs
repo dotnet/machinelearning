@@ -752,6 +752,12 @@ namespace Microsoft.ML.Tokenizers.Tests
         // After Metaspace, the spaces are already replaced by "▁", so WhitespaceSplit has nothing to split at.
         [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }, { "type": "WhitespaceSplit" }] }""", "a b", new[] { "\u2581a\u2581b" })]
         [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "Sequence", "pretokenizers": [{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }, { "type": "WhitespaceSplit" }] }""", "a b", new[] { "\u2581a\u2581b" })]
+        // WhitespaceSplit splits the text only at whitespace, so a "▁" that was in the text doesn't start a word. Metaspace splits at it.
+        [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "WhitespaceSplit" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }""", "a\u2581b", new[] { "\u2581a\u2581b" })]
+        [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "WhitespaceSplit" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }""", "a\u2581b  b ", new[] { "\u2581a\u2581b", "\u2581b" })]
+        [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "Sequence", "pretokenizers": [{ "type": "WhitespaceSplit" }] }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] }""", "a\u2581b", new[] { "\u2581a\u2581b" })]
+        [InlineData("""{ "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true }""", "a\u2581b", new[] { "\u2581a", "\u2581b" })]
+        [InlineData("""{ "type": "Sequence", "pretokenizers": [{ "type": "WhitespaceSplit" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true }] }""", "a\u2581b", new[] { "\u2581a", "\u2581b" })]
         public void CreateFromTokenizerJsonScoresEachPreTokenizedWordSeparately(string preTokenizer, string text, string[] expectedTokens)
         {
             // The expected tokens are what Hugging Face tokenizers gives for the same tokenizer.json.
@@ -787,6 +793,36 @@ namespace Microsoft.ML.Tokenizers.Tests
 
             // The expected tokens are what Hugging Face tokenizers gives for the same tokenizer.json.
             Assert.Equal(new[] { "\u2581", "a", "\u2581", "b" }, JsonUnigramTokens(json, "a b"));
+        }
+
+        [Fact]
+        public void CreateFromTokenizerJsonWhitespaceSplitKeepsTextMarkerInWord()
+        {
+            // WhitespaceSplit splits the text only at whitespace, so "a▁b" stays one word while the space after it starts a new
+            // one. Hugging Face tokenizers gives "▁a▁b" (6) and "▁b" (5).
+            string json = $$"""
+                {
+                  "pre_tokenizer": { "type": "Sequence", "pretokenizers": [{ "type": "WhitespaceSplit" }, { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true, "split": false }] },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WordScoringVocab}}
+                  }
+                }
+                """;
+
+            using Stream stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+            SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
+            const string text = "a\u2581b b";
+
+            Assert.Equal(new[] { 6, 5 }, tokenizer.EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: false));
+            Assert.Equal(new[] { 6, 5 }, tokenizer.EncodeToTokens(text, out _, addBeginningOfSentence: false, addEndOfSentence: false).Select(t => t.Id));
+            Assert.Equal(2, tokenizer.CountTokens(text, addBeginningOfSentence: false, addEndOfSentence: false));
+            Assert.Equal(0, tokenizer.GetIndexByTokenCountFromEnd(text, addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: 2, considerNormalization: true, out string? normalizedText, out int tokenCount));
+            Assert.Equal(("\u2581a\u2581b\u2581b", 2), (normalizedText, tokenCount));
+
+            // Text that is already normalized has no whitespace left, so each "▁" in it starts a word.
+            Assert.Equal(3, tokenizer.CountTokens("\u2581a\u2581b\u2581b", addBeginningOfSentence: false, addEndOfSentence: false, considerPreTokenization: true, considerNormalization: false, out _, out _));
         }
 
         [Fact]
