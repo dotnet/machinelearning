@@ -142,7 +142,8 @@ internal static class AssemblyLoadingUtils
         "zlib",
     };
 
-    private static bool ShouldSkipPath(string path)
+    [BestFriend]
+    internal static bool ShouldSkipPath(string path)
     {
         string name = Path.GetFileName(path).ToLowerInvariant();
         switch (name)
