@@ -53,7 +53,7 @@ namespace Microsoft.ML.Transforms.Text
     /// * [Predefined and custom stopwords removal](https://en.wikipedia.org/wiki/Stop_words)
     /// * [Word-based or character-based Ngram extraction and SkipGram extraction](https://en.wikipedia.org/wiki/N-gram)
     /// * [TF, IDF or TF-IDF](https://en.wikipedia.org/wiki/Tf%E2%80%93idf)
-    /// * [L-p vector normalization](xref: Microsoft.ML.Transforms.LpNormNormalizingTransformer)
+    /// * [L-p vector normalization](xref:Microsoft.ML.Transforms.LpNormNormalizingTransformer)
     ///
     /// By default the features are made of (word/character) n-grams/skip-grams, and the number of features is equal to the vocabulary size found by analyzing the data.
     /// To output an additional column with the tokens generated, use [OutputTokensColumnName](xref:Microsoft.ML.Transforms.Text.TextFeaturizingEstimator.Options.OutputTokensColumnName).
