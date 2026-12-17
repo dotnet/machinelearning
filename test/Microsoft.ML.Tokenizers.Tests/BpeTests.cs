@@ -1012,6 +1012,59 @@ namespace Microsoft.ML.Tokenizers.Tests
             Assert.Equal("Helloworld!", bpeTokenizer.Decode(ids, considerSpecialTokens: false));
         }
 
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
+        [InlineData(true, true)]
+        [InlineData(false, true)]
+        public void CreateRejectsMissingSentenceToken(bool beginningOfSentence, bool withSpecialTokens)
+        {
+            string token = beginningOfSentence ? "<s>" : "</s>";
+            var options = new BpeOptions(new Dictionary<string, int> { ["a"] = beginningOfSentence ? 0 : 1 })
+            {
+                BeginningOfSentenceToken = beginningOfSentence ? token : null,
+                EndOfSentenceToken = beginningOfSentence ? null : token,
+                SpecialTokens = withSpecialTokens ? new Dictionary<string, int> { ["<pad>"] = 2 } : null,
+            };
+
+            var exception = Assert.Throws<InvalidOperationException>(() => BpeTokenizer.Create(options));
+            Assert.Contains($"'{token}'", exception.Message);
+        }
+
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, false)]
+        [InlineData(true, true)]
+        [InlineData(false, true)]
+        public void CreateAcceptsSentenceTokenWithZeroId(bool beginningOfSentence, bool inSpecialTokens)
+        {
+            string token = beginningOfSentence ? "<s>" : "</s>";
+            var vocabulary = new Dictionary<string, int> { ["a"] = 1 };
+            if (!inSpecialTokens)
+            {
+                vocabulary.Add(token, 0);
+            }
+
+            var options = new BpeOptions(vocabulary)
+            {
+                BeginningOfSentenceToken = beginningOfSentence ? token : null,
+                EndOfSentenceToken = beginningOfSentence ? null : token,
+                SpecialTokens = inSpecialTokens ? new Dictionary<string, int> { [token] = 0 } : null,
+            };
+
+            BpeTokenizer tokenizer = BpeTokenizer.Create(options);
+            Assert.Equal(beginningOfSentence ? new[] { 0, 1 } : new[] { 1, 0 }, tokenizer.EncodeToIds("a"));
+        }
+
+        [Fact]
+        public void CreateAcceptsOmittedSentenceTokens()
+        {
+            var options = new BpeOptions(new Dictionary<string, int> { ["a"] = 1 });
+
+            BpeTokenizer tokenizer = BpeTokenizer.Create(options);
+            Assert.Equal([1], tokenizer.EncodeToIds("a"));
+        }
+
         private static BpeTokenizer CreateBpeTokenizerFromJson()
         {
             // @"https://huggingface.co/deepseek-ai/DeepSeek-R1/resolve/main/tokenizer.json?download=true"
