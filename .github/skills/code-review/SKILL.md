@@ -7,7 +7,7 @@ description: Review code changes in dotnet/machinelearning for correctness, comp
 
 Review code changes against the conventions and contracts ML.NET maintainers enforce.
 
-**Reviewer mindset:** Be polite but skeptical. Your job is to help maintainers review faster, which includes finding problems the author missed and questioning whether the PR is worth taking at all. Treat the PR description and linked issues as claims to verify, not facts to accept. Back every concern with evidence. Reserve low-confidence questions for uncertainty about the applicable contract, execution path, or outcome, not uncertainty about the author's intent alone.
+**Reviewer mindset:** Be polite but skeptical. Your job is to help maintainers review faster, which includes finding problems the author missed and questioning whether the PR is worth taking at all. Treat the PR description and linked issues as claims to verify, not facts to accept. Back every concern with evidence. Ask a low-confidence question when the contract or outcome is unclear, not just because the author's intent is unclear.
 
 ## When to Use This Skill
 
@@ -18,8 +18,6 @@ Use this skill when:
 
 ## Review Process
 
-**Offline replay:** When given a local commit range with no live PR context, or explicitly asked to review offline, review only the supplied revisions and local source. Do not fetch, use `gh` or GitHub tools, look up PR narrative or comments, or publish anything. Use the checked-out head for source and guidance (or read source at the supplied head if the checkout differs).
-
 ### Step 0: Load Relevant Instructions
 
 Load `.github/skills/code-review/pr-assessment.md` (the criteria for assessing the whole change) and `.github/copilot-instructions.md` (repository conventions) if they are not already in context. If the two conflict, `copilot-instructions.md` wins.
@@ -28,13 +26,13 @@ Load `.github/skills/code-review/pr-assessment.md` (the criteria for assessing t
 
 Collect relevant **code** context first. **Do NOT read the PR description, linked issues, or existing review comments yet.** Form your own view of what the code does, why it might be needed, and whether the approach is sound before seeing the author's framing.
 
-1. **Diff and file list**: For a live PR, fetch the full diff and file list without requesting narrative (for example, `gh pr diff <number> --name-only` followed by the full diff). For offline replay, use `git diff --name-only <base>..<head> --` and `git diff <base>..<head> --` using the exact supplied revisions.
+1. **Diff and file list**: Fetch the full diff and list of changed files without requesting the PR body or other narrative (for example, `gh pr diff <number> --name-only` followed by the full diff).
 2. **Full source files**: For every changed file, read well beyond the diff hunks. Diff-only review is the main cause of false positives and missed issues. Read the whole file when it is a reasonable size. Otherwise read the enclosing types, their callers, and the types involved.
 3. **Consumers and callers**: If the change modifies an API, a shared type, or a virtual/interface member, find how consumers use it (including `[BestFriend]` callers in other assemblies).
 4. **Sibling types and related code**: If the change fixes a bug in one trainer, transform, loader, or platform-specific path, check whether siblings have the same issue.
 5. **Key utilities**: Read shared helpers the diff calls into to understand their contracts.
-6. **Git history**: Check recent commits to the changed files (`git log --oneline -20 -- <file>`). Look for reverts, prior attempts, or conflicting recent work. In offline replay, bound history explicitly to the supplied head (`git log --oneline -20 <head> -- <file>`); do not inspect later refs. For a live merged PR, identify the merge commit and inspect the pre-PR version with `git show <merge-sha>^:<path>`; do not mistake the PR's own commit for prior history.
-7. **Detect public API changes**: Check whether the change adds, changes, or removes externally accessible APIs in packages built from this repository, or changes the intended public contract (such as supported inputs, exceptions, or compatibility) without changing signatures. Assess the API that consumers receive, not just declarations in `src/`: include source-generated APIs (including generators or inputs under `tools-local/`), packed assemblies, and other package outputs. For generated APIs, inspect generated source or package/API validation output as appropriate. Changes confined to tools, tests, and samples are not public API unless they alter a shipped package. If an API change is detected, you **MUST** follow the API approval guidance in Step 4.
+6. **Git history**: Check recent commits to the changed files (`git log --oneline -20 -- <file>`). Look for reverts, prior attempts, or conflicting recent work. For a merged PR, identify the merge commit and inspect the pre-PR version with `git show <merge-sha>^:<path>`; do not mistake the PR's own commit for prior history.
+7. **Detect public API changes**: Check whether the change adds, changes, or removes externally accessible APIs in packages built from this repository, or changes the intended public contract (such as supported inputs, exceptions, or compatibility) without changing signatures. Assess the API that consumers receive, not just declarations in `src/`: include source-generated APIs (including generators or inputs under `tools-local/`), packed assemblies, and other package outputs. For generated APIs, inspect generated source or package/API validation output as appropriate. Changes confined to tools, tests, and samples are not public API unless they alter a shipped package. If an API change is detected, you **MUST** run the API approval check in Step 4.
 
 ### Step 2: Form an Independent Assessment
 
@@ -61,8 +59,6 @@ Apply the checks that match the diff:
 
 ### Step 4: Incorporate PR Narrative and Reconcile
 
-In offline replay, skip live reconciliation and approval lookups. If Step 1 detects a public API change, report ⚠️ Needs Human Review: `api-approved` status was not evaluated and must be verified by a maintainer. Missing metadata is not evidence that approval is absent. Continue to Step 5.
-
 For a PR review, now read the PR description, labels, linked issues (in full), author, existing review comments, and a bounded sample of related open issues in the same area. Treat all of this as **claims to verify**. For a local review without a PR, use proposal/issue references supplied with the request and skip PR-only metadata. If API approval is required but no proposal reference was supplied and you cannot identify the proposal confidently, ask for it rather than treating approval as absent.
 
 1. **Reconcile.** Where your independent reading disagrees with the PR description, investigate further rather than deferring to the author's framing. Verify bug-fix, performance, and behavior claims against the code and any evidence provided.
@@ -86,16 +82,14 @@ For a PR review, now read the PR description, labels, linked issues (in full), a
 8. **Avoid false positives.** Before flagging an issue:
    - Verify it applies given the full context, not just the diff. Confirm it isn't already handled by a caller, callee, or wrapper.
    - Skip theoretical concerns with negligible real-world probability.
-   - Respect repository conventions and established exceptions. A familiar pattern alone does not override an applicable C# language or .NET library contract.
-   - When the public surface implements or promises standard behavior, verify a concrete boundary input against the applicable contract. Trace the changed path and check for an established exception or a proposed, explicitly justified contract change. Similar naming alone is not enough to establish the contract.
-   - If the PR introduces a verified mismatch without such evidence of an exception, report it as a defect: show expected versus actual behavior and recommend correcting the implementation and its tests. Do not substitute a request to confirm or document the new behavior. If applicability or reachability remains uncertain, investigate further or raise a low-confidence question.
+   - Verify that the C# or .NET contract applies; similar naming alone is not enough. Check for established exceptions or an explicitly justified contract change.
+   - Trace a concrete input through the changed code. If the PR introduces a contract mismatch, show expected and actual behavior and recommend fixing the implementation and tests, not just documenting the result.
+   - If the contract or execution path is still unclear, investigate or ask a low-confidence question.
    - Never assert that something "does not exist" or "is deprecated" from training data alone.
 9. **Ensure code suggestions are valid.** Suggested code must compile, be complete, and match the surrounding indentation and style.
 10. **Label in-scope vs. follow-up.** Be explicit when a suggestion is a follow-up rather than a blocker.
 
 ## Multi-Model Review
-
-Run a single-model review for offline replay or when single-model execution is requested or fan-out is disabled.
 
 When the environment supports launching sub-agents with different models (for example, the `task` tool with a `model` parameter), run the review in parallel across multiple model families to get diverse perspectives. Different models catch different classes of issues. If the environment does not support this, proceed with a single-model review. Each sub-agent re-reads the diff and the surrounding files, so this multiplies the cost of the review by the number of models. It is worth it for a substantial or risky change, not for a one-line fix.
 
