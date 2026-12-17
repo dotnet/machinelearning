@@ -814,5 +814,19 @@ namespace Microsoft.ML.Tests.Transformers
             TestEstimatorCore(pipeline, dataView);
             Done();
         }
+
+        [Fact]
+        public void TextFeaturizerOutputTokensColumnNameCollisionThrows()
+        {
+            var collidingOptions = new TextFeaturizingEstimator.Options()
+            {
+                OutputTokensColumnName = "Features"
+            };
+
+            var ex = Assert.Throws<ArgumentOutOfRangeException>(
+                () => ML.Transforms.Text.FeaturizeText("Features", collidingOptions, "A"));
+            Assert.Equal(nameof(TextFeaturizingEstimator.Options.OutputTokensColumnName), ex.ParamName);
+            Assert.Contains(nameof(TextFeaturizingEstimator.Options.OutputTokensColumnName), ex.Message);
+        }
     }
 }

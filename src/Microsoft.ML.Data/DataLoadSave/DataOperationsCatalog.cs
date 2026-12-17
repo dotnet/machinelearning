@@ -209,9 +209,13 @@ namespace Microsoft.ML
         /// <remarks>
         /// Keep only those rows that satisfy the range condition: the value of column <paramref name="columnName"/>
         /// must be between <paramref name="lowerBound"/> (inclusive) and <paramref name="upperBound"/> (exclusive).
+        /// The column must be a scalar <see cref="NumberDataViewType.Single"/> or <see cref="NumberDataViewType.Double"/> column.
+        /// Other numeric types, such as integer columns, aren't supported. Convert them first, for example with
+        /// <see cref="ConversionsExtensionsCatalog.ConvertType(TransformsCatalog.ConversionTransforms, string, string, DataKind)"/>.
+        /// Rows where the value is NaN are removed.
         /// </remarks>
         /// <param name="input">The input data.</param>
-        /// <param name="columnName">The name of a column to use for filtering.</param>
+        /// <param name="columnName">The name of a <see cref="NumberDataViewType.Single"/> or <see cref="NumberDataViewType.Double"/> column to use for filtering.</param>
         /// <param name="lowerBound">The inclusive lower bound.</param>
         /// <param name="upperBound">The exclusive upper bound.</param>
         /// <example>
@@ -397,7 +401,10 @@ namespace Microsoft.ML
         /// <param name="data">The dataset to split.</param>
         /// <param name="testFraction">The fraction of data to go into the test set.</param>
         /// <param name="samplingKeyColumnName">Name of a column to use for grouping rows. If two examples share the same value of the <paramref name="samplingKeyColumnName"/>,
-        /// they are guaranteed to appear in the same subset (train or test). This can be used to ensure no label leakage from the train to the test set.
+        /// they are guaranteed to appear in the same subset (train or test). Use this to keep related rows together, for example all rows from the same user or session,
+        /// so that information about a group does not leak from the train set into the test set.
+        /// Do not use the label column as the <paramref name="samplingKeyColumnName"/>: all rows with the same label value would end up in the same subset,
+        /// so the train or test set could be missing some label values entirely. Grouping rows is not the same as stratifying by label.
         /// Note that when performing a Ranking Experiment, the <paramref name="samplingKeyColumnName"/> must be the GroupId column.
         /// If <see langword="null"/> no row grouping will be performed.</param>
         /// <param name="seed">Seed for the random number generator used to select rows for the train-test split.</param>
@@ -444,7 +451,10 @@ namespace Microsoft.ML
         /// <param name="data">The dataset to split.</param>
         /// <param name="numberOfFolds">Number of cross-validation folds.</param>
         /// <param name="samplingKeyColumnName">Name of a column to use for grouping rows. If two examples share the same value of the <paramref name="samplingKeyColumnName"/>,
-        /// they are guaranteed to appear in the same subset (train or test). This can be used to ensure no label leakage from the train to the test set.
+        /// they are guaranteed to appear in the same subset (train or test). Use this to keep related rows together, for example all rows from the same user or session,
+        /// so that information about a group does not leak from the train set into the test set.
+        /// Do not use the label column as the <paramref name="samplingKeyColumnName"/>: all rows with the same label value would end up in the same subset,
+        /// so the train or test set could be missing some label values entirely. Grouping rows is not the same as stratifying by label.
         /// Note that when performing a Ranking Experiment, the <paramref name="samplingKeyColumnName"/> must be the GroupId column.
         /// If <see langword="null"/> no row grouping will be performed.</param>
         /// <param name="seed">Seed for the random number generator used to select rows for cross-validation folds.</param>
