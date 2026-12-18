@@ -71,6 +71,41 @@ namespace Microsoft.Data.Analysis.Tests
             originalBatch.Dispose();
         }
 
+        [Theory]
+        [InlineData(0, 2, 0)]
+        [InlineData(7, 3, 2)]
+        [InlineData(8, 2, 1)]
+        [InlineData(8, 1, 0)]
+        public void ArrowStringSlicePreservesNulls(int startIndex, int length, int expectedNullCount)
+        {
+            var source = new StringArray.Builder()
+                .AppendRange(Enumerable.Repeat("value", 7))
+                .AppendNull()
+                .Append(string.Empty)
+                .AppendNull()
+                .Append("last")
+                .Build();
+
+            using var slice = new SliceableArrowStringColumn(source).Slice(startIndex, length);
+            Assert.Equal(expectedNullCount, slice.NullCount);
+            for (int i = 0; i < length; i++)
+            {
+                Assert.Equal(source.IsNull(startIndex + i), slice.IsNull(i));
+                Assert.Equal(source.GetString(startIndex + i), slice.GetString(i));
+            }
+        }
+
+        private sealed class SliceableArrowStringColumn : ArrowStringDataFrameColumn
+        {
+            public SliceableArrowStringColumn(StringArray array)
+                : base("Strings", array.ValueBuffer.Memory, array.ValueOffsetsBuffer.Memory,
+                    array.NullBitmapBuffer.Memory, array.Length, array.NullCount)
+            {
+            }
+
+            public StringArray Slice(int startIndex, int length) => (StringArray)ToArrowArray(startIndex, length);
+        }
+
         [Fact]
         public void TestRecordBatchWithStructArrays()
         {
