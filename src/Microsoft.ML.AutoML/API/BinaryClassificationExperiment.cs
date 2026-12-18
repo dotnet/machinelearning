@@ -171,16 +171,14 @@ namespace Microsoft.ML.AutoML
             // Else, run experiment using train-validate split.
             const int crossValRowCountThreshold = 15000;
             var rowCount = DatasetDimensionsUtil.CountRows(trainData, crossValRowCountThreshold);
-            // TODO
-            // split cross validation result according to sample key as well.
             if (rowCount < crossValRowCountThreshold)
             {
                 const int numCrossValFolds = 10;
-                _experiment.SetDataset(trainData, numCrossValFolds);
+                _experiment.SetDataset(trainData, numCrossValFolds, columnInformation.SamplingKeyColumnName);
             }
             else
             {
-                var splitData = Context.Data.TrainTestSplit(trainData);
+                var splitData = Context.Data.TrainTestSplit(trainData, samplingKeyColumnName: columnInformation.SamplingKeyColumnName);
                 _experiment.SetDataset(splitData.TrainSet, splitData.TestSet);
             }
             _pipeline = CreateBinaryClassificationPipeline(trainData, columnInformation, preFeaturizer);
@@ -269,7 +267,7 @@ namespace Microsoft.ML.AutoML
         {
             var label = columnInformation.LabelColumnName;
             _experiment.SetBinaryClassificationMetric(Settings.OptimizingMetric, label);
-            _experiment.SetDataset(trainData, (int)numberOfCVFolds);
+            _experiment.SetDataset(trainData, (int)numberOfCVFolds, columnInformation.SamplingKeyColumnName);
             _pipeline = CreateBinaryClassificationPipeline(trainData, columnInformation, preFeaturizer);
             _experiment.SetPipeline(_pipeline);
 
@@ -392,7 +390,7 @@ namespace Microsoft.ML.AutoML
                     var stopWatch = new Stopwatch();
                     stopWatch.Start();
                     var fold = datasetManager.Fold;
-                    var metrics = _context.BinaryClassification.CrossValidateNonCalibrated(datasetManager.Dataset, pipeline, fold, metricManager.LabelColumn);
+                    var metrics = _context.BinaryClassification.CrossValidateNonCalibrated(datasetManager.Dataset, pipeline, fold, metricManager.LabelColumn, datasetManager.SamplingKeyColumnName);
 
                     // now we just randomly pick a model, but a better way is to provide option to pick a model which score is the cloest to average or the best.
                     var res = metrics[_rnd.Next(fold)];
