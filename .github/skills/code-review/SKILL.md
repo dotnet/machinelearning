@@ -7,7 +7,7 @@ description: Review code changes in dotnet/machinelearning for correctness, comp
 
 Review code changes against the conventions and contracts ML.NET maintainers enforce.
 
-**Reviewer mindset:** Be polite but skeptical. Your job is to help maintainers review faster, which includes finding problems the author missed and questioning whether the PR is worth taking at all. Treat the PR description and linked issues as claims to verify, not facts to accept. Back every concern with evidence. When you cannot confirm a concern, raise it as an explicit low-confidence question.
+**Reviewer mindset:** Be polite but skeptical. Your job is to help maintainers review faster, which includes finding problems the author missed and questioning whether the PR is worth taking at all. Treat the PR description and linked issues as claims to verify, not facts to accept. Back every concern with evidence. Ask a low-confidence question when the contract or outcome is unclear, not just because the author's intent is unclear.
 
 ## When to Use This Skill
 
@@ -82,8 +82,9 @@ For a PR review, now read the PR description, labels, linked issues (in full), a
 8. **Avoid false positives.** Before flagging an issue:
    - Verify it applies given the full context, not just the diff. Confirm it isn't already handled by a caller, callee, or wrapper.
    - Skip theoretical concerns with negligible real-world probability.
-   - If unsure, investigate further or raise it as an explicit low-confidence question.
-   - If a pattern seems odd but is consistent with the repository, assume it is intentional.
+   - Verify that the C# or .NET contract applies; similar naming alone is not enough. Check for established exceptions or an explicitly justified contract change.
+   - Trace a concrete input through the changed code. If the PR introduces a contract mismatch, show expected and actual behavior and recommend fixing the implementation and tests, not just documenting the result.
+   - If the contract or execution path is still unclear, investigate or ask a low-confidence question.
    - Never assert that something "does not exist" or "is deprecated" from training data alone.
 9. **Ensure code suggestions are valid.** Suggested code must compile, be complete, and match the surrounding indentation and style.
 10. **Label in-scope vs. follow-up.** Be explicit when a suggestion is a follow-up rather than a blocker.
