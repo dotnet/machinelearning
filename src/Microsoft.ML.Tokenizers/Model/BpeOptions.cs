@@ -143,7 +143,7 @@ namespace Microsoft.ML.Tokenizers
         /// <remarks>
         /// When specified, this token will be added to the beginning of the input text before encoding it.
         /// This is useful for models that require a specific token to indicate the start of a sentence.
-        /// This token should be present in the vocabulary.
+        /// This token must be present in <see cref="Vocabulary"/> or <see cref="SpecialTokens"/>.
         /// </remarks>
         public string? BeginningOfSentenceToken { get; set; }
 
@@ -153,7 +153,7 @@ namespace Microsoft.ML.Tokenizers
         /// <remarks>
         /// When specified, this token will be added to the end of the input text before encoding it.
         /// This is useful for models that require a specific token to indicate the end of a sentence.
-        /// This token should be present in the vocabulary.
+        /// This token must be present in <see cref="Vocabulary"/> or <see cref="SpecialTokens"/>.
         /// </remarks>
         public string? EndOfSentenceToken { get; set; }
     }
