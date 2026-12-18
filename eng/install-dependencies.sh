@@ -18,6 +18,13 @@ if [ "$os" = "linux" ]; then
     fi
 fi
 
+# Use the runner's Python rather than building and linking another copy on Intel macOS.
+# Remove this workaround once the Python check from dotnet/arcade#17901 flows here.
+if [ "$os" = "osx" ] && [ "${TF_BUILD:-}" = "True" ] &&
+    command -v python3 >/dev/null 2>&1 && [ "$(brew --prefix)" = "/usr/local" ]; then
+    export HOMEBREW_BUNDLE_BREW_SKIP="${HOMEBREW_BUNDLE_BREW_SKIP:+$HOMEBREW_BUNDLE_BREW_SKIP }python3"
+fi
+
 "$(dirname "$0")"/common/native/install-dependencies.sh "$os"
 
 case "$os" in
