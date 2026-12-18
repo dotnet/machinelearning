@@ -23,6 +23,15 @@ namespace Microsoft.ML.Core.Tests.UnitTests
         {
         }
 
+        [Fact]
+        [TestCategory("ResourceDownload")]
+        public void DownloadHttpClientHasNoTimeoutOfItsOwn()
+        {
+            // Large resources must be bounded only by the caller's timeout, not HttpClient's 100 second default.
+            using (var client = ResourceManagerUtils.CreateHttpClient())
+                Assert.Equal(System.Threading.Timeout.InfiniteTimeSpan, client.Timeout);
+        }
+
         [Fact(Skip = "Temporarily skipping while helix issues are resolved. Tracked in issue #5845")]
         [TestCategory("ResourceDownload")]
         public async Task TestDownloadError()
