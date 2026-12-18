@@ -230,7 +230,8 @@ namespace Microsoft.ML.AutoML
 
             _settings.CancellationToken = ct;
             var logger = serviceProvider.GetRequiredService<IChannel>();
-            var aggregateTrainingStopManager = serviceProvider.GetRequiredService<AggregateTrainingStopManager>();
+            // dispose the stop managers when the experiment ends, so a timeout or cancellation afterwards doesn't call back into it.
+            using var aggregateTrainingStopManager = serviceProvider.GetRequiredService<AggregateTrainingStopManager>();
             var monitor = serviceProvider.GetService<IMonitor>();
             var trialResultManager = serviceProvider.GetService<ITrialResultManager>();
             var trialNum = trialResultManager?.GetAllTrialResults().Max(t => t.TrialSettings?.TrialId) + 1 ?? 0;
