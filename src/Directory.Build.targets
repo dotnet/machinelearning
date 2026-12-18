@@ -21,4 +21,11 @@
            Alias="Strings" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(SkipIncludePolyfills)' != 'true' and
+                        '$(MSBuildProjectExtension)' == '.csproj' and
+                        '$(TargetFrameworkIdentifier)' != '.NETCoreApp'">
+    <Compile Include="$(MSBuildThisFileDirectory)Common\Polyfills\ExceptionPolyfills.cs"
+             Link="Common\Polyfills\ExceptionPolyfills.cs" />
+  </ItemGroup>
+
 </Project>

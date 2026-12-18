@@ -474,7 +474,7 @@ namespace Microsoft.ML.AutoML
                 RegressionMetric.RSquared => metrics.RSquared,
                 RegressionMetric.MeanSquaredError => metrics.MeanSquaredError,
                 RegressionMetric.MeanAbsoluteError => metrics.MeanAbsoluteError,
-                _ => throw new NotImplementedException(string.Format(Strings.IsNotSupported, metric)),
+                _ => throw new NotSupportedException(string.Format(Strings.IsNotSupported, metric)),
             };
         }
     }

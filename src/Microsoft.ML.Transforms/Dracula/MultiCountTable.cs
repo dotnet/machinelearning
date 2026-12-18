@@ -142,8 +142,11 @@ namespace Microsoft.ML.Transforms
             {
                 get
                 {
-                    Host.Check(0 <= iCol && iCol < ColCount, nameof(iCol));
-                    Host.Check(0 <= iSlot && iSlot < SlotCount[iCol], nameof(iSlot));
+                    if (iCol < 0 || iCol >= ColCount)
+                        throw Host.ExceptParam(nameof(iCol), Strings.ColumnIndexMustBeWithinTheCountTableRange);
+                    if (iSlot < 0 || iSlot >= SlotCount[iCol])
+                        throw Host.ExceptParam(nameof(iSlot), Strings.SlotIndexMustBeWithinTheSelectedColumnRange);
+
                     return _countTables[iCol][iSlot];
                 }
             }
@@ -295,8 +298,11 @@ namespace Microsoft.ML.Transforms
             {
                 get
                 {
-                    Host.Check(0 <= iCol && iCol < ColCount, nameof(iCol));
-                    Host.Check(0 <= iSlot && iSlot < SlotCount[iCol], nameof(iSlot));
+                    if (iCol < 0 || iCol >= ColCount)
+                        throw Host.ExceptParam(nameof(iCol), Strings.ColumnIndexMustBeWithinTheCountTableRange);
+                    if (iSlot < 0 || iSlot >= SlotCount[iCol])
+                        throw Host.ExceptParam(nameof(iSlot), Strings.SlotIndexMustBeWithinTheSelectedColumnRange);
+
                     return new ProxyCountTable(iCol, iSlot, _baseTable);
                 }
             }

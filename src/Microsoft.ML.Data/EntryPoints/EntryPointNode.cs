@@ -871,7 +871,7 @@ namespace Microsoft.ML.EntryPoints
             if (firstBinding is DictionaryKeyParameterBinding)
             {
                 // REVIEW: Implement dictionary support when needed;
-                throw _host.ExceptNotImpl(Strings.DictionaryVariableBindingIsNotCurrentlySupported);
+                throw _host.ExceptNotImpl(Strings.DictionaryVariableBindingIsNotImplemented);
             }
 
             _host.Assert(false);
@@ -1156,7 +1156,7 @@ namespace Microsoft.ML.EntryPoints
         {
             Contracts.AssertValue(variable);
             // REVIEW: Implement dictionary-based value retrieval.
-            throw Contracts.ExceptNotImpl(Strings.DictionBasedValueRetrievalIsNotSupported);
+            throw Contracts.ExceptNotImpl(Strings.DictionaryBasedValueRetrievalIsNotImplemented);
         }
 
         public override string ToJson()

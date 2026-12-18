@@ -673,4 +673,16 @@ Debug details: Minimum expected version {2}, got {3}.</value>
     <value>Operation was canceled.</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Core/Utilities/Contracts.cs:753.</comment>
   </data>
+  <data name="ColumnIndexMustBeNonNegative" xml:space="preserve">
+    <value>Column index must be non-negative.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Core/Data/AnnotationUtils.cs:381.</comment>
+  </data>
+  <data name="SchemaMustContainAtLeastOneColumn" xml:space="preserve">
+    <value>Schema must contain at least one column.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Core/Utilities/Utils.cs:770.</comment>
+  </data>
+  <data name="SourceColumnMustBeValid" xml:space="preserve">
+    <value>Source column must be valid.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Core/Data/IEstimator.cs:89.</comment>
+  </data>
 </root>

@@ -86,7 +86,7 @@ namespace Microsoft.ML.Trainers.FastTree
         {
             Env = env;
             if (options.InputColumnName == null)
-                throw Env.Except(nameof(options), string.Format(Strings.TheCannotBeNull, nameof(options.InputColumnName)));
+                throw Env.ExceptParam(nameof(options), string.Format(Strings.TheCannotBeNull, nameof(options.InputColumnName)));
             if (options.TreesColumnName == null && options.LeavesColumnName == null && options.PathsColumnName == null)
                 throw Env.Except(Strings.AtLeastOneTreeOutputColumnMustBeSpecified);
 

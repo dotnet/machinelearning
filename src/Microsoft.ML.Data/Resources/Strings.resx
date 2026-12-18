@@ -556,16 +556,16 @@
     <value>The destination column type '{0}' doesn't match the output type of the mapper</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataView/LambdaColumnMapper.cs:43.</comment>
   </data>
-  <data name="DictionBasedValueRetrievalIsNotSupported" xml:space="preserve">
-    <value>Diction-based value retrieval is not supported.</value>
+  <data name="DictionaryBasedValueRetrievalIsNotImplemented" xml:space="preserve">
+    <value>Dictionary-based value retrieval is not implemented.</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/EntryPoints/EntryPointNode.cs:1159.</comment>
   </data>
   <data name="DictionaryOfVariablesNotYetImplemented" xml:space="preserve">
     <value>Dictionary of variables not yet implemented.</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/EntryPoints/InputBuilder.cs:265.</comment>
   </data>
-  <data name="DictionaryVariableBindingIsNotCurrentlySupported" xml:space="preserve">
-    <value>Dictionary variable binding is not currently supported</value>
+  <data name="DictionaryVariableBindingIsNotImplemented" xml:space="preserve">
+    <value>Dictionary variable binding is not implemented.</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/EntryPoints/EntryPointNode.cs:874.</comment>
   </data>
   <data name="DidNotFindGroupSummaryMetrics" xml:space="preserve">
@@ -1291,10 +1291,6 @@
   <data name="MustSpecifyTheLabelColumnName" xml:space="preserve">
     <value>Must specify the label column name</value>
     <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/NormalizeColumn.cs:1130.</comment>
-  </data>
-  <data name="N_1B16B1DF" xml:space="preserve">
-    <value>n</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Data/DataViewUtils.cs:54.</comment>
   </data>
   <data name="NameOfTheResultColumnSpecifiedMultipleTimes" xml:space="preserve">
     <value>Name of the result column '{0}' specified multiple times</value>
@@ -2335,5 +2331,17 @@
   <data name="CannotMapColumnInToTheUserDefinedType" xml:space="preserve">
     <value>Cannot map column (name: {0}, type: {1}) in {2} to the user-defined type, {3}.</value>
     <comment>Exception or validation message. Placeholders: {0}=column.Name, {1}=column.Type, {2}=nameof(data), {3}=typeof(T). Source: src/Microsoft.ML.Data/Utilities/ColumnCursor.cs:94.</comment>
+  </data>
+  <data name="ColumnIndexMustBeLessThanTheNumberOfBoundColumns" xml:space="preserve">
+    <value>Column index must be less than the number of bound columns.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/BindingsWrappedRowCursor.cs:42.</comment>
+  </data>
+  <data name="ColumnIndexMustBeLessThanTheSchemaColumnCount" xml:space="preserve">
+    <value>Column index must be less than the schema column count.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/DataView/Transposer.cs:1298.</comment>
+  </data>
+  <data name="ColumnMustBeActive" xml:space="preserve">
+    <value>Column must be active.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Data/Transforms/BindingsWrappedRowCursor.cs:57.</comment>
   </data>
 </root>

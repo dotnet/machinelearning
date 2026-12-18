@@ -80,4 +80,8 @@
     <value>Type is not valid, it must be {0}, {1}, {2}, or {3}.</value>
     <comment>Exception or validation message. Placeholders: {0}=typeof(byte).Name, {1}=typeof(ushort).Name, {2}=typeof(uint).Name, {3}=typeof(ulong).Name. Source: src/Microsoft.ML.DataView/KeyDataViewType.cs:51.</comment>
   </data>
+  <data name="ColumnIndexIsOutsideTheRangeOfAvailableGetters" xml:space="preserve">
+    <value>Column index is outside the range of available getters.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.DataView/DataViewSchema.cs:224.</comment>
+  </data>
 </root>

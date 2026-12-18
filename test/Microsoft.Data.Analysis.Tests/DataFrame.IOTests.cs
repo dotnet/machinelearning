@@ -500,6 +500,19 @@ CMT,1,1,181,0.6,CSH,4.5";
         }
 
         [Fact]
+        public void TestLoadCsvWithNullType()
+        {
+            const string data = "A\n1";
+            Type[] dataTypes = { null };
+
+            var streamException = Assert.Throws<NotSupportedException>(() => DataFrame.LoadCsv(GetStream(data), dataTypes: dataTypes));
+            var stringException = Assert.Throws<NotSupportedException>(() => DataFrame.LoadCsvFromString(data, dataTypes: dataTypes));
+
+            Assert.Contains("null", streamException.Message);
+            Assert.Contains("null", stringException.Message);
+        }
+
+        [Fact]
         public void TestLoadCsvWithTypesDateTime()
         {
             string data = @"vendor_id,rate_code,passenger_count,trip_time_in_secs,trip_distance,payment_type,fare_amount,date

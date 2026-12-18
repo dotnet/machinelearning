@@ -352,4 +352,12 @@
     <value>If {0}=0 and {1}=1, the transform just copies the column. Use {2} transform instead.</value>
     <comment>Exception or validation message. Placeholders: {0}=args.Lag, {1}=args.WindowSize, {2}=ColumnCopyingTransformer.LoaderSignature. Source: src/Microsoft.ML.TimeSeries/SlidingWindowTransformBase.cs:72.</comment>
   </data>
+  <data name="ColumnIndexMustBeLessThanTheSchemaColumnCount" xml:space="preserve">
+    <value>Column index must be less than the schema column count.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:414. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:709.</comment>
+  </data>
+  <data name="ColumnMustBeActive" xml:space="preserve">
+    <value>Column must be active.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformBase.cs:427. Exception or validation message. Source: src/Microsoft.ML.TimeSeries/SequentialTransformerBase.cs:722.</comment>
+  </data>
 </root>

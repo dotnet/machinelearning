@@ -113,8 +113,8 @@
     <comment>Exception or validation message. Source: src/Microsoft.ML.EntryPoints/JsonUtils/GraphRunner.cs:129. Exception or validation message. Source: src/Microsoft.ML.EntryPoints/JsonUtils/GraphRunner.cs:93.</comment>
   </data>
   <data name="PortTypeNotSupported" xml:space="preserve">
-    <value>Port type {0} not supported</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.EntryPoints/JsonUtils/ExecuteGraphCommand.cs:129. Exception or validation message. Source: src/Microsoft.ML.EntryPoints/JsonUtils/ExecuteGraphCommand.cs:185.</comment>
+    <value>Port type '{0}' is not supported.</value>
+    <comment>Exception or validation message. Placeholders: {0}=kind. Source: src/Microsoft.ML.EntryPoints/JsonUtils/ExecuteGraphCommand.cs:129. Exception or validation message. Placeholders: {0}=kind. Source: src/Microsoft.ML.EntryPoints/JsonUtils/ExecuteGraphCommand.cs:185.</comment>
   </data>
   <data name="PredictorMustBeClassifierRegressorOrRanker" xml:space="preserve">
     <value>Unsupported predictor type. Predictor must be binary classifier, multiclass classifier, regressor, or ranker.</value>
@@ -153,8 +153,8 @@
     <comment>Exception or validation message. Placeholders: {0}=kind. Source: src/Microsoft.ML.EntryPoints/CrossValidationMacro.cs:441.</comment>
   </data>
   <data name="TrainerKindNotSupported" xml:space="preserve">
-    <value>Trainer kind not supported</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.EntryPoints/MacroUtils.cs:72.</comment>
+    <value>Trainer kind '{0}' is not supported.</value>
+    <comment>Exception or validation message. Placeholders: {0}=kind. Source: src/Microsoft.ML.EntryPoints/MacroUtils.cs:72.</comment>
   </data>
   <data name="UnexpectedParameterType" xml:space="preserve">
     <value>Unexpected parameter type: {0}</value>
