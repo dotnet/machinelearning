@@ -783,6 +783,12 @@ namespace Microsoft.ML.Tokenizers
                 model.Normalizer!.KeepTrailingWhiteSpace = true;
             }
 
+            HashSet<string> leftStrippingTokens = ParseLeftStrippingTokens(root);
+            if (leftStrippingTokens.Count > 0)
+            {
+                model.StripWhiteSpaceLeftOf(leftStrippingTokens);
+            }
+
             return new SentencePieceTokenizer(model);
         }
 
@@ -816,6 +822,29 @@ namespace Microsoft.ML.Tokenizers
                     }
 
                     result[contentElement.GetString()!] = idElement.GetInt32();
+                }
+            }
+
+            return result;
+        }
+
+        // The special tokens of added_tokens with "lstrip": true, which take the whitespace on their left.
+        private static HashSet<string> ParseLeftStrippingTokens(JsonElement root)
+        {
+            HashSet<string> result = new HashSet<string>(StringComparer.Ordinal);
+            if (!root.TryGetProperty("added_tokens", out JsonElement addedTokens) || addedTokens.ValueKind != JsonValueKind.Array)
+            {
+                return result;
+            }
+
+            foreach (JsonElement entry in addedTokens.EnumerateArray())
+            {
+                if (entry.ValueKind == JsonValueKind.Object &&
+                    entry.TryGetProperty("special", out JsonElement special) && special.ValueKind == JsonValueKind.True &&
+                    entry.TryGetProperty("lstrip", out JsonElement lstrip) && lstrip.ValueKind == JsonValueKind.True &&
+                    entry.TryGetProperty("content", out JsonElement content) && content.ValueKind == JsonValueKind.String)
+                {
+                    result.Add(content.GetString()!);
                 }
             }
 

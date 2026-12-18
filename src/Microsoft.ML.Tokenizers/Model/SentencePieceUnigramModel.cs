@@ -538,7 +538,7 @@ namespace Microsoft.ML.Tokenizers
                     EncodeToTokensInternal(text.Slice(currentOffset, Offset - currentOffset), considerNormalization, ref progressOffset, tokens, buffer, ref normalizedString, ref normalizedStringIndex);
                 }
 
-                if (InternalSpecialTokens!.TryGetValue(text.Slice(Offset, Length), out int id))
+                if (TryGetSpecialToken(text.Slice(Offset, Length), out int id))
                 {
                     tokens.Add(new EncodedToken(id, SpecialTokensReverse![id], new Range(progressOffset, progressOffset + Length)));
                     progressOffset += Length;
@@ -988,7 +988,7 @@ namespace Microsoft.ML.Tokenizers
                     }
                 }
 
-                if (InternalSpecialTokens!.TryGetValue(text.Slice(Offset, Length), out int id))
+                if (TryGetSpecialToken(text.Slice(Offset, Length), out int id))
                 {
                     if (normalizedString is not null)
                     {
@@ -1369,7 +1369,7 @@ namespace Microsoft.ML.Tokenizers
                     }
                 }
 
-                if (InternalSpecialTokens!.TryGetValue(text.Slice(Offset, Length), out int id))
+                if (TryGetSpecialToken(text.Slice(Offset, Length), out int id))
                 {
                     if (normalizedString is not null)
                     {
@@ -1646,7 +1646,7 @@ namespace Microsoft.ML.Tokenizers
 
                 if (tokenCount < maxTokenCount)
                 {
-                    if (InternalSpecialTokens!.TryGetValue(text.Slice(current.Offset, current.Length), out int id))
+                    if (TryGetSpecialToken(text.Slice(current.Offset, current.Length), out int id))
                     {
                         tokenCount++;
                     }
