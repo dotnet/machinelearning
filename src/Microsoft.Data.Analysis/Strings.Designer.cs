@@ -88,6 +88,15 @@ namespace Microsoft.Data {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cannot convert value &apos;{0}&apos; to type {1} for column &apos;{2}&apos;.
+        /// </summary>
+        internal static string CannotConvertValue {
+            get {
+                return ResourceManager.GetString("CannotConvertValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Line {0} cannot be parsed with the current Delimiters..
         /// </summary>
         internal static string CannotParseWithDelimiters {
@@ -300,6 +309,15 @@ namespace Microsoft.Data {
         internal static string InvalidFieldWidths {
             get {
                 return ResourceManager.GetString("InvalidFieldWidths", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Line {0}: {1}.
+        /// </summary>
+        internal static string InvalidValueInLine {
+            get {
+                return ResourceManager.GetString("InvalidValueInLine", resourceCulture);
             }
         }
         

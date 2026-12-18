@@ -468,7 +468,14 @@ namespace Microsoft.Data.Analysis
                     }
                     else
                     {
-                        ret.Append(fields, inPlace: true, cultureInfo: cultureInfo);
+                        try
+                        {
+                            ret.Append(fields, inPlace: true, cultureInfo: cultureInfo);
+                        }
+                        catch (FormatException e)
+                        {
+                            throw new FormatException(string.Format(Strings.InvalidValueInLine, rowline + 1, e.Message), e);
+                        }
                     }
                     ++rowline;
                 }
