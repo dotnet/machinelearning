@@ -1,0 +1,118 @@
+{
+  "hydrated": true,
+  "properties": {
+    "helpUri": "https://eng.ms/docs/microsoft-security/security/azure-security/cloudai-security-fundamentals-engineering/security-integration/guardian-wiki/microsoft-guardian/general/suppressions"
+  },
+  "version": "1.0.0",
+  "suppressionSets": {
+    "default": {
+      "name": "default",
+      "createdDate": "2026-11-27 14:31:32Z",
+      "lastUpdatedDate": "2026-12-02 16:54:12Z"
+    }
+  },
+  "results": {
+    "17d4115eadce781703d1e090f3c05e73f84fbbab513a1d4c8cd60b54dc8efe8c": {
+      "signature": "17d4115eadce781703d1e090f3c05e73f84fbbab513a1d4c8cd60b54dc8efe8c",
+      "alternativeSignatures": [
+        "be452f644ec14427721109f8264e8074b2a0276ec71a0cd72e41ccbe33094c7f",
+        "3776f69c08fc8f3e1adb15b82ee9c5d015bd924e8ff6131a01063261f84b081a",
+        "913014503b76fe51fceecff5c80c15363d46c67e2ea751e00b7fc9fa966f3ef8"
+      ],
+      "target": "artifacts/pkgassets/Microsoft.ML.Mkl.Redist/runtimes/win-x64/native/MklImports.dll",
+      "uriBaseId": "file:///D:/a/_work/1/s/",
+      "memberOf": [
+        "default"
+      ],
+      "tool": "binskim",
+      "ruleId": "BA2008",
+      "createdDate": "2026-11-27 14:31:32Z",
+      "justification": "MklImports.dll is redistributed from the team-owned MlNetMklDeps package and built outside this repository with Intel MKL Custom Builder. The ML.NET build cannot enable CFG for this binary."
+    },
+    "ab6c1d34db4d67275adb63b7ea114b20c1938c9b4eb134158e84a51ecca1a34b": {
+      "signature": "ab6c1d34db4d67275adb63b7ea114b20c1938c9b4eb134158e84a51ecca1a34b",
+      "alternativeSignatures": [
+        "52f1d9cd268cd585a451f96714c7c6746217b0b18f8046d08ac24664f078c7de",
+        "4d666bd0767207ac5dea312ef14e8b722b5ea4fbbfdd441fbc7a9afa372c36c8",
+        "0300a64bf6987c0f57b022ef0aee3c648c9d688f5d552e41ecbfafbe95a684f2"
+      ],
+      "target": "artifacts/pkgassets/Microsoft.ML.OneDal/runtimes/win-x64/native/onedal_core.1.dll",
+      "uriBaseId": "file:///D:/a/_work/1/s/",
+      "memberOf": [
+        "default"
+      ],
+      "tool": "binskim",
+      "ruleId": "BA2008",
+      "createdDate": "2026-11-27 14:31:32Z",
+      "justification": "onedal_core.1.dll is redistributed from Intel's oneDAL package and is not built by ML.NET. Its compiler and linker mitigations must be addressed in an upstream binary. Tracked upstream at https://github.com/uxlfoundation/oneDAL/issues/4085."
+    },
+    "a491accc7b9dc965341b384c813b754605a4e59cc2937490ded904a43fed6166": {
+      "signature": "a491accc7b9dc965341b384c813b754605a4e59cc2937490ded904a43fed6166",
+      "alternativeSignatures": [
+        "bcb600e6e981f6886e6bc84fe3862ca4b1064b6221f6bd48aac8fc74bfaa1c63",
+        "d62d842dcd052a9dfa27255af2b02751c49f8dabfe626d26de4ad83872d3f3b9",
+        "f39ab92f525778083e06cd70e89095db25c378356a58fecffa8951b7931ec42b"
+      ],
+      "target": "artifacts/pkgassets/Microsoft.ML.OneDal/runtimes/win-x64/native/onedal_thread.1.dll",
+      "uriBaseId": "file:///D:/a/_work/1/s/",
+      "memberOf": [
+        "default"
+      ],
+      "tool": "binskim",
+      "ruleId": "BA2008",
+      "createdDate": "2026-11-27 14:31:32Z",
+      "justification": "onedal_thread.1.dll is redistributed from Intel's oneDAL package and is not built by ML.NET. Its compiler and linker mitigations must be addressed in an upstream binary. Tracked upstream at https://github.com/uxlfoundation/oneDAL/issues/4085."
+    },
+    "671708adec7f26a6337038b9440e0e1b55866d09614fac8c70465814a3051cf9": {
+      "signature": "671708adec7f26a6337038b9440e0e1b55866d09614fac8c70465814a3051cf9",
+      "alternativeSignatures": [
+        "4689287a2f91f6605bc8d7e305286ab412f927b85f9aa2f7e30d3351271cb5aa",
+        "aa0825aa0ca6400f0129807e38ea53718e4ead94a65d1c2a275dbb4a81aec561",
+        "f4deef38b48deb1800f77f987b4a9e3be640ba668905d1cc4385d376a5b498f1"
+      ],
+      "target": "artifacts/pkgassets/Microsoft.ML.OneDal/runtimes/win-x64/native/tbb12.dll",
+      "uriBaseId": "file:///D:/a/_work/1/s/",
+      "memberOf": [
+        "default"
+      ],
+      "tool": "binskim",
+      "ruleId": "BA2008",
+      "createdDate": "2026-11-27 14:31:32Z",
+      "justification": "tbb12.dll is redistributed from Intel's oneTBB package and is not built by ML.NET. Its compiler and linker mitigations must be addressed in an upstream binary. Tracked upstream at https://github.com/uxlfoundation/oneTBB/issues/2303."
+    },
+    "2bcd06701e28ffe04682c4f5b09a8ed5d2e5eba76e5bc5b3475f4232a45e8779": {
+      "signature": "2bcd06701e28ffe04682c4f5b09a8ed5d2e5eba76e5bc5b3475f4232a45e8779",
+      "alternativeSignatures": [
+        "9496ad43349fbb4ee458bc597b2468c0c660cac0c1679b45af476a95649114c5",
+        "8ac38067b6e54cf69f2b3c1b357da8d97143eb7497ff1a8ef582323299226e41",
+        "d30483ecdf84d5629184d5b3836ec050f2a3b2e7cd27595fe0e3a907ebc5f23a"
+      ],
+      "target": "artifacts/pkgassets/Microsoft.ML.OneDal/runtimes/win-x64/native/tbbmalloc.dll",
+      "uriBaseId": "file:///D:/a/_work/1/s/",
+      "memberOf": [
+        "default"
+      ],
+      "tool": "binskim",
+      "ruleId": "BA2007",
+      "createdDate": "2026-11-27 14:31:32Z",
+      "justification": "tbbmalloc.dll is redistributed from Intel's oneTBB package and is not built by ML.NET. Its compiler warning settings must be addressed in an upstream binary."
+    },
+    "f0c0312b3999cd43e80a65926219ce2b23f42b2da9ce1a338a4a5146ffec3848": {
+      "signature": "f0c0312b3999cd43e80a65926219ce2b23f42b2da9ce1a338a4a5146ffec3848",
+      "alternativeSignatures": [
+        "2b3c6d7af8cbe1081f3c7dc8e9aac2963c494badb168c385e790fb390e3c557c",
+        "e8fa1d97bc0eb77c08fa8328d1790b5322c102dd629c1e4aef7c1a39177a8ca2",
+        "c42429fdcb2312c7a2e9c2d445b555031d7ed94be50948d5288eb86e7fc933bf"
+      ],
+      "target": "artifacts/pkgassets/Microsoft.ML.OneDal/runtimes/win-x64/native/tbbmalloc.dll",
+      "uriBaseId": "file:///D:/a/_work/1/s/",
+      "memberOf": [
+        "default"
+      ],
+      "tool": "binskim",
+      "ruleId": "BA2008",
+      "createdDate": "2026-11-27 14:31:32Z",
+      "justification": "tbbmalloc.dll is redistributed from Intel's oneTBB package and is not built by ML.NET. Its compiler and linker mitigations must be addressed in an upstream binary. Tracked upstream at https://github.com/uxlfoundation/oneTBB/issues/2303."
+    }
+  }
+}
