@@ -157,9 +157,10 @@ namespace Microsoft.ML.Data
         protected virtual Delegate GetPredictionGetter(DataViewRow input, int colSrc)
         {
             Contracts.AssertValue(input);
-            Contracts.Assert(0 <= colSrc && colSrc < input.Schema.Count);
+            Contracts.Assert(-1 <= colSrc && colSrc < input.Schema.Count);
 
-            var typeSrc = input.Schema[colSrc].Type;
+            // A negative column means the predictor has no feature column (e.g. Prior), so it is fed default features.
+            var typeSrc = colSrc >= 0 ? input.Schema[colSrc].Type : ValueMapper.InputType;
             return Utils.MarshalInvoke(_getValueGetterMethodInfo, this, typeSrc.RawType, ScoreType.RawType, input, colSrc);
         }
 
@@ -168,13 +169,13 @@ namespace Microsoft.ML.Data
             Contracts.AssertValue(input);
             Contracts.Assert(ValueMapper != null);
 
-            var featureGetter = input.GetGetter<TSrc>(input.Schema[colSrc]);
+            var featureGetter = colSrc >= 0 ? input.GetGetter<TSrc>(input.Schema[colSrc]) : null;
             var map = ValueMapper.GetMapper<TSrc, TDst>();
             var features = default(TSrc);
             return
                 (ref TDst dst) =>
                 {
-                    featureGetter(ref features);
+                    featureGetter?.Invoke(ref features);
                     map(in features, ref dst);
                 };
         }
@@ -206,7 +207,6 @@ namespace Microsoft.ML.Data
             {
                 Contracts.AssertValue(schema);
                 Contracts.AssertValue(parent);
-                Contracts.Assert(schema.Feature.HasValue);
                 Contracts.Assert(outputSchema.Count == 1);
 
                 _parent = parent;
@@ -227,7 +227,8 @@ namespace Microsoft.ML.Data
 
             public IEnumerable<KeyValuePair<RoleMappedSchema.ColumnRole, string>> GetInputColumnRoles()
             {
-                yield return RoleMappedSchema.ColumnRole.Feature.Bind(InputRoleMappedSchema.Feature.Value.Name);
+                if (InputRoleMappedSchema.Feature.HasValue)
+                    yield return RoleMappedSchema.ColumnRole.Feature.Bind(InputRoleMappedSchema.Feature.Value.Name);
             }
 
             public DataViewSchema InputSchema => InputRoleMappedSchema.Schema;
@@ -239,7 +240,7 @@ namespace Microsoft.ML.Data
 
                 var getters = new Delegate[1];
                 if (activeColumns.Select(c => c.Index).Contains(0))
-                    getters[0] = _parent.GetPredictionGetter(input, InputRoleMappedSchema.Feature.Value.Index);
+                    getters[0] = _parent.GetPredictionGetter(input, InputRoleMappedSchema.Feature?.Index ?? -1);
                 return new SimpleRow(OutputSchema, input, getters);
             }
 
