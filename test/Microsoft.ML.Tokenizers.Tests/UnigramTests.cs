@@ -108,6 +108,16 @@ namespace Microsoft.ML.Tokenizers.Tests
 
             yield return new object[]
             {
+                "   ", // spaces alone, which the normalizer removes
+                "",
+                "",
+                new int[0],
+                new string[0],
+                new Range[0]
+            };
+
+            yield return new object[]
+            {
                 "\u001f",  // string start with control character
                 "▁\u001f",
                 "",

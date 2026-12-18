@@ -780,10 +780,9 @@ namespace Microsoft.ML.Tokenizers
         private static double RoundScore(double score, bool useDoublePrecisionScores)
             => useDoublePrecisionScores ? score : (float)score;
 
+        // The normalized text can be empty, when the normalizer removes all of it, as it does with spaces alone: there are no tokens then.
         private void Encode(ReadOnlySpan<byte> normalized, Span<BestPathNode> bestPathEndsAt)
         {
-            Debug.Assert(normalized.Length > 0);
-
             int size = normalized.Length;
             bool useDoublePrecisionScores = _useDoublePrecisionScores;
             double unkScore = RoundScore(_minScore - UnkPenalty, useDoublePrecisionScores);
