@@ -138,7 +138,8 @@ namespace Microsoft.ML.Numeric
         /// </summary>
         public static void Add(in VBuffer<float> src, ref VBuffer<float> dst)
         {
-            Contracts.Check(src.Length == dst.Length, "Vectors must have the same dimensionality.");
+            if (src.Length != dst.Length)
+                throw Contracts.Except(Strings.VectorsMustHaveTheSameDimensionality);
 
             var srcValues = src.GetValues();
             if (srcValues.Length == 0)
@@ -166,7 +167,8 @@ namespace Microsoft.ML.Numeric
         /// </summary>
         public static void AddMult(in VBuffer<float> src, float c, ref VBuffer<float> dst)
         {
-            Contracts.Check(src.Length == dst.Length, "Vectors must have the same dimensionality.");
+            if (src.Length != dst.Length)
+                throw Contracts.Except(Strings.VectorsMustHaveTheSameDimensionality);
 
             var srcValues = src.GetValues();
             if (srcValues.Length == 0 || c == 0)
@@ -191,7 +193,8 @@ namespace Microsoft.ML.Numeric
         /// </summary>
         public static void AddMult(in VBuffer<float> src, float c, ref VBuffer<float> dst, ref VBuffer<float> res)
         {
-            Contracts.Check(src.Length == dst.Length, "Vectors must have the same dimensionality.");
+            if (src.Length != dst.Length)
+                throw Contracts.Except(Strings.VectorsMustHaveTheSameDimensionality);
             int length = src.Length;
 
             var srcValues = src.GetValues();
@@ -221,7 +224,8 @@ namespace Microsoft.ML.Numeric
         /// </summary>
         public static void AddMultInto(in VBuffer<float> a, float c, in VBuffer<float> b, ref VBuffer<float> dst)
         {
-            Contracts.Check(a.Length == b.Length, "Vectors must have the same dimensionality.");
+            if (a.Length != b.Length)
+                throw Contracts.Except(Strings.VectorsMustHaveTheSameDimensionality);
 
             if (c == 0 || b.GetValues().Length == 0)
                 a.CopyTo(ref dst);

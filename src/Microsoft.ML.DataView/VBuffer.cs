@@ -284,8 +284,8 @@ namespace Microsoft.ML.Data
         /// of <typeparamref name="T"/>.</param>
         public void CopyTo(Span<T> destination, int destinationIndex, T defaultValue = default(T))
         {
-            Contracts.CheckParam(0 <= destinationIndex && destinationIndex <= destination.Length - Length,
-                nameof(destination), "Not large enough to hold these values.");
+            if (destinationIndex < 0 || destinationIndex > destination.Length - Length)
+                throw Contracts.ExceptParam(nameof(destination), Strings.NotLargeEnoughToHoldTheseValues);
 
             if (Length == 0)
                 return;
@@ -424,11 +424,12 @@ namespace Microsoft.ML.Data
             bool keepOldOnResize = false,
             bool requireIndicesOnDense = false)
         {
-            Contracts.CheckParam(newLogicalLength >= 0, nameof(newLogicalLength), "Must be non-negative.");
-            Contracts.CheckParam(valuesCount == null || valuesCount.Value >= 0, nameof(valuesCount),
-                "If specified, must be non-negative.");
-            Contracts.CheckParam(valuesCount == null || valuesCount.Value <= newLogicalLength, nameof(valuesCount),
-                "If specified, must be no greater than " + nameof(newLogicalLength));
+            if (newLogicalLength < 0)
+                throw Contracts.ExceptParam(nameof(newLogicalLength), Strings.MustBeNonNegative);
+            if (valuesCount < 0)
+                throw Contracts.ExceptParam(nameof(valuesCount), Strings.IfSpecifiedMustBeNonNegative);
+            if (valuesCount > newLogicalLength)
+                throw Contracts.ExceptParam(nameof(valuesCount), Strings.IfSpecifiedMustBeNoGreaterThanNewLogicalLength);
 
             int logicalValuesCount = valuesCount ?? newLogicalLength;
 

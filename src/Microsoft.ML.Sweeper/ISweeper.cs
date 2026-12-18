@@ -236,7 +236,7 @@ namespace Microsoft.ML
             get
             {
                 if (_metricValue == null)
-                    throw Contracts.Except("Run result does not contain a metric");
+                    throw Contracts.Except(Strings.RunResultDoesNotContainAMetric);
                 return _metricValue.Value;
             }
         }
