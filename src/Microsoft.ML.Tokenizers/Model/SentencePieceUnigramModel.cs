@@ -538,7 +538,7 @@ namespace Microsoft.ML.Tokenizers
                     EncodeToTokensInternal(text.Slice(currentOffset, Offset - currentOffset), considerNormalization, ref progressOffset, tokens, buffer, ref normalizedString, ref normalizedStringIndex);
                 }
 
-                if (InternalSpecialTokens!.TryGetValue(text.Slice(Offset, Length), out int id))
+                if (TryGetSpecialToken(text.Slice(Offset, Length), out int id))
                 {
                     tokens.Add(new EncodedToken(id, SpecialTokensReverse![id], new Range(progressOffset, progressOffset + Length)));
                     progressOffset += Length;
@@ -780,10 +780,9 @@ namespace Microsoft.ML.Tokenizers
         private static double RoundScore(double score, bool useDoublePrecisionScores)
             => useDoublePrecisionScores ? score : (float)score;
 
+        // The normalized text can be empty, when the normalizer removes all of it, as it does with spaces alone: there are no tokens then.
         private void Encode(ReadOnlySpan<byte> normalized, Span<BestPathNode> bestPathEndsAt)
         {
-            Debug.Assert(normalized.Length > 0);
-
             int size = normalized.Length;
             bool useDoublePrecisionScores = _useDoublePrecisionScores;
             double unkScore = RoundScore(_minScore - UnkPenalty, useDoublePrecisionScores);
@@ -989,7 +988,7 @@ namespace Microsoft.ML.Tokenizers
                     }
                 }
 
-                if (InternalSpecialTokens!.TryGetValue(text.Slice(Offset, Length), out int id))
+                if (TryGetSpecialToken(text.Slice(Offset, Length), out int id))
                 {
                     if (normalizedString is not null)
                     {
@@ -1370,7 +1369,7 @@ namespace Microsoft.ML.Tokenizers
                     }
                 }
 
-                if (InternalSpecialTokens!.TryGetValue(text.Slice(Offset, Length), out int id))
+                if (TryGetSpecialToken(text.Slice(Offset, Length), out int id))
                 {
                     if (normalizedString is not null)
                     {
@@ -1647,7 +1646,7 @@ namespace Microsoft.ML.Tokenizers
 
                 if (tokenCount < maxTokenCount)
                 {
-                    if (InternalSpecialTokens!.TryGetValue(text.Slice(current.Offset, current.Length), out int id))
+                    if (TryGetSpecialToken(text.Slice(current.Offset, current.Length), out int id))
                     {
                         tokenCount++;
                     }

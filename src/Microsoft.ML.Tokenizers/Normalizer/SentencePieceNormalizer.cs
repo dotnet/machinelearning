@@ -33,6 +33,13 @@ namespace Microsoft.ML.Tokenizers
         internal SentencePieceNormalizationStep? NormalizationChain { get; set; }
 
         /// <summary>
+        /// Whether one space stays at the end of the text when <see cref="RemoveExtraWhiteSpaces"/> removes the others, as Hugging Face
+        /// tokenizers does for a tokenizer.json whose normalizer collapses runs of spaces without a right-Strip (XLM-RoBERTa): its
+        /// Metaspace pre-tokenizer turns that space into a last "▁" token, and a text of spaces alone into that token only.
+        /// </summary>
+        internal bool KeepTrailingWhiteSpace { get; set; }
+
+        /// <summary>
         /// Creates a SentencePieceNormalizer object.
         /// </summary>
         public SentencePieceNormalizer(bool removeExtraWhiteSpaces, bool addDummyPrefix, bool escapeWhiteSpaces, bool treatWhitespaceAsSuffix, IReadOnlyDictionary<string, int>? specialTokens)
@@ -153,6 +160,7 @@ namespace Microsoft.ML.Tokenizers
         {
             int startIndex = 0;
             int endIndex = original.Length - 1;
+            bool keepTrailingSpace = false;
 
             if (RemoveExtraWhiteSpaces)
             {
@@ -166,9 +174,12 @@ namespace Microsoft.ML.Tokenizers
                     endIndex--;
                 }
 
-                if (startIndex == endIndex)
+                keepTrailingSpace = KeepTrailingWhiteSpace && original.Length > 0 && original[original.Length - 1] == ' ';
+
+                if (startIndex > endIndex)
                 {
-                    return string.Empty;
+                    // Spaces alone, or nothing.
+                    return keepTrailingSpace ? (EscapeWhiteSpaces ? DummyPrefix.ToString() : " ") : string.Empty;
                 }
             }
 
@@ -177,7 +188,7 @@ namespace Microsoft.ML.Tokenizers
             Span<char> span = stackalloc char[512];
             char[]? buffer = null;
 
-            int spanLength = AddDummyPrefix ? length + 1 : length;
+            int spanLength = (AddDummyPrefix ? length + 1 : length) + (keepTrailingSpace ? 1 : 0);
 
             if (span.Length < spanLength)
             {
@@ -224,6 +235,11 @@ namespace Microsoft.ML.Tokenizers
                 }
             }
 
+            if (keepTrailingSpace)
+            {
+                span[bufferIndex++] = EscapeWhiteSpaces ? DummyPrefix : ' ';
+            }
+
             if (AddDummyPrefix && TreatWhitespaceAsSuffix)
             {
                 if (SpecialTokens is not null)
@@ -244,6 +260,19 @@ namespace Microsoft.ML.Tokenizers
                 ArrayPool<char>.Shared.Return(buffer);
             }
             return result;
+        }
+
+        // Appends one space, "▁" when the spaces are escaped, and returns the new length of the normalized text.
+        private int AppendSpace(ref Span<byte> normalized, int normalizedIndex, ref byte[]? poolArray)
+        {
+            ReadOnlySpan<byte> space = EscapeWhiteSpaces ? _spaceSymbol : _space;
+            if (normalized.Length < normalizedIndex + space.Length)
+            {
+                Helpers.ArrayPoolGrow(ref normalized, ref poolArray, (normalizedIndex + space.Length) << 1);
+            }
+
+            space.CopyTo(normalized.Slice(normalizedIndex));
+            return normalizedIndex + space.Length;
         }
 
         private void InsertDummyPrefix(ReadOnlySpan<char> original, ref int startIndex, int endIndex, Span<char> span, ref int bufferIndex)
@@ -450,7 +479,7 @@ namespace Microsoft.ML.Tokenizers
             // all chars are whitespace.
             if (input.IsEmpty)
             {
-                return 0;
+                return KeepTrailingWhiteSpace && consumed > 0 ? AppendSpace(ref normalized, 0, ref poolArray) : 0;
             }
 
             int normalizedIndex = 0;
@@ -519,6 +548,7 @@ namespace Microsoft.ML.Tokenizers
             if (RemoveExtraWhiteSpaces)
             {
                 Span<byte> space = EscapeWhiteSpaces ? _spaceSymbol : _space;
+                bool cut = false;
                 while (normalized.Slice(0, normalizedIndex).EndsWith(space))
                 {
                     int length = normalizedIndex - space.Length;
@@ -528,7 +558,12 @@ namespace Microsoft.ML.Tokenizers
                     }
 
                     normalizedIndex = length; // cut spaces
+                    cut = true;
+                }
 
+                if (cut && KeepTrailingWhiteSpace)
+                {
+                    normalizedIndex = AppendSpace(ref normalized, normalizedIndex, ref poolArray);
                 }
             }
 
