@@ -851,6 +851,103 @@ namespace Microsoft.ML.Tokenizers.Tests
             Assert.Equal(2, tokenizer.CountTokens("a  b", addBeginningOfSentence: false, addEndOfSentence: false));
         }
 
+        // The tokens of Hugging Face tokenizers 0.23.3 for the same tokenizer.json. A Replace that collapses runs of spaces, without a
+        // right-Strip (as in the tokenizer.json of XLM-RoBERTa models), keeps one space at the end of the text, which the Metaspace
+        // pre-tokenizer turns into a last "▁" token; a text of spaces alone gives that token only. A right-Strip removes it.
+        [Theory]
+        [InlineData(" ", "a ", new[] { "\u2581a", "\u2581" })]
+        [InlineData(" ", "a  ", new[] { "\u2581a", "\u2581" })]
+        [InlineData(" ", "a  b ", new[] { "\u2581a", "\u2581b", "\u2581" })]
+        [InlineData(" ", "  a", new[] { "\u2581a" })]
+        [InlineData(" ", " a b", new[] { "\u2581a", "\u2581b" })]
+        [InlineData(" ", "   ", new[] { "\u2581" })]
+        [InlineData("\u2581", "a ", new[] { "\u2581a", "\u2581" })]
+        [InlineData("\u2581", "a  b ", new[] { "\u2581a", "\u2581b", "\u2581" })]
+        [InlineData("\u2581", "   ", new[] { "\u2581" })]
+        public void CreateFromTokenizerJsonKeepsTheTrailingSpaceOfAReplaceWithoutStrip(string replaceContent, string text, string[] expectedTokens)
+        {
+            string json = $$"""
+                {
+                  "normalizer": {
+                    "type": "Sequence",
+                    "normalizers": [
+                      { "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": "{{replaceContent}}" }
+                    ]
+                  },
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WhitespaceDeductionVocab}}
+                  }
+                }
+                """;
+
+            Assert.Equal(expectedTokens, JsonUnigramTokens(json, text));
+        }
+
+        [Theory]
+        [InlineData("a ", new[] { "\u2581a" })]
+        [InlineData("a  b ", new[] { "\u2581a", "\u2581b" })]
+        [InlineData("   ", new string[0])]
+        public void CreateFromTokenizerJsonDropsTheTrailingSpaceWithStrip(string text, string[] expectedTokens)
+        {
+            string json = $$"""
+                {
+                  "normalizer": {
+                    "type": "Sequence",
+                    "normalizers": [
+                      { "type": "Strip", "strip_left": false, "strip_right": true },
+                      { "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": "\u2581" }
+                    ]
+                  },
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WhitespaceDeductionVocab}}
+                  }
+                }
+                """;
+
+            Assert.Equal(expectedTokens, JsonUnigramTokens(json, text));
+        }
+
+        // Normalizer.Normalize gives the normalized text of EncodeToTokens, with and without the space that a Replace without a
+        // right-Strip keeps at the end: a one-character text included, and spaces alone.
+        [Theory]
+        [InlineData(true, "a")]
+        [InlineData(true, "a ")]
+        [InlineData(true, " ")]
+        [InlineData(true, "a  b ")]
+        [InlineData(false, "a")]
+        [InlineData(false, "a ")]
+        [InlineData(false, " ")]
+        [InlineData(false, "a  b ")]
+        public void CreateFromTokenizerJsonNormalizeMatchesEncodeToTokens(bool strip, string text)
+        {
+            string normalizers = strip
+                ? """{ "type": "Strip", "strip_left": false, "strip_right": true }, { "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": "\u2581" }"""
+                : """{ "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": " " }""";
+            string json = $$"""
+                {
+                  "normalizer": { "type": "Sequence", "normalizers": [ {{normalizers}} ] },
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WhitespaceDeductionVocab}}
+                  }
+                }
+                """;
+
+            using Stream stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
+            SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
+            tokenizer.EncodeToTokens(text, out string? normalizedText, addBeginningOfSentence: false, addEndOfSentence: false);
+
+            Assert.Equal(normalizedText ?? string.Empty, tokenizer.Normalizer!.Normalize(text));
+        }
+
         [Fact]
         public void CreateFromTokenizerJsonNoCollapseStepPreservesExtraWhitespace()
         {

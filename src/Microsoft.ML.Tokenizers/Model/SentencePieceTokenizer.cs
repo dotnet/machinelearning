@@ -682,6 +682,9 @@ namespace Microsoft.ML.Tokenizers
             // explicit normalizer steps (a right-Strip plus a Replace collapsing runs of spaces). Deduce it from
             // those steps, defaulting to false when absent to match the HF fast-tokenizer runtime.
             bool removeExtraWhitespaces = false;
+            // A Replace that collapses runs of spaces without a right-Strip leaves one space at the end of the text, which the
+            // Metaspace pre-tokenizer of Hugging Face tokenizers turns into a last "▁" token (XLM-RoBERTa tokenizer.json files).
+            bool keepTrailingWhiteSpace = false;
             // When the normalizer has content-modifying steps that the charsmap + removeExtraWhitespaces
             // approximation cannot represent (per-character Replace, Lowercase, Unicode normalization, ...),
             // apply the full normalizer chain (charsmap included) before the Metaspace pass instead.
@@ -701,6 +704,7 @@ namespace Microsoft.ML.Tokenizers
                 {
                     precompiledCharsMap = ExtractPrecompiledCharsMap(normalizerElement);
                     removeExtraWhitespaces = NormalizerCollapsesWhitespace(normalizerElement);
+                    keepTrailingWhiteSpace = removeExtraWhitespaces && !NormalizerStripsEnd(normalizerElement);
                 }
             }
 
@@ -725,7 +729,12 @@ namespace Microsoft.ML.Tokenizers
                 if (PreTokenizerSplitsWhitespace(preTokenizerElement))
                 {
                     removeExtraWhitespaces = true;
+                    keepTrailingWhiteSpace = false;
                 }
+            }
+            else
+            {
+                keepTrailingWhiteSpace = false;
             }
 
             // Merge the special tokens declared in added_tokens (authoritative source for their IDs) with any
@@ -767,6 +776,11 @@ namespace Microsoft.ML.Tokenizers
             if (chainNormalizer is not null)
             {
                 model.Normalizer!.NormalizationChain = chainNormalizer;
+            }
+
+            if (keepTrailingWhiteSpace)
+            {
+                model.Normalizer!.KeepTrailingWhiteSpace = true;
             }
 
             return new SentencePieceTokenizer(model);
@@ -1116,6 +1130,37 @@ namespace Microsoft.ML.Tokenizers
                 foreach (JsonElement inner in normalizersElement.EnumerateArray())
                 {
                     if (NormalizerCollapsesWhitespace(inner))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // Detects a right-Strip, alone or in a Sequence: it removes the whitespace at the end of the text.
+        private static bool NormalizerStripsEnd(JsonElement normalizer)
+        {
+            if (normalizer.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            string? type = GetStringOrNull(normalizer, "type");
+
+            if (string.Equals(type, "Strip", StringComparison.OrdinalIgnoreCase))
+            {
+                return !normalizer.TryGetProperty("strip_right", out JsonElement stripRight) || stripRight.ValueKind != JsonValueKind.False;
+            }
+
+            if (string.Equals(type, "Sequence", StringComparison.OrdinalIgnoreCase) &&
+                normalizer.TryGetProperty("normalizers", out JsonElement normalizersElement) &&
+                normalizersElement.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement inner in normalizersElement.EnumerateArray())
+                {
+                    if (NormalizerStripsEnd(inner))
                     {
                         return true;
                     }
