@@ -380,7 +380,9 @@ namespace Microsoft.ML.Tokenizers
             return result;
         }
 
-        internal int Normalize(ReadOnlySpan<byte> input, ref Span<byte> normalized, ref byte[]? poolArray)
+        // wordStarts, when not null, receives the offset of each U+2581 that replaced whitespace in the normalized text. Those are
+        // where a word starts when the text is split into words only at whitespace; a U+2581 that was in the text isn't listed.
+        internal int Normalize(ReadOnlySpan<byte> input, ref Span<byte> normalized, ref byte[]? poolArray, List<int>? wordStarts = null)
         {
             if (input.IsEmpty)
             {
@@ -402,7 +404,7 @@ namespace Microsoft.ML.Tokenizers
                 try
                 {
                     int chainedLength = Helpers.GetUtf8Bytes(chained.AsSpan(), chainedBytes);
-                    return NormalizeCore(chainedBytes.AsSpan(0, chainedLength), ref normalized, ref poolArray);
+                    return NormalizeCore(chainedBytes.AsSpan(0, chainedLength), ref normalized, ref poolArray, wordStarts);
                 }
                 finally
                 {
@@ -410,10 +412,10 @@ namespace Microsoft.ML.Tokenizers
                 }
             }
 
-            return NormalizeCore(input, ref normalized, ref poolArray);
+            return NormalizeCore(input, ref normalized, ref poolArray, wordStarts);
         }
 
-        private int NormalizeCore(ReadOnlySpan<byte> input, ref Span<byte> normalized, ref byte[]? poolArray)
+        private int NormalizeCore(ReadOnlySpan<byte> input, ref Span<byte> normalized, ref byte[]? poolArray, List<int>? wordStarts)
         {
             if (input.IsEmpty)
             {
@@ -487,6 +489,7 @@ namespace Microsoft.ML.Tokenizers
                             }
 
                             // replace ' ' with _spaceSymbol.
+                            wordStarts?.Add(normalizedIndex);
                             _spaceSymbol.AsSpan().CopyTo(normalized.Slice(normalizedIndex));
                             normalizedIndex += _spaceSymbol.Length;
 
@@ -529,6 +532,18 @@ namespace Microsoft.ML.Tokenizers
 
                     normalizedIndex = length; // cut spaces
 
+                }
+
+                // The trailing spaces that were cut don't start words.
+                if (wordStarts is not null)
+                {
+                    int count = wordStarts.Count;
+                    while (count > 0 && wordStarts[count - 1] >= normalizedIndex)
+                    {
+                        count--;
+                    }
+
+                    wordStarts.RemoveRange(count, wordStarts.Count - count);
                 }
             }
 

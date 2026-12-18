@@ -64,7 +64,7 @@ namespace Microsoft.ML.Tokenizers
 
         public override bool TryMapIdToToken(int id, out string? token) => _vocabReverse.TryGetValue(id, out token);
 
-        public override IReadOnlyList<EncodedToken> EncodeToTokens(string? text, ReadOnlySpan<char> textSpan, out string? normalizedText, bool addBeginningOfSentence, bool addEndOfSentence, bool considerNormalization)
+        public override IReadOnlyList<EncodedToken> EncodeToTokens(string? text, ReadOnlySpan<char> textSpan, out string? normalizedText, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization, bool considerNormalization)
         {
             if (string.IsNullOrEmpty(text) && textSpan.IsEmpty)
             {
@@ -278,7 +278,7 @@ namespace Microsoft.ML.Tokenizers
             }
         }
 
-        public override IReadOnlyList<int> EncodeToIds(string? text, ReadOnlySpan<char> textSpan, bool addBeginningOfSentence, bool addEndOfSentence, bool considerNormalization,
+        public override IReadOnlyList<int> EncodeToIds(string? text, ReadOnlySpan<char> textSpan, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization, bool considerNormalization,
                                         out string? normalizedText, out int charsConsumed, int maxTokenCount = int.MaxValue)
         {
             if (maxTokenCount <= 0)
@@ -596,6 +596,7 @@ namespace Microsoft.ML.Tokenizers
                         ReadOnlySpan<char> textSpan,
                         bool addBeginningOfSentence,
                         bool addEndOfSentence,
+                        bool considerPreTokenization,
                         bool considerNormalization,
                         out string? normalizedText,
                         out int charsConsumed,
@@ -849,7 +850,7 @@ namespace Microsoft.ML.Tokenizers
             }
         }
 
-        public override int GetIndexByTokenCountFromEnd(string? text, ReadOnlySpan<char> textSpan, bool addBeginningOfSentence, bool addEndOfSentence, int maxTokenCount, bool considerNormalization, out string? normalizedText, out int tokenCount)
+        public override int GetIndexByTokenCountFromEnd(string? text, ReadOnlySpan<char> textSpan, bool addBeginningOfSentence, bool addEndOfSentence, int maxTokenCount, bool considerPreTokenization, bool considerNormalization, out string? normalizedText, out int tokenCount)
         {
             if (maxTokenCount <= 0)
             {
