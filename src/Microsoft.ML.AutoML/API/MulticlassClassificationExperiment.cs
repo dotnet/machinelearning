@@ -330,7 +330,7 @@ namespace Microsoft.ML.AutoML
 
             pipeline = pipeline.Append(Context.Auto().Featurizer(trainData, columnInformation, Features));
             pipeline = pipeline.Append(Context.Transforms.Conversion.MapValueToKey(label, label));
-            pipeline = pipeline.Append(Context.Auto().MultiClassification(label, useSdcaMaximumEntrophy: useSdcaMaximumEntrophy, useFastTree: useFastTree, useLgbm: useLgbm, useLbfgsMaximumEntrophy: uselbfgsME, useLbfgsLogisticRegression: uselbfgsLR, useFastForest: useFastForest, featureColumnName: Features));
+            pipeline = pipeline.Append(Context.Auto().MultiClassification(label, exampleWeightColumnName: columnInformation.ExampleWeightColumnName, useSdcaMaximumEntrophy: useSdcaMaximumEntrophy, useFastTree: useFastTree, useLgbm: useLgbm, useLbfgsMaximumEntrophy: uselbfgsME, useLbfgsLogisticRegression: uselbfgsLR, useFastForest: useFastForest, featureColumnName: Features));
             pipeline = pipeline.Append(Context.Transforms.Conversion.MapKeyToValue(DefaultColumnNames.PredictedLabel, DefaultColumnNames.PredictedLabel));
 
             return pipeline;
