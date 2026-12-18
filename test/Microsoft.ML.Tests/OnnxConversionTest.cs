@@ -1533,6 +1533,64 @@ namespace Microsoft.ML.Tests
             Done();
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void NgramOnnxConversionAfterSaveLoadTest(bool useAllLengths)
+        {
+            var mlContext = new MLContext(seed: 1);
+
+            var samples = new List<TextData>()
+            {
+                new TextData(){ Text = "cat sat on the mat" },
+                new TextData(){ Text = "the mat did not fit the cat" },
+                new TextData(){ Text = "cat think mat bad" },
+            };
+
+            var dataView = mlContext.Data.LoadFromEnumerable(samples);
+
+            var pipeline = mlContext.Transforms.Text.TokenizeIntoCharactersAsKeys("Tokens", "Text")
+                .Append(mlContext.Transforms.Text.ProduceNgrams("NGrams", "Tokens",
+                            ngramLength: 4,
+                            useAllLengths: useAllLengths,
+                            weighting: NgramExtractingEstimator.WeightingCriteria.Tf));
+
+            var model = pipeline.Fit(dataView);
+
+            // Regression test for https://github.com/dotnet/machinelearning/issues/7824:
+            // UseAllLengths must survive a Model.Save/Model.Load round trip, otherwise
+            // ONNX export of the reloaded model writes min_gram_length = ngramLength
+            // and the exported graph counts only the longest n-grams.
+            ITransformer loadedModel;
+            using (var stream = new MemoryStream())
+            {
+                mlContext.Model.Save(model, dataView.Schema, stream);
+                stream.Position = 0;
+                loadedModel = mlContext.Model.Load(stream, out var _);
+            }
+
+            var transformedData = loadedModel.Transform(dataView);
+
+            var onnxModel = mlContext.Model.ConvertToOnnxProtobuf(loadedModel, dataView);
+            var node = onnxModel.Graph.Node.Single(n => n.OpType == "TfIdfVectorizer");
+            Assert.Equal(useAllLengths ? 1L : 4L, node.Attribute.Single(a => a.Name == "min_gram_length").I);
+            Assert.Equal(4L, node.Attribute.Single(a => a.Name == "max_gram_length").I);
+
+            if (IsOnnxRuntimeSupported())
+            {
+                var onnxFilePath = GetOutputPath($"NgramSaveLoad-{useAllLengths}.onnx");
+                SaveOnnxModel(onnxModel, onnxFilePath, null);
+
+                var onnxEstimator = mlContext.Transforms.ApplyOnnxModel(onnxFilePath, gpuDeviceId: _gpuDeviceId, fallbackToCpu: _fallbackToCpu);
+                var onnxTransformer = onnxEstimator.Fit(dataView);
+                var onnxResult = onnxTransformer.Transform(dataView);
+                CompareResults("NGrams", "NGrams", transformedData, onnxResult, 3);
+                (onnxTransformer as IDisposable)?.Dispose();
+            }
+
+            Done();
+        }
+
         [Fact]
         public void CustomStopWordsRemovingEstimatorOnnxTest()
         {
