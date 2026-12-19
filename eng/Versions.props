@@ -93,7 +93,7 @@
     <MicrosoftMLTestModelsVersion>0.0.7-test</MicrosoftMLTestModelsVersion>
     <MicrosoftMLTestTokenizersVersion>2.0.0-beta.26530.1</MicrosoftMLTestTokenizersVersion>
     <SystemCollectionsImmutableTestVersion>10.0.0</SystemCollectionsImmutableTestVersion>
-    <SystemDataSQLiteCoreVersion>1.0.118</SystemDataSQLiteCoreVersion>
+    <SystemDataSQLiteCoreVersion>2.0.4</SystemDataSQLiteCoreVersion>
     <XunitCombinatorialVersion>1.6.24</XunitCombinatorialVersion>
     <!-- Opt-out repo features -->
     <UsingToolXliff>false</UsingToolXliff>
