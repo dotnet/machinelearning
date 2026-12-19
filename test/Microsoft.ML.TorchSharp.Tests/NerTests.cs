@@ -30,6 +30,34 @@ namespace Microsoft.ML.TorchSharp.Tests
             public string Key { get; set; }
         }
 
+        private const char SpacePrefix = (char)(' ' + 256);
+
+        [Fact]
+        public void PredictedTagsSkipTheInitTokenAndComeFromEachWordsFirstToken()
+        {
+            // "Alice lives in Paris", with "Paris" split into two tokens. The model input starts
+            // with the init token, so the prediction for token i is at position i + 1.
+            var tokens = new[] { "Alice", SpacePrefix + "lives", SpacePrefix + "in", SpacePrefix + "Par", "is" };
+            var prediction = new long[] { 9, 1, 2, 3, 4, 5 };
+
+            Assert.Equal(new uint[] { 1, 2, 3, 4 }, NerTrainer.TagsPerWord(tokens, prediction));
+        }
+
+        [Fact]
+        public void WordsCutOffByTheTokenLimitGetNoTag()
+        {
+            var tokens = new[] { "Alice", SpacePrefix + "lives", SpacePrefix + "in", SpacePrefix + "Paris" };
+            var prediction = new long[] { 9, 1, 2 };
+
+            Assert.Equal(new uint[] { 1, 2, 0, 0 }, NerTrainer.TagsPerWord(tokens, prediction));
+        }
+
+        [Fact]
+        public void EmptySentenceGetsNoTags()
+        {
+            Assert.Empty(NerTrainer.TagsPerWord(Array.Empty<string>(), new long[] { 9 }));
+        }
+
         [Fact]
         public void TestSimpleNer()
         {
