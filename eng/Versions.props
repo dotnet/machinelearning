@@ -22,7 +22,7 @@
     <SkiaSharpVersion>3.119.2</SkiaSharpVersion>
     <SystemCodeDomVersion>9.0.5</SystemCodeDomVersion>
     <SystemCollectionsImmutableVersion>9.0.4</SystemCollectionsImmutableVersion>
-    <SystemConfigurationConfigurationManagerVersion>9.0.4</SystemConfigurationConfigurationManagerVersion>
+    <SystemConfigurationConfigurationManagerVersion>11.0.0</SystemConfigurationConfigurationManagerVersion>
     <SystemIOFileSystemAccessControl>5.0.0</SystemIOFileSystemAccessControl>
     <SystemIOPipelinesVersion>9.0.4</SystemIOPipelinesVersion>
     <SystemNumericsTensorsVersion>9.0.4</SystemNumericsTensorsVersion>
