@@ -207,6 +207,84 @@ namespace Microsoft.ML.AutoML.Test
         }
 
         [Fact]
+        public void AutoFitBinaryCrossValidationKeepsFailedTrial()
+        {
+            var context = new MLContext(1);
+            var settings = new BinaryExperimentSettings { MaxModels = 2 };
+            settings.Trainers.Clear();
+            settings.Trainers.Add(BinaryClassificationTrainer.LbfgsLogisticRegression);
+
+            // each trial fits the pre-featurizer once per fold, so the first trial succeeds and the second one fails.
+            var result = context.Auto()
+                .CreateBinaryClassificationExperiment(settings)
+                .Execute(DatasetUtil.GetUciAdultDataView(), CVFolds, DatasetUtil.UciAdultLabel,
+                    preFeaturizer: new FailingEstimator(successfulFits: CVFolds));
+
+            AssertFailedTrialIsKept(result);
+        }
+
+        [Fact]
+        public void AutoFitMulticlassCrossValidationKeepsFailedTrial()
+        {
+            var context = new MLContext(1);
+            var settings = new MulticlassExperimentSettings { MaxModels = 2 };
+            settings.Trainers.Clear();
+            settings.Trainers.Add(MulticlassClassificationTrainer.LbfgsMaximumEntropy);
+
+            var result = context.Auto()
+                .CreateMulticlassClassificationExperiment(settings)
+                .Execute(DatasetUtil.GetIrisDataView(), CVFolds, DefaultColumnNames.Label,
+                    preFeaturizer: new FailingEstimator(successfulFits: CVFolds));
+
+            AssertFailedTrialIsKept(result);
+        }
+
+        [Fact]
+        public void AutoFitRegressionCrossValidationKeepsFailedTrial()
+        {
+            var context = new MLContext(1);
+            var settings = new RegressionExperimentSettings { MaxModels = 2 };
+            settings.Trainers.Clear();
+            settings.Trainers.Add(RegressionTrainer.LbfgsPoissonRegression);
+
+            var result = context.Auto()
+                .CreateRegressionExperiment(settings)
+                .Execute(LoadGeneratedRegressionDataset(context), CVFolds, DatasetUtil.MlNetGeneratedRegressionLabel,
+                    preFeaturizer: new FailingEstimator(successfulFits: CVFolds));
+
+            AssertFailedTrialIsKept(result);
+            var bestRun = result.RunDetails.Best();
+            Assert.Equal((int)CVFolds, bestRun.Results.Count());
+            Assert.All(bestRun.Results, r => Assert.Null(r.Exception));
+        }
+
+        [Fact]
+        public void AutoFitTrainValidationFailedTrialHasNoModel()
+        {
+            var context = new MLContext(1);
+            var split = context.Data.TrainTestSplit(LoadGeneratedRegressionDataset(context), seed: 1);
+            var settings = new RegressionExperimentSettings { MaxModels = 2 };
+            settings.Trainers.Clear();
+            settings.Trainers.Add(RegressionTrainer.LbfgsPoissonRegression);
+
+            // each trial fits the pre-featurizer once, so the first trial succeeds and the second one fails.
+            var result = context.Auto()
+                .CreateRegressionExperiment(settings)
+                .Execute(split.TrainSet, split.TestSet, DatasetUtil.MlNetGeneratedRegressionLabel,
+                    preFeaturizer: new FailingEstimator(successfulFits: 1));
+
+            var runDetails = result.RunDetails.ToList();
+            Assert.Equal(2, runDetails.Count);
+            Assert.Null(runDetails[0].Exception);
+            Assert.NotNull(runDetails[0].Model);
+
+            var failedRun = runDetails[1];
+            Assert.Equal(FailingEstimator.ErrorMessage, Assert.IsType<InvalidOperationException>(failedRun.Exception).Message);
+            Assert.Null(failedRun.ValidationMetrics);
+            Assert.Null(failedRun.Model);
+        }
+
+        [Fact]
         public void AutoFit_Taxi_Fare_Test()
         {
             var context = new MLContext(1);
@@ -716,6 +794,64 @@ namespace Microsoft.ML.AutoML.Test
                     new TextLoader.Column(featureColumnVectorNameB, DataKind.Single, 10, 137)
                 }
             };
+        }
+
+        private const uint CVFolds = 3;
+
+        private static IDataView LoadGeneratedRegressionDataset(MLContext context)
+        {
+            var path = DatasetUtil.GetMlNetGeneratedRegressionDataset();
+            var columnInference = context.Auto().InferColumns(path, DatasetUtil.MlNetGeneratedRegressionLabel);
+            return context.Data.CreateTextLoader(columnInference.TextLoaderOptions).Load(path);
+        }
+
+        private static void AssertFailedTrialIsKept<TMetrics>(CrossValidationExperimentResult<TMetrics> result)
+        {
+            var runDetails = result.RunDetails.ToList();
+            Assert.Equal(2, runDetails.Count);
+
+            var succeededRun = runDetails[0];
+            Assert.Equal((int)CVFolds, succeededRun.Results.Count());
+            Assert.All(succeededRun.Results, r =>
+            {
+                Assert.Null(r.Exception);
+                Assert.NotNull(r.ValidationMetrics);
+                Assert.NotNull(r.Model);
+            });
+
+            var failedResult = Assert.Single(runDetails[1].Results);
+            Assert.Equal(FailingEstimator.ErrorMessage, Assert.IsType<InvalidOperationException>(failedResult.Exception).Message);
+            Assert.Null(failedResult.ValidationMetrics);
+            Assert.Null(failedResult.Model);
+        }
+
+        /// <summary>
+        /// A pass-through estimator that throws after it has been fit a given number of times, to make an AutoML trial fail.
+        /// </summary>
+        private sealed class FailingEstimator : IEstimator<ITransformer>
+        {
+            public const string ErrorMessage = "This trial fails on purpose.";
+
+            private readonly EstimatorChain<ITransformer> _estimator = new EstimatorChain<ITransformer>();
+            private readonly uint _successfulFits;
+            private uint _fits;
+
+            public FailingEstimator(uint successfulFits)
+            {
+                _successfulFits = successfulFits;
+            }
+
+            public ITransformer Fit(IDataView input)
+            {
+                if (++_fits > _successfulFits)
+                {
+                    throw new InvalidOperationException(ErrorMessage);
+                }
+
+                return _estimator.Fit(input);
+            }
+
+            public SchemaShape GetOutputSchema(SchemaShape inputSchema) => _estimator.GetOutputSchema(inputSchema);
         }
     }
 }
