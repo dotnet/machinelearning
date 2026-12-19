@@ -19,6 +19,7 @@ namespace Microsoft.ML.Tokenizers.Tests
     {
         private static SentencePieceTokenizer _unigramTokenizer = CreateUnigramTokenizer();
         private static SentencePieceTokenizer _unigramTokenizerWithSpecialTokens = CreateUnigramTokenizerWithSpecialTokens();
+        private static readonly Lazy<SentencePieceTokenizer> _paraphraseJsonTokenizer = new(CreateFromParaphraseTokenizerJson);
 
         private static SentencePieceTokenizer CreateUnigramTokenizer()
         {
@@ -692,7 +693,7 @@ namespace Microsoft.ML.Tokenizers.Tests
         [MemberData(nameof(CharsMapDeletedCodePoints))]
         public void CharsMapEmptyReplacementDeletesInputTest(int codePoint, bool fromTokenizerJson)
         {
-            SentencePieceTokenizer tokenizer = fromTokenizerJson ? CreateFromParaphraseTokenizerJson() : _unigramTokenizer;
+            SentencePieceTokenizer tokenizer = fromTokenizerJson ? _paraphraseJsonTokenizer.Value : _unigramTokenizer;
             string c = ((char)codePoint).ToString();
 
             Assert.Equal(EncodeIds(tokenizer, "ab"), EncodeIds(tokenizer, $"a{c}b"));
@@ -707,7 +708,7 @@ namespace Microsoft.ML.Tokenizers.Tests
         [Fact]
         public void CharsMapNonEmptyReplacementStillAppliedTest()
         {
-            foreach (SentencePieceTokenizer tokenizer in new[] { _unigramTokenizer, CreateFromParaphraseTokenizerJson() })
+            foreach (SentencePieceTokenizer tokenizer in new[] { _unigramTokenizer, _paraphraseJsonTokenizer.Value })
             {
                 // Tab is mapped to a space by the charsmap, not deleted.
                 Assert.Equal(EncodeIds(tokenizer, "a b"), EncodeIds(tokenizer, "a\tb"));
@@ -1270,6 +1271,9 @@ namespace Microsoft.ML.Tokenizers.Tests
             // Full-width "１" (U+FF11) folds to "1" via the charsmap; uppercase "A" lower-cases to "a".
             Assert.Equal(new[] { "\u25811" }, JsonUnigramTokens(json, "\uFF11"));
             Assert.Equal(new[] { "\u2581a" }, JsonUnigramTokens(json, "A"));
+
+            // Control characters U+0001 and U+007F are deleted by the charsmap; "A" lowercases to "a".
+            Assert.Equal(new[] { "\u2581a" }, JsonUnigramTokens(json, "\u0001A\u007F"));
         }
 
         [Fact]
