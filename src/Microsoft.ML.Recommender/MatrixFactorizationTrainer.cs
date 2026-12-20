@@ -46,7 +46,7 @@ namespace Microsoft.ML.Trainers
     /// | -- | -- |
     /// | Machine learning task | Recommender systems |
     /// | Is normalization required? | Yes |
-    /// | Is caching required? | Yes |
+    /// | Is caching required? | No |
     /// | Required NuGet in addition to Microsoft.ML | Microsoft.ML.Recommender |
     /// | Exportable to ONNX | No |
     ///
