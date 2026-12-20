@@ -118,7 +118,7 @@ namespace Microsoft.Data.Analysis
         private int GetNullCount(long startIndex, int numberOfRows)
         {
             int nullCount = 0;
-            for (long i = startIndex; i < numberOfRows; i++)
+            for (long i = startIndex, endIndex = startIndex + numberOfRows; i < endIndex; i++)
             {
                 if (!IsValid(i))
                     nullCount++;
@@ -136,24 +136,19 @@ namespace Microsoft.Data.Analysis
                 throw new ArgumentException(Strings.SpansMultipleBuffers, nameof(numberOfRows));
             }
 
-            int nullCount = GetNullCount(startIndex, numberOfRows);
-
-            //DateTime requires convertion
-            if (this.DataType == typeof(DateTime))
+            Type type = DataType;
+            if (type == typeof(DateTime))
             {
                 if (numberOfRows == 0)
-                    return new Date64Array(ArrowBuffer.Empty, ArrowBuffer.Empty, numberOfRows, nullCount, offset);
+                    return new Date64Array(ArrowBuffer.Empty, ArrowBuffer.Empty, 0, 0, offset);
 
-                ReadOnlyDataFrameBuffer<T> valueBuffer = (numberOfRows == 0) ? null : _columnContainer.Buffers[bufferIndex];
-                ReadOnlyDataFrameBuffer<byte> nullBuffer = (numberOfRows == 0) ? null : _columnContainer.NullBitMapBuffers[bufferIndex];
-
-                ReadOnlySpan<DateTime> valueSpan = MemoryMarshal.Cast<T, DateTime>(valueBuffer.ReadOnlySpan);
-                Date64Array.Builder builder = new Date64Array.Builder().Reserve(valueBuffer.Length);
-
-                for (int i = 0; i < valueBuffer.Length; i++)
+                var values = MemoryMarshal.Cast<T, DateTime>(_columnContainer.Buffers[bufferIndex].ReadOnlySpan);
+                var validity = _columnContainer.NullBitMapBuffers[bufferIndex].ReadOnlySpan;
+                var builder = new Date64Array.Builder().Reserve(numberOfRows);
+                for (int i = offset, end = offset + numberOfRows; i < end; i++)
                 {
-                    if (BitUtility.GetBit(nullBuffer.ReadOnlySpan, i))
-                        builder.Append(valueSpan[i]);
+                    if (validity.IsEmpty || BitUtility.GetBit(validity, i))
+                        builder.Append(values[i]);
                     else
                         builder.AppendNull();
                 }
@@ -161,11 +156,10 @@ namespace Microsoft.Data.Analysis
                 return builder.Build();
             }
 
-            //No convertion
+            int nullCount = GetNullCount(startIndex, numberOfRows);
             ArrowBuffer arrowValueBuffer = numberOfRows == 0 ? ArrowBuffer.Empty : new ArrowBuffer(_columnContainer.Buffers[bufferIndex].ReadOnlyBuffer);
             ArrowBuffer arrowNullBuffer = numberOfRows == 0 ? ArrowBuffer.Empty : new ArrowBuffer(_columnContainer.NullBitMapBuffers[bufferIndex].ReadOnlyBuffer);
 
-            Type type = this.DataType;
             if (type == typeof(bool))
                 return new BooleanArray(arrowValueBuffer, arrowNullBuffer, numberOfRows, nullCount, offset);
             else if (type == typeof(double))

@@ -95,6 +95,45 @@ namespace Microsoft.Data.Analysis.Tests
             }
         }
 
+        [Theory]
+        [InlineData(0, 2, 0)]
+        [InlineData(7, 3, 2)]
+        [InlineData(8, 2, 1)]
+        [InlineData(8, 1, 0)]
+        [InlineData(8, 0, 0)]
+        public void ArrowPrimitiveSlicePreservesNulls(int startIndex, int length, int expectedNullCount)
+        {
+            int?[] values = { 0, 1, 2, 3, 4, 5, 6, null, 8, null, 10 };
+            using var slice = (Int32Array)new SliceablePrimitiveColumn<int>(values).Slice(startIndex, length);
+
+            Assert.Equal(length, slice.Length);
+            Assert.Equal(expectedNullCount, slice.NullCount);
+            for (int i = 0; i < length; i++)
+                Assert.Equal(values[startIndex + i], slice.GetValue(i));
+        }
+
+        [Fact]
+        public void ArrowDateSliceExportsOnlyRequestedValues()
+        {
+            var day = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            DateTime?[] values = { day, day.AddDays(1), null, day.AddDays(3) };
+            using var slice = (Date64Array)new SliceablePrimitiveColumn<DateTime>(values).Slice(1, 2);
+
+            Assert.Equal(2, slice.Length);
+            Assert.Equal(1, slice.NullCount);
+            Assert.Equal(values[1], slice.GetDateTime(0));
+            Assert.Null(slice.GetDateTime(1));
+        }
+
+        private sealed class SliceablePrimitiveColumn<T> : PrimitiveDataFrameColumn<T> where T : unmanaged
+        {
+            public SliceablePrimitiveColumn(IEnumerable<T?> values) : base("Values", values)
+            {
+            }
+
+            public Apache.Arrow.Array Slice(int startIndex, int length) => ToArrowArray(startIndex, length);
+        }
+
         private sealed class SliceableArrowStringColumn : ArrowStringDataFrameColumn
         {
             public SliceableArrowStringColumn(StringArray array)
