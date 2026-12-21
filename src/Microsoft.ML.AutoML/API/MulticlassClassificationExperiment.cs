@@ -454,7 +454,7 @@ namespace Microsoft.ML.AutoML
                 MulticlassClassificationMetric.LogLoss => metrics.LogLoss,
                 MulticlassClassificationMetric.LogLossReduction => metrics.LogLossReduction,
                 MulticlassClassificationMetric.TopKAccuracy => metrics.TopKAccuracy,
-                _ => throw new NotImplementedException(string.Format(Strings.IsNotSupported, metric)),
+                _ => throw new NotSupportedException(string.Format(Strings.IsNotSupported, metric)),
             };
         }
 

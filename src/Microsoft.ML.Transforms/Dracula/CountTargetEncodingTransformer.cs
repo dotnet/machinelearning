@@ -144,7 +144,8 @@ namespace Microsoft.ML.Transforms
             _host = env.Register(nameof(CountTargetEncodingEstimator));
             _host.CheckValue(initialCounts, nameof(initialCounts));
             _host.CheckNonEmpty(columns, nameof(columns));
-            _host.Check(initialCounts.VerifyColumns(columns), nameof(columns));
+            if (!initialCounts.VerifyColumns(columns))
+                throw _host.ExceptParam(nameof(columns), Strings.InitialCountColumnsMustMatchTheRequestedColumns);
 
             _hashingEstimator = new HashingEstimator(_host, initialCounts.HashingTransformer.Columns.ToArray());
             _countTableEstimator = new CountTableEstimator(_host, labelColumnName, initialCounts.CountTable,

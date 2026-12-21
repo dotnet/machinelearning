@@ -126,7 +126,7 @@ namespace Microsoft.ML.EntryPoints
                     runner.SetInput(varName, tm);
                     break;
                 default:
-                    throw _host.Except(Strings.PortTypeNotSupported, kind);
+                    throw _host.ExceptNotSupp(Strings.PortTypeNotSupported, kind);
             }
         }
 
@@ -141,7 +141,7 @@ namespace Microsoft.ML.EntryPoints
             {
                 case TlcModule.DataKind.FileHandle:
                     var fh = runner.GetOutput<IFileHandle>(varName);
-                    throw _host.ExceptNotSupp(Strings.FileHandleOutputsNotYetSupported);
+                    throw _host.ExceptNotImpl(Strings.FileHandleOutputsNotYetSupported);
                 case TlcModule.DataKind.DataView:
                     var idv = runner.GetOutput<IDataView>(varName);
                     if (idv != null)
@@ -182,7 +182,7 @@ namespace Microsoft.ML.EntryPoints
                     }
                     goto default;
                 default:
-                    throw _host.Except(Strings.PortTypeNotSupported, kind);
+                    throw _host.ExceptNotSupp(Strings.PortTypeNotSupported, kind);
             }
 
         }

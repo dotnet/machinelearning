@@ -54,7 +54,7 @@ namespace Microsoft.ML.Trainers.FastTree
             public QuantileStatistics(float[] data, float[] weights = null, bool isSorted = false)
             {
                 Contracts.CheckValue(data, nameof(data));
-                Contracts.Check(weights == null || weights.Length == data.Length, Strings.Weights_9A129038);
+                Contracts.CheckParam(weights == null || weights.Length == data.Length, nameof(weights));
 
                 _data = data;
                 _weights = weights;

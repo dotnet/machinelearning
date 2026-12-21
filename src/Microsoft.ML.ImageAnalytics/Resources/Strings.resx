@@ -37,8 +37,8 @@
     <comment>Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/VectorToImageTransform.cs:637.</comment>
   </data>
   <data name="ImagePixelFormatIsNotSupported" xml:space="preserve">
-    <value>Image pixel format is not supported</value>
-    <comment>Exception or validation message. Source: src/Microsoft.ML.ImageAnalytics/ImagePixelExtractor.cs:370.</comment>
+    <value>Image pixel format '{0}' is not supported.</value>
+    <comment>Exception or validation message. Placeholders: {0}=src.PixelFormat. Source: src/Microsoft.ML.ImageAnalytics/ImagePixelExtractor.cs:370.</comment>
   </data>
   <data name="ImageWidthMustBeGreaterThanZero" xml:space="preserve">
     <value>Image width must be greater than zero</value>

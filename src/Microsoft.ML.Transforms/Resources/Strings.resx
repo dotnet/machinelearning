@@ -529,4 +529,16 @@
 Model file for Word Embedding transform could not be found! Please copy the model file '{1}' from '{2}' to '{3}'.</value>
     <comment>Exception or validation message. Placeholders: {0}=errorMessage, {1}=name, {2}=url, {3}=directory. Source: src/Microsoft.ML.Transforms/Text/WordEmbeddingsExtractor.cs:641.</comment>
   </data>
+  <data name="ColumnIndexMustBeWithinTheCountTableRange" xml:space="preserve">
+    <value>Column index must be within the count table range.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/Dracula/MultiCountTable.cs:145. Exception or validation message. Source: src/Microsoft.ML.Transforms/Dracula/MultiCountTable.cs:298.</comment>
+  </data>
+  <data name="InitialCountColumnsMustMatchTheRequestedColumns" xml:space="preserve">
+    <value>Initial count columns must match the requested columns.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/Dracula/CountTargetEncodingTransformer.cs:147.</comment>
+  </data>
+  <data name="SlotIndexMustBeWithinTheSelectedColumnRange" xml:space="preserve">
+    <value>Slot index must be within the selected column range.</value>
+    <comment>Exception or validation message. Source: src/Microsoft.ML.Transforms/Dracula/MultiCountTable.cs:146. Exception or validation message. Source: src/Microsoft.ML.Transforms/Dracula/MultiCountTable.cs:299.</comment>
+  </data>
 </root>

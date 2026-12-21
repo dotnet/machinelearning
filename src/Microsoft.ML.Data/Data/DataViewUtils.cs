@@ -51,7 +51,7 @@ namespace Microsoft.ML.Data
         public static string[] GetTempColumnNames(this DataViewSchema schema, int n, string tag = null)
         {
             Contracts.CheckValue(schema, nameof(schema));
-            Contracts.Check(n > 0, Strings.N_1B16B1DF);
+            Contracts.CheckParam(n > 0, nameof(n));
 
             var res = new string[n];
             int j = 0;
