@@ -11,6 +11,7 @@ using Apache.Arrow;
 using Apache.Arrow.Ipc;
 using Apache.Arrow.Types;
 using Microsoft.ML.TestFramework;
+using Microsoft.ML.TestFramework.Attributes;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -166,6 +167,60 @@ namespace Microsoft.Data.Analysis.Tests
                 recordBatch.Dispose();
             }
             Assert.True(foundARecordBatch);
+        }
+
+        [X64Fact("32-bit doesn't allow to allocate more than 2 Gb")]
+        public void TestRecordBatchesAcrossMultipleBuffers()
+        {
+            // Mirrors ReadOnlyDataFrameBuffer<int>.MaxCapacity, the number of values held by a single buffer
+            const int MaxCapacity = 0X7FEFFFFF / sizeof(int);
+
+            // One value more than fits in a buffer, so the column is exported as two record batches
+            PrimitiveDataFrameColumn<int> column = new PrimitiveDataFrameColumn<int>("Int");
+            column.AppendMany(0, MaxCapacity);
+            column.Append(42);
+            DataFrame df = new DataFrame(column);
+
+            List<RecordBatch> recordBatches = df.ToArrowRecordBatches().ToList();
+
+            Assert.Equal(2, recordBatches.Count);
+            Assert.Equal(MaxCapacity, recordBatches[0].Length);
+            Assert.Single(recordBatches[0].Arrays);
+            Assert.Equal(1, recordBatches[1].Length);
+            Assert.Single(recordBatches[1].Arrays);
+
+            DataFrame lastBatch = DataFrame.FromArrowRecordBatch(recordBatches[1]);
+            Assert.Equal(1, lastBatch.Rows.Count);
+            Assert.Equal(42, lastBatch.Columns["Int"][0]);
+        }
+
+        [Fact]
+        public void TestRecordBatchLengthIsRecomputedForEachBatch()
+        {
+            // Buffers of 3 and 5 rows, so a new batch has to start at rows 3, 5, 6, 9 and 10
+            DataFrame df = new DataFrame(
+                new ChunkedInt32DataFrameColumn("A", Enumerable.Range(0, 12), chunkLength: 3),
+                new ChunkedInt32DataFrameColumn("B", Enumerable.Range(0, 12), chunkLength: 5));
+
+            List<RecordBatch> recordBatches = df.ToArrowRecordBatches().ToList();
+
+            Assert.Equal(new[] { 3, 2, 1, 3, 1, 2 }, recordBatches.Select(batch => batch.Length));
+        }
+
+        // Reports buffers of chunkLength rows, like a column whose data is split across several buffers
+        private sealed class ChunkedInt32DataFrameColumn : Int32DataFrameColumn
+        {
+            private readonly int _chunkLength;
+
+            public ChunkedInt32DataFrameColumn(string name, IEnumerable<int> values, int chunkLength) : base(name, values)
+            {
+                _chunkLength = chunkLength;
+            }
+
+            protected override int GetMaxRecordBatchLength(long startIndex)
+            {
+                return (int)Math.Min(_chunkLength - startIndex % _chunkLength, Length - startIndex);
+            }
         }
 
         [Fact]
