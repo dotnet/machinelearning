@@ -65,7 +65,7 @@ For a PR review, now read the PR description, labels, linked issues (in full), a
 2. **Avoid duplicates.** Skip feedback already given in existing review comments. GitHub CLI PR summaries do not include inline review threads; fetch them separately (for example, `gh api repos/{owner}/{repo}/pulls/{number}/comments`) before deciding whether feedback is new.
 3. **Bound related-issue searches.** Search the same component or area with a narrow query and a small limit (for example, `gh issue list -R {owner}/{repo} --state open --search "<area> in:title" --limit 10`). Do not turn this into an exhaustive repository-wide issue search.
 4. **Update your assessment** only when the new context genuinely changes it (for example, a linked issue proves the bug is real). Do not soften findings because the description sounds reasonable.
-5. **API approval verification.** If Step 1 detected an API change, load `.github/skills/code-review/api-approval-check.md` and follow it. This is a **blocking** gate. If any check fails, the verdict must be ❌ Needs Changes or ❌ Reject. If the file cannot be loaded, report ❌ error "Unable to load API approval verification procedure; cannot verify public API changes" and set the verdict to ❌ Needs Changes.
+5. **API approval verification.** If Step 1 detected an API change, load `.github/skills/code-review/api-approval-check.md` and follow it. This is a **blocking** gate. If any check fails, the verdict must be ⚠️ Needs Changes or ❌ Reject. If the file cannot be loaded, report ❌ error "Unable to load API approval verification procedure; cannot verify public API changes" and set the verdict to ⚠️ Needs Changes.
 
 ### Step 5: Detailed Analysis
 
