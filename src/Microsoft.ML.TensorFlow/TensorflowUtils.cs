@@ -150,7 +150,7 @@ namespace Microsoft.ML.TensorFlow
         {
             var mlNetType = Tf2MlNetTypeOrNull(type);
             if (mlNetType == null)
-                throw new NotSupportedException("TensorFlow type not supported.");
+                throw new NotSupportedException(Strings.TensorFlowTypeNotSupported);
             return mlNetType;
         }
 
@@ -199,9 +199,9 @@ namespace Microsoft.ML.TensorFlow
             catch (Exception ex)
             {
                 if (!string.IsNullOrEmpty(modelFile))
-                    throw ectx.Except(ex, $"TensorFlow exception triggered while loading model from '{modelFile}'");
+                    throw ectx.Except(ex, string.Format(Strings.TensorFlowModelLoadFailed, modelFile));
 #pragma warning disable MSML_NoMessagesForLoadContext
-                throw ectx.ExceptDecode(ex, "Tensorflow exception triggered while loading model.");
+                throw ectx.ExceptDecode(ex, Strings.TensorflowExceptionTriggeredWhileLoadingModel);
 #pragma warning restore MSML_NoMessagesForLoadContext
 
             }
@@ -219,8 +219,7 @@ namespace Microsoft.ML.TensorFlow
                 {
                     var directory = Path.GetDirectoryName(errorResult.FileName);
                     var name = Path.GetFileName(errorResult.FileName);
-                    throw ch.Except($"{errorMessage}\nMeta file could not be downloaded! " +
-                        $@"Please copy the model file '{name}' from '{url}' to '{directory}'.");
+                    throw ch.Except(string.Format(Strings.TensorFlowMetaFileDownloadFailed, errorMessage, name, url, directory));
                 }
             }
         }
@@ -236,7 +235,7 @@ namespace Microsoft.ML.TensorFlow
         internal static Session LoadTFSessionByModelFilePath(IExceptionContext ectx, string modelFile, bool metaGraph = false)
         {
             if (string.IsNullOrEmpty(modelFile))
-                throw ectx.Except($"TensorFlow exception triggered while loading model from '{modelFile}'");
+                throw ectx.Except(string.Format(Strings.TensorFlowModelLoadFailed, modelFile));
 
             Graph graph;
             try
@@ -252,7 +251,7 @@ namespace Microsoft.ML.TensorFlow
             catch (Exception ex)
             {
 #pragma warning disable MSML_NoMessagesForLoadContext
-                throw ectx.ExceptDecode(ex, "Tensorflow exception triggered while loading model.");
+                throw ectx.ExceptDecode(ex, Strings.TensorflowExceptionTriggeredWhileLoadingModel);
 #pragma warning restore MSML_NoMessagesForLoadContext
 
             }
@@ -313,7 +312,7 @@ namespace Microsoft.ML.TensorFlow
                 }
                 catch (Exception exc)
                 {
-                    throw Contracts.ExceptParam(nameof(folder), $"Failed to create folder for the provided path: {folder}. \nException: {exc.Message}");
+                    throw Contracts.ExceptParam(nameof(folder), string.Format(Strings.FailedToCreateFolderForTheProvidedPathException, folder, exc.Message));
                 }
             }
         }
@@ -382,7 +381,7 @@ namespace Microsoft.ML.TensorFlow
             }
             catch (Exception exc)
             {
-                throw Contracts.ExceptParam(nameof(folder), $"Failed to create folder for the provided path: {folder}. \nException: {exc.Message}");
+                throw Contracts.ExceptParam(nameof(folder), string.Format(Strings.FailedToCreateFolderForTheProvidedPathException, folder, exc.Message));
             }
         }
 
@@ -512,7 +511,7 @@ namespace Microsoft.ML.TensorFlow
             else if (typeof(T) == typeof(ReadOnlyMemory<char>))
                 return new Tensor(data.ToString());
 
-            throw new ArgumentException($"Unsupported data type of {typeof(T)} to convert to Tensor.");
+            throw new ArgumentException(string.Format(Strings.UnsupportedDataTypeOfToConvertToTensor, typeof(T)));
         }
 
         /// <summary>

@@ -50,7 +50,7 @@ namespace Microsoft.ML.Trainers
             }
             catch (DllNotFoundException)
             {
-                throw ch.ExceptNotSupp("The MKL library (MklImports.dll) or one of its dependencies is missing.");
+                throw ch.ExceptNotSupp(Strings.MissingMklImportsDependency);
             }
 
             float[] stdErrorValues = new float[numSelectedParams];

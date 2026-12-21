@@ -82,7 +82,7 @@ namespace Microsoft.ML.OneDal
                     }
                     n++;
                 }
-                channel.Check(n > 0, "No training examples in dataset.");
+                channel.Check(n > 0, Strings.NoTrainingExamplesInDataset);
                 if (cursor.BadFeaturesRowCount > 0)
                     channel.Warning("Skipped {0} instances with missing features/labelColumn during training", cursor.SkippedRowCount);
             }

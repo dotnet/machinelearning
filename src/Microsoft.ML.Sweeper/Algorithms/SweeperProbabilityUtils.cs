@@ -203,7 +203,7 @@ namespace Microsoft.ML.Sweeper.Algorithms
                     result.Add(fvg.NormalizeValue(new FloatParameterValue(pset.Name, float.Parse(pset.ValueText))));
                 }
                 else
-                    throw host.Except("Smart sweeper can only sweep over discrete and numeric parameters");
+                    throw host.Except(Strings.SmartSweeperCanOnlySweepOverDiscreteAndNumericParameters);
             }
 
             return result.ToArray();
