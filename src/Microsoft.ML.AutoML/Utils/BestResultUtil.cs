@@ -101,7 +101,8 @@ namespace Microsoft.ML.AutoML
         {
             var parameter = result.TrialSettings.Parameter;
             var trainerName = pipeline.ToString(parameter);
-            var modelContainer = new ModelContainer(context, result.Model);
+            // a failed trial has no model, so leave the container out and let RunDetail.Model return null.
+            var modelContainer = result.Model == null ? null : new ModelContainer(context, result.Model);
             var detail = new RunDetail<TMetrics>(trainerName, result.Pipeline, null, modelContainer, result.Metrics, result.Exception);
             detail.RuntimeInSeconds = result.DurationInMilliseconds / 1000;
 
@@ -113,7 +114,9 @@ namespace Microsoft.ML.AutoML
         {
             var parameter = result.TrialSettings.Parameter;
             var trainerName = pipeline.ToString(parameter);
-            var crossValidationResult = result.CrossValidationMetrics.Select(m => new TrainResult<TMetrics>(new ModelContainer(context, m.Model), m.Metrics, result.Exception));
+            // a failed trial has no cross validation results, so report its exception in a single result.
+            var crossValidationResult = result.CrossValidationMetrics?.Select(m => new TrainResult<TMetrics>(new ModelContainer(context, m.Model), m.Metrics, result.Exception))
+                ?? new[] { new TrainResult<TMetrics>(null, null, result.Exception) };
             var detail = new CrossValidationRunDetail<TMetrics>(trainerName, result.Pipeline, null, crossValidationResult);
             detail.RuntimeInSeconds = result.DurationInMilliseconds / 1000;
 

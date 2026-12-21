@@ -21,6 +21,10 @@ namespace Microsoft.ML.AutoML
         /// <summary>
         /// Results for each of the cross validation folds.
         /// </summary>
+        /// <remarks>
+        /// If the run failed before it produced results for the folds, this contains a single result
+        /// whose <see cref="TrainResult{TMetrics}.Exception"/> is the exception that made the run fail.
+        /// </remarks>
         public IEnumerable<TrainResult<TMetrics>> Results { get; private set; }
 
         internal CrossValidationRunDetail(string trainerName,
@@ -51,7 +55,7 @@ namespace Microsoft.ML.AutoML
         /// <remarks>
         /// You can use the trained model to obtain predictions on input data.
         /// </remarks>
-        public ITransformer Model { get { return _modelContainer.GetModel(); } }
+        public ITransformer Model { get { return _modelContainer?.GetModel(); } }
 
         /// <summary>
         /// Exception encountered while training the fold. This property is
