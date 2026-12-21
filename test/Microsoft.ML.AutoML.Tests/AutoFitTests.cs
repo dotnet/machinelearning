@@ -687,6 +687,114 @@ namespace Microsoft.ML.AutoML.Test
             }
         }
 
+        // Each X appears once per label. The weights favour one label for X > 0.5 and the other for X <= 0.5,
+        // so a trainer that ignores the weight column sees every label equally often at every X.
+        private static IEnumerable<(float X, bool favoursFirst)> WeightedSamplePoints()
+        {
+            for (var i = 0; i < 200; i++)
+            {
+                var x = i / 199f;
+                yield return (x, x > 0.5f);
+            }
+        }
+
+        private class BinaryWeightedRow
+        {
+            public float X { get; set; }
+            public bool Label { get; set; }
+            public float Weight { get; set; }
+        }
+
+        private class MulticlassWeightedRow
+        {
+            public float X { get; set; }
+            public string Label { get; set; }
+            public float Weight { get; set; }
+        }
+
+        private class RegressionWeightedRow
+        {
+            public float X { get; set; }
+            public float Label { get; set; }
+            public float Weight { get; set; }
+        }
+
+        [Fact]
+        public void AutoFitBinaryClassificationUsesExampleWeightColumn()
+        {
+            var context = new MLContext(1);
+            var rows = WeightedSamplePoints().SelectMany(p => new[]
+            {
+                new BinaryWeightedRow { X = p.X, Label = true, Weight = p.favoursFirst ? 10 : 1 },
+                new BinaryWeightedRow { X = p.X, Label = false, Weight = p.favoursFirst ? 1 : 10 },
+            }).ToList();
+            var settings = new BinaryExperimentSettings { MaxModels = 1 };
+            settings.Trainers.Clear();
+            settings.Trainers.Add(BinaryClassificationTrainer.LbfgsLogisticRegression);
+
+            var result = context.Auto()
+                .CreateBinaryClassificationExperiment(settings)
+                .Execute(context.Data.LoadFromEnumerable(rows), new ColumnInformation { LabelColumnName = "Label", ExampleWeightColumnName = "Weight" });
+
+            var test = context.Data.LoadFromEnumerable(new[]
+            {
+                new BinaryWeightedRow { X = 0.9f },
+                new BinaryWeightedRow { X = 0.1f },
+            });
+            var probabilities = result.BestRun.Model.Transform(test).GetColumn<float>("Probability").ToArray();
+            Assert.True(probabilities[0] > 0.7, $"P(true | X = 0.9) was {probabilities[0]}");
+            Assert.True(probabilities[1] < 0.3, $"P(true | X = 0.1) was {probabilities[1]}");
+        }
+
+        [Fact]
+        public void AutoFitMulticlassClassificationUsesExampleWeightColumn()
+        {
+            var context = new MLContext(1);
+            var rows = WeightedSamplePoints().SelectMany(p => new[]
+            {
+                new MulticlassWeightedRow { X = p.X, Label = "A", Weight = p.favoursFirst ? 10 : 1 },
+                new MulticlassWeightedRow { X = p.X, Label = "B", Weight = p.favoursFirst ? 1 : 10 },
+            }).ToList();
+            var settings = new MulticlassExperimentSettings { MaxModels = 1 };
+            settings.Trainers.Clear();
+            settings.Trainers.Add(MulticlassClassificationTrainer.LbfgsMaximumEntropy);
+
+            var result = context.Auto()
+                .CreateMulticlassClassificationExperiment(settings)
+                .Execute(context.Data.LoadFromEnumerable(rows), new ColumnInformation { LabelColumnName = "Label", ExampleWeightColumnName = "Weight" });
+
+            var test = context.Data.LoadFromEnumerable(new[]
+            {
+                new MulticlassWeightedRow { X = 0.9f, Label = "A" },
+                new MulticlassWeightedRow { X = 0.1f, Label = "A" },
+            });
+            var predicted = result.BestRun.Model.Transform(test).GetColumn<string>("PredictedLabel").ToArray();
+            Assert.Equal(new[] { "A", "B" }, predicted);
+        }
+
+        [Fact]
+        public void AutoFitRegressionUsesExampleWeightColumn()
+        {
+            var context = new MLContext(1);
+            // Unweighted, the best constant fit is 5; weighted 1:9 it is 9.
+            var rows = WeightedSamplePoints().SelectMany(p => new[]
+            {
+                new RegressionWeightedRow { X = p.X, Label = 0, Weight = 1 },
+                new RegressionWeightedRow { X = p.X, Label = 10, Weight = 9 },
+            }).ToList();
+            var settings = new RegressionExperimentSettings { MaxModels = 1 };
+            settings.Trainers.Clear();
+            settings.Trainers.Add(RegressionTrainer.LbfgsPoissonRegression);
+
+            var result = context.Auto()
+                .CreateRegressionExperiment(settings)
+                .Execute(context.Data.LoadFromEnumerable(rows), new ColumnInformation { LabelColumnName = "Label", ExampleWeightColumnName = "Weight" });
+
+            var test = context.Data.LoadFromEnumerable(new[] { new RegressionWeightedRow { X = 0.5f } });
+            var score = result.BestRun.Model.Transform(test).GetColumn<float>("Score").Single();
+            Assert.True(score > 7, $"Score at X = 0.5 was {score}");
+        }
+
         private TextLoader.Options GetLoaderArgs(string labelColumnName, string userIdColumnName, string itemIdColumnName)
         {
             return new TextLoader.Options()
