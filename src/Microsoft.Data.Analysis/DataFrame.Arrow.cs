@@ -19,10 +19,14 @@ namespace Microsoft.Data.Analysis
             switch (fieldType.TypeId)
             {
                 case ArrowTypeId.Boolean:
-                    BooleanArray arrowBooleanArray = (BooleanArray)arrowArray;
-                    ReadOnlyMemory<byte> valueBuffer = arrowBooleanArray.ValueBuffer.Memory;
-                    ReadOnlyMemory<byte> nullBitMapBuffer = arrowBooleanArray.NullBitmapBuffer.Memory;
-                    dataFrameColumn = new BooleanDataFrameColumn(fieldName, valueBuffer, nullBitMapBuffer, arrowArray.Length, arrowArray.NullCount);
+                    // Arrow packs booleans into bits. DataFrame stores a byte per value.
+                    var booleans = (BooleanArray)arrowArray;
+                    var booleanColumn = new BooleanDataFrameColumn(fieldName, booleans.Length);
+                    for (int i = 0; i < booleans.Length; i++)
+                    {
+                        booleanColumn[i] = booleans.GetValue(i);
+                    }
+                    dataFrameColumn = booleanColumn;
                     break;
                 case ArrowTypeId.Double:
                     PrimitiveArray<double> arrowDoubleArray = (PrimitiveArray<double>)arrowArray;
@@ -148,7 +152,8 @@ namespace Microsoft.Data.Analysis
         }
 
         /// <summary>
-        /// Wraps a <see cref="DataFrame"/> around an Arrow <see cref="RecordBatch"/> without copying data
+        /// Creates a <see cref="DataFrame"/> from an Arrow <see cref="RecordBatch"/>, sharing buffers when the storage formats match.
+        /// Boolean values are unpacked from Arrow's bitmap.
         /// </summary>
         /// <param name="recordBatch"></param>
         /// <returns><see cref="DataFrame"/></returns>
@@ -168,7 +173,8 @@ namespace Microsoft.Data.Analysis
         }
 
         /// <summary>
-        /// Returns an <see cref="IEnumerable{RecordBatch}"/> mostly without copying data
+        /// Returns an <see cref="IEnumerable{RecordBatch}"/> mostly without copying data.
+        /// Boolean values are packed into Arrow bitmaps.
         /// </summary>
         public IEnumerable<RecordBatch> ToArrowRecordBatches()
         {

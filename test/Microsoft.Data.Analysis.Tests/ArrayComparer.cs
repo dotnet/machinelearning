@@ -108,9 +108,11 @@ namespace Microsoft.Data.Analysis.Tests
             Assert.Equal(expectedArray.NullCount, actualArray.NullCount);
             Assert.Equal(expectedArray.Offset, actualArray.Offset);
 
-            Assert.True(expectedArray.NullBitmapBuffer.Span.SequenceEqual(actualArray.NullBitmapBuffer.Span));
-            int booleanByteCount = BitUtility.ByteCount(expectedArray.Length);
-            Assert.True(expectedArray.Values.Slice(0, booleanByteCount).SequenceEqual(actualArray.Values.Slice(0, booleanByteCount)));
+            // Padding bits and values under nulls can differ when a bitmap is rebuilt.
+            for (int i = 0; i < actualArray.Length; i++)
+            {
+                Assert.Equal(expectedArray.GetValue(i), actualArray.GetValue(i));
+            }
         }
 
         private void CompareArrays(StringArray actualArray)

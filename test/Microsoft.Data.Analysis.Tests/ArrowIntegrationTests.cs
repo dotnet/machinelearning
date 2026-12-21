@@ -71,6 +71,71 @@ namespace Microsoft.Data.Analysis.Tests
             originalBatch.Dispose();
         }
 
+        [Theory]
+        [InlineData(0, 3)]
+        [InlineData(0, 73)]
+        [InlineData(5, 19)]
+        public void TestImportArrowBooleans(int offset, int length)
+        {
+            bool?[] pattern = { null, false, true };
+            var builder = new BooleanArray.Builder();
+            for (int i = 0; i < offset + length; i++)
+            {
+                builder.NullableAppend(pattern[i % pattern.Length]);
+            }
+
+            using BooleanArray source = builder.Build();
+            var values = offset == 0 ? source : (BooleanArray)source.Slice(offset, length);
+            using RecordBatch batch = new RecordBatch.Builder().Append("Flags", true, values).Build();
+            DataFrame frame = DataFrame.FromArrowRecordBatch(batch);
+            var column = Assert.IsType<BooleanDataFrameColumn>(frame["Flags"]);
+
+            Assert.Equal(length, column.Length);
+            // Slicing can leave the Arrow null count unknown.
+            Assert.Equal(Enumerable.Range(0, length).Count(values.IsNull), column.NullCount);
+            for (int i = 0; i < length; i++)
+            {
+                Assert.Equal(values.GetValue(i), column[i]);
+            }
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(3)]
+        [InlineData(73)]
+        public void TestExportArrowBooleans(int length)
+        {
+            bool?[] pattern = { null, false, true };
+            var column = new BooleanDataFrameColumn("Flags", Enumerable.Range(0, length).Select(i => pattern[i % pattern.Length]));
+            var frame = new DataFrame(column);
+
+            using RecordBatch batch = frame.ToArrowRecordBatches().Single();
+            var values = Assert.IsType<BooleanArray>(batch.Column(0));
+
+            Assert.Equal(length, values.Length);
+            Assert.Equal(column.NullCount, values.NullCount);
+            for (int i = 0; i < length; i++)
+            {
+                Assert.Equal(column[i], values.GetValue(i));
+            }
+        }
+
+        [Fact]
+        public void TestExportArrowBooleansWithoutBuffers()
+        {
+            // An omitted value buffer uses the column's default value for each row.
+            var column = new BooleanDataFrameColumn("Flags", ReadOnlyMemory<byte>.Empty, ReadOnlyMemory<byte>.Empty, length: 9);
+            using RecordBatch batch = new DataFrame(column).ToArrowRecordBatches().Single();
+            var values = Assert.IsType<BooleanArray>(batch.Column(0));
+
+            Assert.Equal(9, values.Length);
+            Assert.Equal(0, values.NullCount);
+            for (int i = 0; i < values.Length; i++)
+            {
+                Assert.False(values.GetValue(i));
+            }
+        }
+
         [Fact]
         public void TestRecordBatchWithStructArrays()
         {
