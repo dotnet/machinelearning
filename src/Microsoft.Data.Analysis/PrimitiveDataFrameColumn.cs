@@ -136,6 +136,29 @@ namespace Microsoft.Data.Analysis
                 throw new ArgumentException(Strings.SpansMultipleBuffers, nameof(numberOfRows));
             }
 
+            if (DataType == typeof(bool))
+            {
+                // Pack only this batch, starting both Arrow bitmaps at bit zero.
+                var builder = new BooleanArray.Builder().Reserve(numberOfRows);
+                if (numberOfRows > 0)
+                {
+                    ReadOnlySpan<bool> values = MemoryMarshal.Cast<T, bool>(_columnContainer.Buffers[bufferIndex].ReadOnlySpan);
+                    if (NullCount == 0)
+                    {
+                        builder.Append(values.Slice(offset, numberOfRows));
+                    }
+                    else
+                    {
+                        ReadOnlySpan<byte> validity = _columnContainer.NullBitMapBuffers[bufferIndex].ReadOnlySpan;
+                        for (int i = offset; i < offset + numberOfRows; i++)
+                        {
+                            builder.NullableAppend(BitUtility.IsValid(validity, i) ? values[i] : (bool?)null);
+                        }
+                    }
+                }
+                return builder.Build();
+            }
+
             int nullCount = GetNullCount(startIndex, numberOfRows);
 
             //DateTime requires convertion
@@ -166,9 +189,7 @@ namespace Microsoft.Data.Analysis
             ArrowBuffer arrowNullBuffer = numberOfRows == 0 ? ArrowBuffer.Empty : new ArrowBuffer(_columnContainer.NullBitMapBuffers[bufferIndex].ReadOnlyBuffer);
 
             Type type = this.DataType;
-            if (type == typeof(bool))
-                return new BooleanArray(arrowValueBuffer, arrowNullBuffer, numberOfRows, nullCount, offset);
-            else if (type == typeof(double))
+            if (type == typeof(double))
                 return new DoubleArray(arrowValueBuffer, arrowNullBuffer, numberOfRows, nullCount, offset);
             else if (type == typeof(float))
                 return new FloatArray(arrowValueBuffer, arrowNullBuffer, numberOfRows, nullCount, offset);
