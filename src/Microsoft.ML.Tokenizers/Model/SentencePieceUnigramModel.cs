@@ -902,13 +902,21 @@ namespace Microsoft.ML.Tokenizers
             // when maxTokenCount == int.MaxValue we don't need to return the normalized string as most likely we can handle the whole input text without need to continuation.
             char[]? normalizedString = maxTokenCount == int.MaxValue ? null : ArrayPool<char>.Shared.Rent(textToEncode.Length + 2);
 
-            if (SpecialTokensRegex is not null)
+            int textMaxTokenCount = GetTextMaxTokenCount(addEndOfSentence, maxTokenCount);
+
+            if (ids.Count >= textMaxTokenCount)
             {
-                EncodeToIdsWithSpecialTokens(textToEncode, considerNormalization, ids, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
+                // No room left for the text, only the end of sentence tokens fit.
+                normalizedText = null;
+                charsConsumed = 0;
+            }
+            else if (SpecialTokensRegex is not null)
+            {
+                EncodeToIdsWithSpecialTokens(textToEncode, considerNormalization, ids, buffer, ref normalizedString, out normalizedText, out charsConsumed, textMaxTokenCount);
             }
             else
             {
-                EncodeToIdsWithoutSpecialTokens(textToEncode, considerNormalization, ids, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
+                EncodeToIdsWithoutSpecialTokens(textToEncode, considerNormalization, ids, buffer, ref normalizedString, out normalizedText, out charsConsumed, textMaxTokenCount);
             }
 
             if (addEndOfSentence)
@@ -933,6 +941,11 @@ namespace Microsoft.ML.Tokenizers
 
             return ids;
         }
+
+        // Keep room for the end of sentence tokens when the text has to be truncated, as BertTokenizer does for [SEP].
+        // int.MaxValue means no limit, so it is passed through unchanged.
+        private int GetTextMaxTokenCount(bool addEndOfSentence, int maxTokenCount) =>
+            addEndOfSentence && maxTokenCount != int.MaxValue ? Math.Max(maxTokenCount - _suffixTokens.Length, 1) : maxTokenCount;
 
         private void StoreNormalizedText(ReadOnlySpan<char> text, bool considerNormalization, int[] buffer, ref char[]? normalizedString, ref int normalizedStringIndex)
         {
@@ -1302,13 +1315,21 @@ namespace Microsoft.ML.Tokenizers
             // when maxTokenCount == int.MaxValue we don't need to return the normalized string as most likely we can handle the whole input text without need to continuation.
             char[]? normalizedString = maxTokenCount == int.MaxValue ? null : ArrayPool<char>.Shared.Rent(textToEncode.Length + 2);
 
-            if (SpecialTokensRegex is not null)
+            int textMaxTokenCount = GetTextMaxTokenCount(addEndOfSentence, maxTokenCount);
+
+            if (tokenCount >= textMaxTokenCount)
             {
-                CountTokensWithSpecialTokens(textToEncode, considerNormalization, ref tokenCount, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
+                // No room left for the text, only the end of sentence tokens fit.
+                normalizedText = null;
+                charsConsumed = 0;
+            }
+            else if (SpecialTokensRegex is not null)
+            {
+                CountTokensWithSpecialTokens(textToEncode, considerNormalization, ref tokenCount, buffer, ref normalizedString, out normalizedText, out charsConsumed, textMaxTokenCount);
             }
             else
             {
-                CountTokensWithoutSpecialTokens(textToEncode, considerNormalization, ref tokenCount, buffer, ref normalizedString, out normalizedText, out charsConsumed, maxTokenCount);
+                CountTokensWithoutSpecialTokens(textToEncode, considerNormalization, ref tokenCount, buffer, ref normalizedString, out normalizedText, out charsConsumed, textMaxTokenCount);
             }
 
             if (addEndOfSentence && tokenCount < maxTokenCount)

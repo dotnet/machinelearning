@@ -341,14 +341,20 @@ namespace Microsoft.ML.Tokenizers
             }
 
             List<int> ids = new();
+            int textMaxTokenCount = GetTextMaxTokenCount(addEndOfSentence, maxTokenCount);
 
             if (SpecialTokensRegex is not null)
             {
-                EncodeToIdsWithAddedToken(textToEncode, addBeginningOfSentence, addEndOfSentence, ids, out charsConsumed, maxTokenCount);
+                EncodeToIdsWithAddedToken(textToEncode, addBeginningOfSentence, addEndOfSentence: false, ids, out charsConsumed, textMaxTokenCount);
             }
             else
             {
-                EncodeToIds(textToEncode, addBeginningOfSentence, addEndOfSentence, ids, out charsConsumed, maxTokenCount);
+                EncodeToIds(textToEncode, addBeginningOfSentence, addEndOfSentence: false, ids, out charsConsumed, textMaxTokenCount);
+            }
+
+            if (addEndOfSentence && ids.Count < maxTokenCount)
+            {
+                ids.Add(EndOfSentenceId);
             }
 
             return ids;
@@ -627,10 +633,16 @@ namespace Microsoft.ML.Tokenizers
                 textToEncode = textSpan;
             }
 
-            return SpecialTokensRegex is not null ?
-                CountTokensWithSpecialTokens(textToEncode, addBeginningOfSentence, addEndOfSentence, out charsConsumed, maxTokenCount) :
-                CountTokens(textToEncode, addBeginningOfSentence, addEndOfSentence, out charsConsumed, maxTokenCount);
+            int textMaxTokenCount = GetTextMaxTokenCount(addEndOfSentence, maxTokenCount);
+            int tokenCount = SpecialTokensRegex is not null ?
+                CountTokensWithSpecialTokens(textToEncode, addBeginningOfSentence, addEndOfSentence: false, out charsConsumed, textMaxTokenCount) :
+                CountTokens(textToEncode, addBeginningOfSentence, addEndOfSentence: false, out charsConsumed, textMaxTokenCount);
+
+            return addEndOfSentence && tokenCount < maxTokenCount ? tokenCount + 1 : tokenCount;
         }
+
+        // Keep room for the end of sentence token when the text has to be truncated, as BertTokenizer does for [SEP].
+        private static int GetTextMaxTokenCount(bool addEndOfSentence, int maxTokenCount) => addEndOfSentence && maxTokenCount > 1 ? maxTokenCount - 1 : maxTokenCount;
 
         private int CountTokensWithSpecialTokens(ReadOnlySpan<char> text, bool addBeginOfSentence, bool addEndOfSentence, out int charsConsumed, int maxTokens = int.MaxValue)
         {

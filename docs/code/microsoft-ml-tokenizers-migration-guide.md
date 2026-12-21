@@ -150,7 +150,7 @@ For text that starts with spaces or comes right after a special token, `transfor
 | `add_special_tokens=False` | `BertTokenizer`: `EncodeToIds(text, addSpecialTokens: false)`<br>`SentencePieceTokenizer` and `LlamaTokenizer`: `EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: false)`<br>`BpeTokenizer`: don't set `BeginningOfSentenceToken` and `EndOfSentenceToken` |
 | `tokenize(text)`, `return_offsets_mapping=True` | `EncodeToTokens(text, out string? normalizedText)` returns each token's `Value` and `Offset`. When `normalizedText` isn't `null`, the offsets refer to it rather than to `text`. |
 | `decode(ids, skip_special_tokens=True)` | `SentencePieceTokenizer` and `LlamaTokenizer`: `Decode(ids)`<br>`BpeTokenizer`: `Decode(ids, considerSpecialTokens: false)`<br>`BertTokenizer`: `Decode(ids, skipSpecialTokens: true)`<br>Spaces around punctuation can differ from Hugging Face. |
-| `truncation=True, max_length=n` | `BertTokenizer`: `EncodeToIds(text, n, out _, out _)`<br>Other tokenizers drop the end token, such as `</s>`, when they cut the text. |
+| `truncation=True, max_length=n` | `EncodeToIds(text, n, out _, out _)`<br>`BertTokenizer`, `SentencePieceTokenizer`, `LlamaTokenizer` and `BpeTokenizer` keep the end token, such as `[SEP]` or `</s>`, when they cut the text. |
 
 ### Models with only tokenizer.json
 

@@ -518,16 +518,17 @@ namespace Microsoft.ML.Tokenizers
             }
 
             PriorityQueue<Merge>? priorityQueue = null;
+            int textMaxTokenCount = GetTextMaxTokenCount(maxTokenCount);
 
             int charsConsumed = 0;
             if (splits is not null)
             {
                 foreach ((int Offset, int Length) split in splits)
                 {
-                    EncodeToIdsWithCache(textSpanToEncode.Slice(split.Offset, split.Length), ids, maxTokenCount - ids.Count, out int length, ref priorityQueue);
+                    EncodeToIdsWithCache(textSpanToEncode.Slice(split.Offset, split.Length), ids, textMaxTokenCount - ids.Count, out int length, ref priorityQueue);
                     charsConsumed = split.Offset + length;
 
-                    if (length < split.Length || ids.Count >= maxTokenCount)
+                    if (length < split.Length || ids.Count >= textMaxTokenCount)
                     {
                         break;
                     }
@@ -535,7 +536,7 @@ namespace Microsoft.ML.Tokenizers
             }
             else
             {
-                EncodeToIdsWithCache(textSpanToEncode, ids, maxTokenCount, out charsConsumed, ref priorityQueue);
+                EncodeToIdsWithCache(textSpanToEncode, ids, textMaxTokenCount - ids.Count, out charsConsumed, ref priorityQueue);
             }
 
             if (EndOfSentenceToken is not null && ids.Count < maxTokenCount)
@@ -579,16 +580,17 @@ namespace Microsoft.ML.Tokenizers
 
             PriorityQueue<Merge>? priorityQueue = null;
             int count = BeginningOfSentenceToken is null ? 0 : 1;
+            int textMaxTokenCount = GetTextMaxTokenCount(maxTokenCount);
             int textLength = 0;
 
             if (splits is not null)
             {
                 foreach ((int Offset, int Length) split in splits)
                 {
-                    count += EncodeToIdsWithCache(textSpanToEncode.Slice(split.Offset, split.Length), null, maxTokenCount - count, out int length, ref priorityQueue);
+                    count += EncodeToIdsWithCache(textSpanToEncode.Slice(split.Offset, split.Length), null, textMaxTokenCount - count, out int length, ref priorityQueue);
                     textLength = split.Offset + length;
 
-                    if (length < split.Length || count >= maxTokenCount)
+                    if (length < split.Length || count >= textMaxTokenCount)
                     {
                         break;
                     }
@@ -596,7 +598,7 @@ namespace Microsoft.ML.Tokenizers
             }
             else
             {
-                count = EncodeToIdsWithCache(textSpanToEncode, null, maxTokenCount, out textLength, ref priorityQueue);
+                count += EncodeToIdsWithCache(textSpanToEncode, null, textMaxTokenCount - count, out textLength, ref priorityQueue);
             }
 
             if (EndOfSentenceToken is not null && count < maxTokenCount)
@@ -661,14 +663,15 @@ namespace Microsoft.ML.Tokenizers
 
             PriorityQueue<Merge>? priorityQueue = null;
             int count = BeginningOfSentenceToken is null ? 0 : 1;
+            int textMaxTokenCount = GetTextMaxTokenCount(maxTokenCount);
             if (splits is not null)
             {
                 foreach ((int Offset, int Length) split in splits)
                 {
-                    count += EncodeToIdsWithCache(textSpanToEncode.Slice(split.Offset, split.Length), null, maxTokenCount - count, out int length, ref priorityQueue);
+                    count += EncodeToIdsWithCache(textSpanToEncode.Slice(split.Offset, split.Length), null, textMaxTokenCount - count, out int length, ref priorityQueue);
                     charsConsumed = split.Offset + length;
 
-                    if (length < split.Length || count >= maxTokenCount)
+                    if (length < split.Length || count >= textMaxTokenCount)
                     {
                         break;
                     }
@@ -676,7 +679,7 @@ namespace Microsoft.ML.Tokenizers
             }
             else
             {
-                count = EncodeToIdsWithCache(textSpanToEncode, null, maxTokenCount, out charsConsumed, ref priorityQueue);
+                count += EncodeToIdsWithCache(textSpanToEncode, null, textMaxTokenCount - count, out charsConsumed, ref priorityQueue);
             }
 
             if (EndOfSentenceToken is not null && count < maxTokenCount)
@@ -686,6 +689,9 @@ namespace Microsoft.ML.Tokenizers
 
             return count;
         }
+
+        // Keep room for the end of sentence token when the text has to be truncated, as BertTokenizer does for [SEP].
+        private int GetTextMaxTokenCount(int maxTokenCount) => EndOfSentenceToken is not null && maxTokenCount > 1 ? maxTokenCount - 1 : maxTokenCount;
 
         private int LastIndexOf(string? text, ReadOnlySpan<char> textSpan, int maxTokenCount, bool considerPreTokenization, bool considerNormalization, out string? normalizedText, out int tokenCount)
         {
