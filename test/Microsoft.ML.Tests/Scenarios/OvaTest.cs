@@ -148,5 +148,55 @@ namespace Microsoft.ML.Scenarios
             var metrics = mlContext.MulticlassClassification.Evaluate(predictions);
             Assert.True(metrics.MicroAccuracy > 0.83);
         }
+
+        [Fact]
+        public void OvaFitTrainsEachClassOnce()
+        {
+            var mlContext = new MLContext(seed: 1);
+            var reader = new TextLoader(mlContext, new TextLoader.Options()
+            {
+                Columns = new[]
+                        {
+                            new TextLoader.Column("Label", DataKind.Single, 0),
+                            new TextLoader.Column("Features", DataKind.Single, new [] { new TextLoader.Range(1, 4) }),
+                        }
+            });
+
+            var textData = reader.Load(GetDataPath("iris.txt"));
+            var data = mlContext.Data.Cache(mlContext.Transforms.Conversion.MapValueToKey("Label")
+                .Fit(textData).Transform(textData));
+
+            var countingTrainer = new CountingBinaryTrainer<LinearBinaryModelParameters>(
+                mlContext.BinaryClassification.Trainers.AveragedPerceptron());
+            var pipeline = mlContext.MulticlassClassification.Trainers.OneVersusAll(countingTrainer, useProbabilities: false);
+
+            pipeline.Fit(data);
+
+            // iris has three classes, so the binary trainer should be fit exactly three times.
+            Assert.Equal(3, countingTrainer.FitCount);
+        }
+
+        private sealed class CountingBinaryTrainer<TModel> : ITrainerEstimator<BinaryPredictionTransformer<TModel>, TModel>
+            where TModel : class
+        {
+            private readonly ITrainerEstimator<BinaryPredictionTransformer<TModel>, TModel> _inner;
+
+            public int FitCount { get; private set; }
+
+            public CountingBinaryTrainer(ITrainerEstimator<BinaryPredictionTransformer<TModel>, TModel> inner)
+            {
+                _inner = inner;
+            }
+
+            public TrainerInfo Info => _inner.Info;
+
+            public BinaryPredictionTransformer<TModel> Fit(IDataView input)
+            {
+                FitCount++;
+                return _inner.Fit(input);
+            }
+
+            public SchemaShape GetOutputSchema(SchemaShape inputSchema) => _inner.GetOutputSchema(inputSchema);
+        }
     }
 }

@@ -224,13 +224,11 @@ namespace Microsoft.ML.Trainers
                 {
                     ch.Info($"Training learner {i}");
 
+                    var transformer = TrainOne(ch, Trainer, td, i);
                     if (i == 0)
-                    {
-                        var transformer = TrainOne(ch, Trainer, td, i);
                         featureColumn = transformer.FeatureColumnName;
-                    }
 
-                    predictors[i] = TrainOne(ch, Trainer, td, i).Model;
+                    predictors[i] = transformer.Model;
                 }
             }
 
