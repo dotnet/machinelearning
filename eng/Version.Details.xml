@@ -7,34 +7,34 @@
     </Dependency>
   </ProductDependencies>
   <ToolsetDependencies>
-    <Dependency Name="Microsoft.DotNet.Arcade.Sdk" Version="11.0.0-beta.26577.4">
+    <Dependency Name="Microsoft.DotNet.Arcade.Sdk" Version="11.0.0-beta.26614.3">
       <Uri>https://github.com/dotnet/arcade</Uri>
-      <Sha>cbe6b2dfc62f4b98b04a87c4ec59ea823b7ca258</Sha>
+      <Sha>5f02d1df5ffe9b527b61d270f2c9fd2ad9da95d8</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.DotNet.Build.Tasks.Feed" Version="11.0.0-beta.26577.4">
+    <Dependency Name="Microsoft.DotNet.Build.Tasks.Feed" Version="11.0.0-beta.26614.3">
       <Uri>https://github.com/dotnet/arcade</Uri>
-      <Sha>cbe6b2dfc62f4b98b04a87c4ec59ea823b7ca258</Sha>
+      <Sha>5f02d1df5ffe9b527b61d270f2c9fd2ad9da95d8</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.DotNet.SignTool" Version="11.0.0-beta.26577.4">
+    <Dependency Name="Microsoft.DotNet.SignTool" Version="11.0.0-beta.26614.3">
       <Uri>https://github.com/dotnet/arcade</Uri>
-      <Sha>cbe6b2dfc62f4b98b04a87c4ec59ea823b7ca258</Sha>
+      <Sha>5f02d1df5ffe9b527b61d270f2c9fd2ad9da95d8</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.DotNet.Helix.Sdk" Version="11.0.0-beta.26577.4">
+    <Dependency Name="Microsoft.DotNet.Helix.Sdk" Version="11.0.0-beta.26614.3">
       <Uri>https://github.com/dotnet/arcade</Uri>
-      <Sha>cbe6b2dfc62f4b98b04a87c4ec59ea823b7ca258</Sha>
+      <Sha>5f02d1df5ffe9b527b61d270f2c9fd2ad9da95d8</Sha>
     </Dependency>
     <!-- Stay on package 8.0 until we stop testing for net6.0
     <Dependency Name="Microsoft.DotNet.RemoteExecutor" Version="9.0.0-beta.24212.4">
       <Uri>https://github.com/dotnet/arcade</Uri>
       <Sha>812d978c303174dc1aa305d7359e79053d7d4971</Sha>
     </Dependency> -->
-    <Dependency Name="Microsoft.DotNet.XUnitExtensions" Version="11.0.0-beta.26577.4">
+    <Dependency Name="Microsoft.DotNet.XUnitExtensions" Version="11.0.0-beta.26614.3">
       <Uri>https://github.com/dotnet/arcade</Uri>
-      <Sha>cbe6b2dfc62f4b98b04a87c4ec59ea823b7ca258</Sha>
+      <Sha>5f02d1df5ffe9b527b61d270f2c9fd2ad9da95d8</Sha>
     </Dependency>
-    <Dependency Name="Microsoft.DotNet.XliffTasks" Version="11.0.0-beta.26577.4">
+    <Dependency Name="Microsoft.DotNet.XliffTasks" Version="11.0.0-beta.26614.3">
       <Uri>https://github.com/dotnet/arcade</Uri>
-      <Sha>cbe6b2dfc62f4b98b04a87c4ec59ea823b7ca258</Sha>
+      <Sha>5f02d1df5ffe9b527b61d270f2c9fd2ad9da95d8</Sha>
     </Dependency>
   </ToolsetDependencies>
 </Dependencies>
