@@ -15,6 +15,7 @@ pr:
     - '**.md'
     - .github/*
     - docs/*
+    - 'eng/skill-evals/**'
     - LICENSE
     - THIRD-PARTY-NOTICES.TXT
 
@@ -31,6 +32,7 @@ trigger:
     - '**.md'
     - .github/*
     - docs/*
+    - 'eng/skill-evals/**'
     - LICENSE
     - THIRD-PARTY-NOTICES.TXT
 
