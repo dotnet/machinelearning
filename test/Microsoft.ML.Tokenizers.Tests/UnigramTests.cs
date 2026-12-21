@@ -108,6 +108,16 @@ namespace Microsoft.ML.Tokenizers.Tests
 
             yield return new object[]
             {
+                "   ", // spaces alone, which the normalizer removes
+                "",
+                "",
+                new int[0],
+                new string[0],
+                new Range[0]
+            };
+
+            yield return new object[]
+            {
                 "\u001f",  // string start with control character
                 "▁\u001f",
                 "",
@@ -849,6 +859,149 @@ namespace Microsoft.ML.Tokenizers.Tests
             SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
 
             Assert.Equal(2, tokenizer.CountTokens("a  b", addBeginningOfSentence: false, addEndOfSentence: false));
+        }
+
+        // The tokens of Hugging Face tokenizers 0.23.3 for the same tokenizer.json. A Replace that collapses runs of spaces, without a
+        // right-Strip (as in the tokenizer.json of XLM-RoBERTa models), keeps one space at the end of the text, which the Metaspace
+        // pre-tokenizer turns into a last "▁" token; a text of spaces alone gives that token only. A right-Strip removes it.
+        [Theory]
+        [InlineData(" ", "a ", new[] { "\u2581a", "\u2581" })]
+        [InlineData(" ", "a  ", new[] { "\u2581a", "\u2581" })]
+        [InlineData(" ", "a  b ", new[] { "\u2581a", "\u2581b", "\u2581" })]
+        [InlineData(" ", "  a", new[] { "\u2581a" })]
+        [InlineData(" ", " a b", new[] { "\u2581a", "\u2581b" })]
+        [InlineData(" ", "   ", new[] { "\u2581" })]
+        [InlineData("\u2581", "a ", new[] { "\u2581a", "\u2581" })]
+        [InlineData("\u2581", "a  b ", new[] { "\u2581a", "\u2581b", "\u2581" })]
+        [InlineData("\u2581", "   ", new[] { "\u2581" })]
+        public void CreateFromTokenizerJsonKeepsTheTrailingSpaceOfAReplaceWithoutStrip(string replaceContent, string text, string[] expectedTokens)
+        {
+            string json = $$"""
+                {
+                  "normalizer": {
+                    "type": "Sequence",
+                    "normalizers": [
+                      { "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": "{{replaceContent}}" }
+                    ]
+                  },
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WhitespaceDeductionVocab}}
+                  }
+                }
+                """;
+
+            Assert.Equal(expectedTokens, JsonUnigramTokens(json, text));
+        }
+
+        [Theory]
+        [InlineData("a ", new[] { "\u2581a" })]
+        [InlineData("a  b ", new[] { "\u2581a", "\u2581b" })]
+        [InlineData("   ", new string[0])]
+        public void CreateFromTokenizerJsonDropsTheTrailingSpaceWithStrip(string text, string[] expectedTokens)
+        {
+            string json = $$"""
+                {
+                  "normalizer": {
+                    "type": "Sequence",
+                    "normalizers": [
+                      { "type": "Strip", "strip_left": false, "strip_right": true },
+                      { "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": "\u2581" }
+                    ]
+                  },
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WhitespaceDeductionVocab}}
+                  }
+                }
+                """;
+
+            Assert.Equal(expectedTokens, JsonUnigramTokens(json, text));
+        }
+
+        // Normalizer.Normalize gives the normalized text of EncodeToTokens, with and without the space that a Replace without a
+        // right-Strip keeps at the end: a one-character text included, and spaces alone.
+        [Theory]
+        [InlineData(true, "a")]
+        [InlineData(true, "a ")]
+        [InlineData(true, " ")]
+        [InlineData(true, "a  b ")]
+        [InlineData(false, "a")]
+        [InlineData(false, "a ")]
+        [InlineData(false, " ")]
+        [InlineData(false, "a  b ")]
+        public void CreateFromTokenizerJsonNormalizeMatchesEncodeToTokens(bool strip, string text)
+        {
+            string normalizers = strip
+                ? """{ "type": "Strip", "strip_left": false, "strip_right": true }, { "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": "\u2581" }"""
+                : """{ "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": " " }""";
+            string json = $$"""
+                {
+                  "normalizer": { "type": "Sequence", "normalizers": [ {{normalizers}} ] },
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    {{WhitespaceDeductionVocab}}
+                  }
+                }
+                """;
+
+            using Stream stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
+            SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
+            tokenizer.EncodeToTokens(text, out string? normalizedText, addBeginningOfSentence: false, addEndOfSentence: false);
+
+            Assert.Equal(normalizedText ?? string.Empty, tokenizer.Normalizer!.Normalize(text));
+        }
+
+        // The ids of Hugging Face tokenizers 0.23.3 for the same tokenizer.json. <mask> has "lstrip" and takes the whitespace on its
+        // left; </s> doesn't, so the text before it keeps its last space as a "▁" token. The same with or without a Replace that
+        // collapses runs of spaces.
+        [Theory]
+        [InlineData(true, "a <mask>", new[] { 1, 7 })]
+        [InlineData(true, "a  <mask> b", new[] { 1, 7, 2 })]
+        [InlineData(true, "a </s> b", new[] { 1, 3, 6, 2 })]
+        [InlineData(true, "a<mask>", new[] { 1, 7 })]
+        [InlineData(true, "<mask> b", new[] { 7, 2 })]
+        [InlineData(true, "a </s>", new[] { 1, 3, 6 })]
+        [InlineData(true, "a <mask> ", new[] { 1, 7, 3 })]
+        [InlineData(false, "a <mask>", new[] { 1, 7 })]
+        [InlineData(false, "a  <mask>", new[] { 1, 7 })]
+        [InlineData(false, "a </s>", new[] { 1, 3, 6 })]
+        public void CreateFromTokenizerJsonLetsLeftStrippingTokensTakeTheSpaceBeforeThem(bool collapse, string text, int[] expectedIds)
+        {
+            string normalizer = collapse
+                ? """{ "type": "Sequence", "normalizers": [ { "type": "Replace", "pattern": { "Regex": " {2,}" }, "content": " " } ] }"""
+                : "null";
+            string json = $$"""
+                {
+                  "added_tokens": [
+                    { "id": 0, "content": "<unk>", "single_word": false, "lstrip": false, "rstrip": false, "normalized": false, "special": true },
+                    { "id": 6, "content": "</s>", "single_word": false, "lstrip": false, "rstrip": false, "normalized": false, "special": true },
+                    { "id": 7, "content": "<mask>", "single_word": false, "lstrip": true, "rstrip": false, "normalized": false, "special": true }
+                  ],
+                  "normalizer": {{normalizer}},
+                  "pre_tokenizer": { "type": "Metaspace", "replacement": "\u2581", "add_prefix_space": true },
+                  "model": {
+                    "type": "Unigram",
+                    "unk_id": 0,
+                    "vocab": [["<unk>", 0.0], ["\u2581a", -1.0], ["\u2581b", -1.0], ["\u2581", -3.0], ["a", -10.0], ["b", -10.0], ["</s>", 0.0], ["<mask>", 0.0]]
+                  }
+                }
+                """;
+
+            using Stream stream = new System.IO.MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
+            SentencePieceTokenizer tokenizer = SentencePieceTokenizer.CreateFromTokenizerJson(stream, addBeginningOfSentence: false, addEndOfSentence: false);
+
+            Assert.Equal(expectedIds, tokenizer.EncodeToIds(text, addBeginningOfSentence: false, addEndOfSentence: false));
+            Assert.Equal(expectedIds, tokenizer.EncodeToTokens(text, out _, addBeginningOfSentence: false, addEndOfSentence: false).Select(t => t.Id));
+            Assert.Equal(expectedIds.Length, tokenizer.CountTokens(text, addBeginningOfSentence: false, addEndOfSentence: false));
+            Assert.Equal(0, tokenizer.GetIndexByTokenCountFromEnd(text, addBeginningOfSentence: false, addEndOfSentence: false, maxTokenCount: expectedIds.Length, considerNormalization: true, out _, out int tokenCount));
+            Assert.Equal(expectedIds.Length, tokenCount);
         }
 
         [Fact]

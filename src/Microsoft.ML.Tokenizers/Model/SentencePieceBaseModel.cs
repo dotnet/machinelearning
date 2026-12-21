@@ -103,7 +103,27 @@ namespace Microsoft.ML.Tokenizers
                                 treatWhitespaceAsSuffix, specialTokens);
         }
 
-        internal Regex? SpecialTokensRegex { get; }
+        internal Regex? SpecialTokensRegex { get; private set; }
+
+        /// <summary>
+        /// Lets these special tokens take the whitespace on their left, as the "lstrip" of an added token of a tokenizer.json does:
+        /// the whitespace is matched with the token, so the text before the token doesn't keep it.
+        /// </summary>
+        internal void StripWhiteSpaceLeftOf(ISet<string> tokens)
+        {
+            if (SpecialTokens is not { Count: > 0 } specialTokens || tokens.Count == 0)
+            {
+                return;
+            }
+
+            SpecialTokensRegex = new Regex(
+                string.Join("|", specialTokens.Keys.Select(s => tokens.Contains(s) ? @"\s*" + Regex.Escape(s) : Regex.Escape(s))),
+                RegexOptions.Compiled);
+        }
+
+        // The special token of a match of SpecialTokensRegex, which starts with the whitespace that a left-stripping token takes.
+        internal bool TryGetSpecialToken(ReadOnlySpan<char> match, out int id) =>
+            InternalSpecialTokens!.TryGetValue(match, out id) || InternalSpecialTokens!.TryGetValue(match.TrimStart(), out id);
 
         internal Dictionary<StringSpanOrdinalKey, int>? InternalSpecialTokens { get; }
 
