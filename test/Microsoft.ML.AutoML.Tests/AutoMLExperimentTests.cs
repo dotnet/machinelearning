@@ -144,6 +144,42 @@ namespace Microsoft.ML.AutoML.Test
             await Assert.ThrowsAsync<TimeoutException>(() => experiment.RunAsync());
         }
 
+        [Fact]
+        public async Task AutoMLExperiment_continue_training_after_trial_is_canceled_for_memory_Async()
+        {
+            var context = new MLContext(1);
+            var experiment = context.Auto().CreateExperiment()
+                .SetMaxModelToExplore(2)
+                .SetTrialRunner(provider => new DummyTrialRunner(
+                    provider.GetRequiredService<AutoMLExperiment.AutoMLExperimentSettings>(), 0, provider.GetRequiredService<IChannel>()))
+                .SetTuner<RandomSearchTuner>()
+                .SetPerformanceMonitor(provider => new CancelFirstTrialPerformanceMonitor(
+                    provider.GetRequiredService<AutoMLExperiment.AutoMLExperimentSettings>(), provider.GetRequiredService<IChannel>()));
+
+            var result = await experiment.RunAsync();
+
+            Assert.Equal(1, result.TrialSettings.TrialId);
+        }
+
+        /// <summary>
+        /// Cancels the first trial the way <see cref="DefaultPerformanceMonitor"/> does when a trial exceeds the memory limit.
+        /// </summary>
+        private sealed class CancelFirstTrialPerformanceMonitor : DefaultPerformanceMonitor
+        {
+            public CancelFirstTrialPerformanceMonitor(AutoMLExperiment.AutoMLExperimentSettings settings, IChannel logger)
+                : base(settings, logger, 2000)
+            {
+            }
+
+            public override void OnPerformanceMetricsUpdatedHandler(TrialSettings settings, TrialPerformanceMetrics metrics, CancellationTokenSource trialCancellationTokenSource)
+            {
+                if (settings.TrialId == 0)
+                {
+                    trialCancellationTokenSource.Cancel();
+                }
+            }
+        }
+
         [LightGBMFact]
         public async Task AutoMLExperiment_lgbm_cancel_trial_when_ct_is_canceled_during_training_Async()
         {

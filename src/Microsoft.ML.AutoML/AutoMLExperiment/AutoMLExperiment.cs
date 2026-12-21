@@ -269,8 +269,6 @@ namespace Microsoft.ML.AutoML
 
                 var trialCancellationTokenSource = new CancellationTokenSource();
                 monitor?.ReportRunningTrial(trialSettings);
-                var stopTrialManager = new CancellationTokenStopTrainingManager(trialCancellationTokenSource.Token, null);
-                aggregateTrainingStopManager.AddTrainingStopManager(stopTrialManager);
                 void handler(object o, EventArgs e)
                 {
                     trialCancellationTokenSource.Cancel();
