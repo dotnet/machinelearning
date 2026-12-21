@@ -422,19 +422,20 @@ namespace Microsoft.ML.Trainers.FastTree
             float[] featureThresholdArray = new float[(numberOfLeaves - 1) * numberOfTrees];
             float[] leafValuesArray = new float[numberOfLeaves * numberOfTrees];
 
-            int oneDalModelSize = -1;
+            // Current OneDalNative no longer writes the serialized model, but older versions (shipped in the separate
+            // Microsoft.ML.OneDal package) still write through this pointer, so a buffer must still be supplied.
             int projectedOneDalModelSize = 96 * 1 * numberOfLeaves * numberOfTrees + 4096 * 16;
             byte[] oneDalModel = new byte[projectedOneDalModelSize];
 
             unsafe
             {
 #pragma warning disable MSML_SingleVariableDeclaration // Have only a single variable present per declaration
-                fixed (void* featuresPtr = &featuresArray[0], labelsPtr = &labelsArray[0],
-                    lteChildPtr = &lteChildArray[0], gtChildPtr = &gtChildArray[0], splitFeaturePtr = &splitFeatureArray[0],
-                    featureThresholdPtr = &featureThresholdArray[0], leafValuesPtr = &leafValuesArray[0], oneDalModelPtr = &oneDalModel[0])
+                fixed (void* featuresPtr = featuresArray, labelsPtr = labelsArray,
+                    lteChildPtr = lteChildArray, gtChildPtr = gtChildArray, splitFeaturePtr = splitFeatureArray,
+                    featureThresholdPtr = featureThresholdArray, leafValuesPtr = leafValuesArray, oneDalModelPtr = oneDalModel)
 #pragma warning restore MSML_SingleVariableDeclaration // Have only a single variable present per declaration
                 {
-                    oneDalModelSize = OneDal.DecisionForestRegressionCompute(featuresPtr, labelsPtr, n, featureCount,
+                    OneDal.DecisionForestRegressionCompute(featuresPtr, labelsPtr, n, featureCount,
                         numberOfThreads, (float)FastTreeTrainerOptions.FeatureFractionPerSplit, numberOfTrees,
                         numberOfLeaves, FastTreeTrainerOptions.MinimumExampleCountPerLeaf, FastTreeTrainerOptions.MaximumBinCountPerFeature,
                         lteChildPtr, gtChildPtr, splitFeaturePtr, featureThresholdPtr, leafValuesPtr, oneDalModelPtr

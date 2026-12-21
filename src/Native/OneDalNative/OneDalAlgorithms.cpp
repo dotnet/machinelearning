@@ -1,7 +1,14 @@
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable: 4996)
+#endif
 #include "daal.h"
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 #include "../Stdafx.h"
 
 using namespace std;
@@ -90,7 +97,7 @@ public:
         {
             _gtChild[_previousNodes[desc.level - 1]] = _currentNode;
         }
-        _splitFeature[_currentNode] = desc.featureIndex;
+        _splitFeature[_currentNode] = static_cast<int>(desc.featureIndex);
         _featureThreshold[_currentNode] = (FPType)desc.featureValue;
         _previousNodes[desc.level] = _currentNode;
         _previousLevel = desc.level;
@@ -149,7 +156,7 @@ public:
     FPType * _leafValues;
 
     size_t * _previousNodes;
-    size_t _currentNode;
+    int _currentNode;
     int _currentLeaf;
     size_t _previousLevel;
     bool _verbose;
@@ -214,10 +221,9 @@ int decisionForestRegressionComputeTemplate(
     decision_forest::regression::training::ResultPtr trainingResult = algorithm.getResult();
     decision_forest::regression::ModelPtr model = trainingResult->get(decision_forest::regression::training::model);
 
-    InputDataArchive dataArch;
-    trainingResult->serialize(dataArch);
-    int modelSize = dataArch.getSizeOfArchive();
-    dataArch.copyArchiveToArray(modelPtr, modelSize);
+    // modelPtr is retained for ABI compatibility but is intentionally not written: callers never consumed the
+    // serialized model, and its size depends on the feature count, so it could overflow the caller's estimated buffer.
+    (void)modelPtr;
 
     for (size_t i = 0; i < numberOfTrees; ++i)
     {
@@ -261,7 +267,7 @@ int decisionForestRegressionComputeTemplate(
         }
     }
 
-    return modelSize;
+    return 0;
 }
 
 EXPORT_API(int) decisionForestRegressionCompute(
@@ -347,7 +353,7 @@ public:
         {
             _gtChild[_previousNodes[desc.level - 1]] = _currentNode;
         }
-        _splitFeature[_currentNode] = desc.featureIndex;
+        _splitFeature[_currentNode] = static_cast<int>(desc.featureIndex);
         _featureThreshold[_currentNode] = (FPType)desc.featureValue;
         _previousNodes[desc.level] = _currentNode;
         _previousLevel = desc.level;
@@ -405,7 +411,7 @@ public:
     FPType * _leafValues;
 
     size_t * _previousNodes;
-    size_t _currentNode;
+    int _currentNode;
     int _currentLeaf;
     size_t _previousLevel;
     bool _verbose;
@@ -470,10 +476,9 @@ int decisionForestClassificationComputeTemplate(
     decision_forest::classification::training::ResultPtr trainingResult = algorithm.getResult();
     decision_forest::classification::ModelPtr model = trainingResult->get(classifier::training::model);
 
-    InputDataArchive dataArch;
-    trainingResult->serialize(dataArch);
-    int modelSize = dataArch.getSizeOfArchive();
-    dataArch.copyArchiveToArray(modelPtr, modelSize);
+    // modelPtr is retained for ABI compatibility but is intentionally not written: callers never consumed the
+    // serialized model, and its size depends on the feature count, so it could overflow the caller's estimated buffer.
+    (void)modelPtr;
 
     for (size_t i = 0; i < numberOfTrees; ++i)
     {
@@ -517,7 +522,7 @@ int decisionForestClassificationComputeTemplate(
         }
     }
 
-    return modelSize;
+    return 0;
 }
 
 EXPORT_API(int) decisionForestClassificationCompute(
