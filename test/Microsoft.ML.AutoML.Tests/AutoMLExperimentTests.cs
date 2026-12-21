@@ -380,6 +380,30 @@ namespace Microsoft.ML.AutoML.Test
             }
         }
 
+        [Fact]
+        public async Task AutoMLExperiment_does_not_log_cancellation_after_experiment_finishes_Async()
+        {
+            var context = new MLContext(1);
+            using var cts = new CancellationTokenSource();
+            var experiment = context.Auto().CreateExperiment()
+                .SetTrainingTimeInSeconds(1)
+                .SetMaxModelToExplore(1)
+                .SetRegressionMetric(RegressionMetric.RSquared)
+                .SetTrialRunner(provider => new FixedMetricTrialRunner(provider.GetRequiredService<IMetricManager>()))
+                .SetTuner<RandomSearchTuner>();
+
+            await experiment.RunAsync(cts.Token);
+
+            // neither the training time running out nor the token being canceled after the experiment finished should log anything,
+            // because a test's output helper throws when it's written to after the test completes.
+            var logged = false;
+            context.Log += (o, e) => logged = true;
+            cts.Cancel();
+            await Task.Delay(TimeSpan.FromSeconds(2));
+
+            Assert.False(logged);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

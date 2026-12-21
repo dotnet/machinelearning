@@ -21,17 +21,18 @@ namespace Microsoft.ML.AutoML
         public event EventHandler OnStopTraining;
     }
 
-    internal class CancellationTokenStopTrainingManager : IStopTrainingManager
+    internal class CancellationTokenStopTrainingManager : IStopTrainingManager, IDisposable
     {
         private readonly CancellationToken _token;
         private readonly IChannel? _channel;
+        private readonly CancellationTokenRegistration _registration;
         public event EventHandler? OnStopTraining;
 
         public CancellationTokenStopTrainingManager(CancellationToken ct, IChannel? channel)
         {
             _token = ct;
             _channel = channel;
-            ct.Register(() =>
+            _registration = ct.Register(() =>
             {
                 _channel?.Info("cancel training because cancellation token is invoked...");
                 OnStopTraining?.Invoke(this, EventArgs.Empty);
@@ -52,9 +53,15 @@ namespace Microsoft.ML.AutoML
         {
             return;
         }
+
+        public void Dispose()
+        {
+            // also waits for a running callback, so nothing is logged once this returns.
+            _registration.Dispose();
+        }
     }
 
-    internal class TimeoutTrainingStopManager : IStopTrainingManager
+    internal class TimeoutTrainingStopManager : IStopTrainingManager, IDisposable
     {
         private readonly CancellationTokenStopTrainingManager _cancellationTokenTrainingStopManager;
         private readonly CancellationTokenSource _cts;
@@ -80,6 +87,12 @@ namespace Microsoft.ML.AutoML
         public void Update(TrialResult result)
         {
             return;
+        }
+
+        public void Dispose()
+        {
+            _cancellationTokenTrainingStopManager.Dispose();
+            _cts.Dispose();
         }
     }
 
@@ -112,7 +125,7 @@ namespace Microsoft.ML.AutoML
     /// <summary>
     /// stop training when any of child training stop manager is stopped.
     /// </summary>
-    internal class AggregateTrainingStopManager : IStopTrainingManager
+    internal class AggregateTrainingStopManager : IStopTrainingManager, IDisposable
     {
         private readonly List<IStopTrainingManager> _managers;
 
@@ -160,6 +173,14 @@ namespace Microsoft.ML.AutoML
             foreach (var manager in _managers)
             {
                 manager.Update(result);
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach (var manager in _managers.OfType<IDisposable>())
+            {
+                manager.Dispose();
             }
         }
     }
