@@ -76,9 +76,16 @@ namespace Microsoft.ML.Trainers
         private protected TrainerInputBaseWithWeight() { }
 
         /// <summary>
-        /// Column to use for example weight.
+        /// The name of the column containing a weight for each training example, or <see langword="null"/>
+        /// to give all examples equal weight.
         /// The default value is <see langword="null"/>.
         /// </summary>
+        /// <remarks>
+        /// The column must contain a single <see cref="System.Single"/> value per row.
+        /// Weights control the relative influence of training examples, not individual features,
+        /// and do not specify initial model coefficients. How weights affect training depends on the trainer.
+        /// If no weight column is specified, each example has a weight of 1.
+        /// </remarks>
         [Argument(ArgumentType.AtMostOnce, HelpText = "Column to use for example weight", ShortName = "weight", SortOrder = 4, Visibility = ArgumentAttribute.VisibilityType.EntryPointsOnly)]
         public string ExampleWeightColumnName = null;
     }
