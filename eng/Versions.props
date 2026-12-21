@@ -105,6 +105,6 @@
     <SystemMemoryVersion>4.6.3</SystemMemoryVersion>
     <SystemRuntimeCompilerServicesUnsafeVersion>6.1.2</SystemRuntimeCompilerServicesUnsafeVersion>
     <!-- Test dependencies -->
-    <SystemDataSqlClientVersion>4.9.0</SystemDataSqlClientVersion>
+    <SystemDataSqlClientVersion>4.9.1</SystemDataSqlClientVersion>
   </PropertyGroup>
 </Project>
