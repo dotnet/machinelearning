@@ -327,6 +327,179 @@ END";
                 datetime => Assert.Equal(new DateTime(2018, 1, 1, 0, 0, 0), datetime));
         }
 
+        [X86X64FactAttribute("The SQLite un-managed code, SQLite.interop, only supports x86/x64 architectures.")]
+        public void SaveToDatabaseSelectedColumns()
+        {
+            var mlContext = new MLContext(seed: 1);
+            var rows = new[]
+            {
+                new PredictionRow { Score = 0.5f, Name = "alpha", Count = 1 },
+                new PredictionRow { Score = 1.5f, Name = "beta", Count = 2 },
+                new PredictionRow { Score = 2.5f, Name = "gamma", Count = 3 },
+            };
+            var data = mlContext.Data.LoadFromEnumerable(rows);
+
+            using (var connection = new SQLiteConnection("Data Source=:memory:"))
+            {
+                connection.Open();
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "CREATE TABLE Predictions (Score REAL, Name TEXT)";
+                    command.ExecuteNonQuery();
+                }
+
+                // Only Score and Name are saved; Count is left out. Batch size 2 with 3 rows
+                // exercises both a full batch and the partial final batch.
+                long written = mlContext.Data.SaveToDatabase(data, connection, "Predictions",
+                    new[] { "Score", "Name" }, batchSize: 2);
+                Assert.Equal(3, written);
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "SELECT Score, Name FROM Predictions ORDER BY Score";
+                    using (var reader = command.ExecuteReader())
+                    {
+                        Assert.True(reader.Read());
+                        Assert.Equal(0.5, reader.GetDouble(0), 6);
+                        Assert.Equal("alpha", reader.GetString(1));
+                        Assert.True(reader.Read());
+                        Assert.Equal(1.5, reader.GetDouble(0), 6);
+                        Assert.Equal("beta", reader.GetString(1));
+                        Assert.True(reader.Read());
+                        Assert.Equal(2.5, reader.GetDouble(0), 6);
+                        Assert.Equal("gamma", reader.GetString(1));
+                        Assert.False(reader.Read());
+                    }
+                }
+            }
+        }
+
+        [X86X64FactAttribute("The SQLite un-managed code, SQLite.interop, only supports x86/x64 architectures.")]
+        public void SaveToDatabaseExpandsVectorColumn()
+        {
+            var mlContext = new MLContext(seed: 1);
+            var rows = new[]
+            {
+                new VectorRow { Vector = new float[] { 1f, 2f } },
+                new VectorRow { Vector = new float[] { 3f, 4f } },
+            };
+            var data = mlContext.Data.LoadFromEnumerable(rows);
+
+            using (var connection = new SQLiteConnection("Data Source=:memory:"))
+            {
+                connection.Open();
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "CREATE TABLE Vectors (Vector_0 REAL, Vector_1 REAL)";
+                    command.ExecuteNonQuery();
+                }
+
+                long written = mlContext.Data.SaveToDatabase(data, connection, "Vectors", new[] { "Vector" });
+                Assert.Equal(2, written);
+
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "SELECT Vector_0, Vector_1 FROM Vectors ORDER BY Vector_0";
+                    using (var reader = command.ExecuteReader())
+                    {
+                        Assert.True(reader.Read());
+                        Assert.Equal(1.0, reader.GetDouble(0), 6);
+                        Assert.Equal(2.0, reader.GetDouble(1), 6);
+                        Assert.True(reader.Read());
+                        Assert.Equal(3.0, reader.GetDouble(0), 6);
+                        Assert.Equal(4.0, reader.GetDouble(1), 6);
+                        Assert.False(reader.Read());
+                    }
+                }
+            }
+        }
+
+        [X86X64FactAttribute("The SQLite un-managed code, SQLite.interop, only supports x86/x64 architectures.")]
+        public void SaveToDatabaseWithProviderFactory()
+        {
+            var mlContext = new MLContext(seed: 1);
+            var rows = new[] { new PredictionRow { Score = 0.25f, Name = "only", Count = 7 } };
+            var data = mlContext.Data.LoadFromEnumerable(rows);
+
+            string dbPath = Path.Combine(Path.GetTempPath(), "mlnet_savetodb_" + Guid.NewGuid().ToString("N") + ".sqlite");
+            string connectionString = $"Data Source={dbPath}";
+            try
+            {
+                using (var connection = SQLiteFactory.Instance.CreateConnection())
+                {
+                    connection.ConnectionString = connectionString;
+                    connection.Open();
+                    using (var command = connection.CreateCommand())
+                    {
+                        command.CommandText = "CREATE TABLE Predictions (Score REAL, Name TEXT, Count INTEGER)";
+                        command.ExecuteNonQuery();
+                    }
+                }
+
+                // No column list: all non-hidden columns are saved.
+                long written = mlContext.Data.SaveToDatabase(data, SQLiteFactory.Instance, connectionString, "Predictions");
+                Assert.Equal(1, written);
+
+                using (var connection = SQLiteFactory.Instance.CreateConnection())
+                {
+                    connection.ConnectionString = connectionString;
+                    connection.Open();
+                    using (var command = connection.CreateCommand())
+                    {
+                        command.CommandText = "SELECT Score, Name, Count FROM Predictions";
+                        using (var reader = command.ExecuteReader())
+                        {
+                            Assert.True(reader.Read());
+                            Assert.Equal(0.25, reader.GetDouble(0), 6);
+                            Assert.Equal("only", reader.GetString(1));
+                            Assert.Equal(7, reader.GetInt32(2));
+                            Assert.False(reader.Read());
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                if (File.Exists(dbPath))
+                    File.Delete(dbPath);
+            }
+        }
+
+        [X86X64FactAttribute("The SQLite un-managed code, SQLite.interop, only supports x86/x64 architectures.")]
+        public void SaveToDatabaseUnknownColumnThrows()
+        {
+            var mlContext = new MLContext(seed: 1);
+            var data = mlContext.Data.LoadFromEnumerable(new[] { new PredictionRow { Score = 1f, Name = "a", Count = 1 } });
+
+            using (var connection = new SQLiteConnection("Data Source=:memory:"))
+            {
+                connection.Open();
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "CREATE TABLE Predictions (Score REAL)";
+                    command.ExecuteNonQuery();
+                }
+
+                Assert.ThrowsAny<Exception>(() =>
+                    mlContext.Data.SaveToDatabase(data, connection, "Predictions", new[] { "NoSuchColumn" }));
+                Assert.ThrowsAny<Exception>(() =>
+                    mlContext.Data.SaveToDatabase(data, connection, "Predictions", new[] { "Score", "Score" }));
+            }
+        }
+
+        public class PredictionRow
+        {
+            public float Score;
+            public string Name;
+            public int Count;
+        }
+
+        public class VectorRow
+        {
+            [VectorType(2)]
+            public float[] Vector;
+        }
+
         /// <summary>
         /// Non-Windows builds do not support SqlClientFactory/MSSQL databases. Hence, an equivalent
         /// SQLite database is used on Linux and MacOS builds.

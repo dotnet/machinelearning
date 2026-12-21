@@ -228,8 +228,27 @@ namespace Microsoft.ML.AutoML.Test
             if (File.Exists(Path.Combine(destFolder, flag)))
                 return;
 
-            ZipFile.ExtractToDirectory(gzArchiveName, destFolder);
-            File.Create(Path.Combine(destFolder, flag));
+            // ExtractToDirectory's overwriteFiles overload is unavailable on net48
+            // (CS1739 in the Windows_x64_NetFx48 CI jobs), so extract entry by entry
+            // with overwrite, which is supported on every target framework. This also
+            // allows a retry after a partial/interrupted extraction (no flag file yet).
+            using (var archive = ZipFile.OpenRead(gzArchiveName))
+            {
+                foreach (var entry in archive.Entries)
+                {
+                    var destinationPath = Path.Combine(destFolder, entry.FullName);
+                    if (string.IsNullOrEmpty(entry.Name))
+                    {
+                        Directory.CreateDirectory(destinationPath);
+                    }
+                    else
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(destinationPath));
+                        entry.ExtractToFile(destinationPath, overwrite: true);
+                    }
+                }
+            }
+            using (File.Create(Path.Combine(destFolder, flag))) { }
         }
 
         public static string GetAbsolutePath(string relativePath) =>
