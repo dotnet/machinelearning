@@ -270,7 +270,8 @@ namespace Microsoft.ML
         /// <param name="catalog">The <see cref="DataOperationsCatalog"/> catalog.</param>
         /// <param name="data">The data view to save.</param>
         /// <param name="stream">The stream to write to.</param>
-        /// <param name="separatorChar">The column separator.</param>
+        /// <param name="separatorChar">The column separator. Supported values are space, tab (the default),
+        /// comma, semicolon, and vertical bar (<c>|</c>).</param>
         /// <param name="headerRow">Whether to write the header row.</param>
         /// <param name="schema">Whether to write the header comment with the schema.</param>
         /// <param name="keepHidden">Whether to keep hidden columns in the dataset.</param>
