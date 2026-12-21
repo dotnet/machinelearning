@@ -401,7 +401,7 @@ namespace Microsoft.ML.Tokenizers
             }
             else
             {
-                EncodeToIds(textSpanToEncode, ids, out charsConsumed);
+                EncodeToIds(textSpanToEncode, ids, out charsConsumed, maxTokenCount);
             }
 
             return new EncodeResults<int> { NormalizedText = normalizedText, Tokens = ids, CharsConsumed = charsConsumed };
@@ -415,7 +415,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="charsConsumed">The length of the text that encompasses the maximum encoded tokens.</param>
         /// <param name="maxTokenCount">The maximum number of tokens to encode.</param>
         /// <returns>The number of tokens that the input text will be encoded to.</returns>
-        private int EncodeToIds(ReadOnlySpan<char> text, IList<int> accumulatedIds, out int charsConsumed, int maxTokenCount = int.MaxValue)
+        private int EncodeToIds(ReadOnlySpan<char> text, IList<int>? accumulatedIds, out int charsConsumed, int maxTokenCount = int.MaxValue)
         {
             Debug.Assert(maxTokenCount > 0);
 
@@ -427,13 +427,13 @@ namespace Microsoft.ML.Tokenizers
 
             if (_cache.TryGetValue(text, out (int Id, int TokenIndex, int TokenLength)[] value))
             {
-                return EncodeToIdsResult(value, accumulatedIds, maxTokenCount, text.Length, out charsConsumed);
+                return EncodeToIdsResult(value, accumulatedIds, maxTokenCount, text, out charsConsumed);
             }
 
             if (_vocab.TryGetValue(text, out (int Id, string Token) mappedId))
             {
                 charsConsumed = text.Length;
-                accumulatedIds.Add(mappedId.Id);
+                accumulatedIds?.Add(mappedId.Id);
                 return 1;
             }
 
@@ -458,10 +458,10 @@ namespace Microsoft.ML.Tokenizers
                 _cache.Add(textAsString, encodedTokens);
             }
 
-            return EncodeToIdsResult(encodedTokens, accumulatedIds, maxTokenCount, text.Length, out charsConsumed);
+            return EncodeToIdsResult(encodedTokens, accumulatedIds, maxTokenCount, text, out charsConsumed);
         }
 
-        private int EncodeToIdsResult((int Id, int TokenIndex, int TokenLength)[] tokens, IList<int>? accumulatedIds, int maxTokens, int fullTextLength, out int charsConsumed)
+        private int EncodeToIdsResult((int Id, int TokenIndex, int TokenLength)[] tokens, IList<int>? accumulatedIds, int maxTokens, ReadOnlySpan<char> text, out int charsConsumed)
         {
             charsConsumed = 0;
 
@@ -475,44 +475,43 @@ namespace Microsoft.ML.Tokenizers
                     }
                 }
 
-                charsConsumed = fullTextLength;
+                charsConsumed = text.Length;
                 return tokens.Length;
             }
 
-            int tokenCount;
-            for (tokenCount = 0; tokenCount < maxTokens; tokenCount++)
+            // Token lengths are extended to include whole UTF-16 code points, so the end of the
+            // maxTokens-th token can include bytes that belong to a later token. Such a prefix can
+            // require more than maxTokens tokens when encoded on its own. Back off until the prefix
+            // fits the budget, then encode that prefix so the returned ids exactly represent it.
+            charsConsumed = tokens[maxTokens - 1].TokenIndex + tokens[maxTokens - 1].TokenLength;
+            int initialIdsCount = accumulatedIds?.Count ?? 0;
+            int tokenCount = 0;
+            while (charsConsumed > 0)
             {
-                int overlapIndex = tokens[tokenCount].TokenIndex + tokens[tokenCount].TokenLength;
-                // maxTokens is less than tokens.Count, so it is safe to index maxTokens.
-                if (tokens[tokenCount + 1].TokenIndex < overlapIndex)
+                tokenCount = EncodeToIds(text.Slice(0, charsConsumed), accumulatedIds, out _, int.MaxValue);
+                if (tokenCount <= maxTokens)
                 {
-                    // Ensure we'll not break the text in the middle of a code-point
-                    int j = tokenCount + 2;
-                    while (j < tokens.Length && tokens[j].TokenIndex < overlapIndex)
-                    {
-                        j++;
-                    }
+                    break;
+                }
 
-                    if (j <= maxTokens)
-                    {
-                        // append encountered tokens to the accumulatedIds
-                        for (int k = tokenCount; k < j; k++)
-                        {
-                            accumulatedIds?.Add(tokens[k].Id);
-                        }
-                        tokenCount = j - 1;
-                        charsConsumed = tokens[tokenCount].TokenIndex + tokens[tokenCount].TokenLength;
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
-                else
+                if (accumulatedIds is not null)
                 {
-                    accumulatedIds?.Add(tokens[tokenCount].Id);
-                    charsConsumed = tokens[tokenCount].TokenIndex + tokens[tokenCount].TokenLength;
+                    while (accumulatedIds.Count > initialIdsCount)
+                    {
+                        accumulatedIds.RemoveAt(accumulatedIds.Count - 1);
+                    }
                 }
+
+                charsConsumed--;
+                while (charsConsumed > 0 && char.IsLowSurrogate(text[charsConsumed]))
+                {
+                    charsConsumed--;
+                }
+            }
+
+            if (charsConsumed == 0)
+            {
+                tokenCount = 0;
             }
 
             return tokenCount;
@@ -593,7 +592,7 @@ namespace Microsoft.ML.Tokenizers
 
             if (_cache.TryGetValue(text, out (int Id, int TokenIndex, int TokenLength)[] value))
             {
-                return EncodeToIdsResult(value, accumulatedIds: null, maxTokens, text.Length, out charsConsumed);
+                return EncodeToIdsResult(value, accumulatedIds: null, maxTokens, text, out charsConsumed);
             }
 
             if (_vocab.TryGetValue(text, out _))
@@ -623,7 +622,7 @@ namespace Microsoft.ML.Tokenizers
                 _cache.Add(textAsString, encodedTokens);
             }
 
-            return EncodeToIdsResult(encodedTokens, accumulatedIds: null, maxTokens, text.Length, out charsConsumed);
+            return EncodeToIdsResult(encodedTokens, accumulatedIds: null, maxTokens, text, out charsConsumed);
         }
 
 
