@@ -126,7 +126,7 @@ namespace Microsoft.ML.Tokenizers
         {
             return new EncodeResults<EncodedToken>
             {
-                Tokens = _model.EncodeToTokens(text, textSpan, out string? normalizedText, AddBeginningOfSentence, AddEndOfSentence, settings.ConsiderNormalization),
+                Tokens = _model.EncodeToTokens(text, textSpan, out string? normalizedText, AddBeginningOfSentence, AddEndOfSentence, settings.ConsiderPreTokenization, settings.ConsiderNormalization),
                 NormalizedText = normalizedText,
                 CharsConsumed = normalizedText?.Length ?? text?.Length ?? textSpan.Length
             };
@@ -143,7 +143,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="considerNormalization">Indicate whether to consider normalization before tokenization.</param>
         /// <returns>The tokenization result includes a list of <see cref="EncodedToken" />s with string value of the token, id, and offset.</returns>
         public IReadOnlyList<EncodedToken> EncodeToTokens(string text, out string? normalizedText, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization = true, bool considerNormalization = true)
-            => _model.EncodeToTokens(text, Span<char>.Empty, out normalizedText, addBeginningOfSentence, addEndOfSentence, considerNormalization);
+            => _model.EncodeToTokens(text, Span<char>.Empty, out normalizedText, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization);
 
         /// <summary>
         /// Encodes input text a list of <see cref="EncodedToken" />s with string value of the token, id, and offset.
@@ -156,7 +156,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="considerNormalization">Indicate whether to consider normalization before tokenization.</param>
         /// <returns>The tokenization result includes a list of <see cref="EncodedToken" />s with string value of the token, id, and offset.</returns>
         public IReadOnlyList<EncodedToken> EncodeToTokens(ReadOnlySpan<char> text, out string? normalizedText, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization = true, bool considerNormalization = true)
-            => _model.EncodeToTokens(null, text, out normalizedText, addBeginningOfSentence, addEndOfSentence, considerNormalization);
+            => _model.EncodeToTokens(null, text, out normalizedText, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization);
 
 
         /// <summary>
@@ -170,7 +170,7 @@ namespace Microsoft.ML.Tokenizers
         {
             return new EncodeResults<int>
             {
-                Tokens = _model.EncodeToIds(text, textSpan, AddBeginningOfSentence, AddEndOfSentence, settings.ConsiderNormalization, out string? normalizedText, out int charsConsumed, settings.MaxTokenCount),
+                Tokens = _model.EncodeToIds(text, textSpan, AddBeginningOfSentence, AddEndOfSentence, settings.ConsiderPreTokenization, settings.ConsiderNormalization, out string? normalizedText, out int charsConsumed, settings.MaxTokenCount),
                 NormalizedText = normalizedText,
                 CharsConsumed = charsConsumed
             };
@@ -186,7 +186,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="considerNormalization">Indicate whether to consider normalization before tokenization.</param>
         /// <returns>The list of encoded Ids.</returns>
         public IReadOnlyList<int> EncodeToIds(string text, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization = true, bool considerNormalization = true)
-            => _model.EncodeToIds(text, Span<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerNormalization, out _, out _);
+            => _model.EncodeToIds(text, Span<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out _, out _);
 
         /// <summary>
         /// Encodes input text to token Ids.
@@ -198,7 +198,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="considerNormalization">Indicate whether to consider normalization before tokenization.</param>
         /// <returns>The list of encoded Ids.</returns>
         public IReadOnlyList<int> EncodeToIds(ReadOnlySpan<char> text, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization = true, bool considerNormalization = true)
-            => _model.EncodeToIds(null, text, addBeginningOfSentence, addEndOfSentence, considerNormalization, out _, out _);
+            => _model.EncodeToIds(null, text, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out _, out _);
 
         /// <summary>
         /// Encodes input text to token Ids up to maximum number of tokens.
@@ -213,7 +213,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="considerNormalization">Indicate whether to consider normalization before tokenization.</param>
         /// <returns>The list of encoded Ids.</returns>
         public IReadOnlyList<int> EncodeToIds(string text, bool addBeginningOfSentence, bool addEndOfSentence, int maxTokenCount, out string? normalizedText, out int charsConsumed, bool considerPreTokenization = true, bool considerNormalization = true)
-            => _model.EncodeToIds(text, Span<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerNormalization, out normalizedText, out charsConsumed, maxTokenCount);
+            => _model.EncodeToIds(text, Span<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out normalizedText, out charsConsumed, maxTokenCount);
 
         /// <summary>
         /// Encodes input text to token Ids up to maximum number of tokens.
@@ -228,7 +228,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="considerNormalization">Indicate whether to consider normalization before tokenization.</param>
         /// <returns>The list of encoded Ids.</returns>
         public IReadOnlyList<int> EncodeToIds(ReadOnlySpan<char> text, bool addBeginningOfSentence, bool addEndOfSentence, int maxTokenCount, out string? normalizedText, out int charsConsumed, bool considerPreTokenization = true, bool considerNormalization = true)
-            => _model.EncodeToIds(null, text, addBeginningOfSentence, addEndOfSentence, considerNormalization, out normalizedText, out charsConsumed, maxTokenCount);
+            => _model.EncodeToIds(null, text, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out normalizedText, out charsConsumed, maxTokenCount);
 
         /// <summary>
         /// Get the number of tokens that the input text will be encoded to.
@@ -238,7 +238,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="settings">The settings used to encode the text.</param>
         /// <returns>The number of token Ids that the input text will be encoded to.</returns>
         protected override int CountTokens(string? text, ReadOnlySpan<char> textSpan, EncodeSettings settings)
-            => _model.CountTokens(text, textSpan, AddBeginningOfSentence, AddEndOfSentence, settings.ConsiderNormalization, out _, out _, settings.MaxTokenCount);
+            => _model.CountTokens(text, textSpan, AddBeginningOfSentence, AddEndOfSentence, settings.ConsiderPreTokenization, settings.ConsiderNormalization, out _, out _, settings.MaxTokenCount);
 
         /// <summary>
         /// Get the number of tokens that the input text will be encoded to.
@@ -250,7 +250,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="considerNormalization">Indicate whether to consider normalization before tokenization.</param>
         /// <returns>The number of token Ids that the input text will be encoded to.</returns>
         public int CountTokens(string text, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization = true, bool considerNormalization = true)
-            => _model.CountTokens(text, ReadOnlySpan<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerNormalization, out _, out _, int.MaxValue);
+            => _model.CountTokens(text, ReadOnlySpan<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out _, out _, int.MaxValue);
 
         /// <summary>
         /// Get the number of tokens that the input text will be encoded to.
@@ -262,7 +262,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="considerNormalization">Indicate whether to consider normalization before tokenization.</param>
         /// <returns>The number of token Ids that the input text will be encoded to.</returns>
         public int CountTokens(ReadOnlySpan<char> text, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization = true, bool considerNormalization = true)
-            => _model.CountTokens(null, text, addBeginningOfSentence, addEndOfSentence, considerNormalization, out _, out _, int.MaxValue);
+            => _model.CountTokens(null, text, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out _, out _, int.MaxValue);
 
         /// <summary>
         /// Get the number of tokens that the input text will be encoded to.
@@ -277,7 +277,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="maxTokenCount">The maximum number of tokens to encode.</param>
         /// <returns>The number of tokens that the input text will be encoded to.</returns>
         public int CountTokens(string text, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization, bool considerNormalization, out string? normalizedText, out int charsConsumed, int maxTokenCount = int.MaxValue)
-            => _model.CountTokens(text, ReadOnlySpan<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerNormalization, out normalizedText, out charsConsumed, maxTokenCount);
+            => _model.CountTokens(text, ReadOnlySpan<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out normalizedText, out charsConsumed, maxTokenCount);
 
         /// <summary>
         /// Get the number of tokens that the input text will be encoded to.
@@ -292,7 +292,7 @@ namespace Microsoft.ML.Tokenizers
         /// <param name="maxTokenCount">The maximum number of tokens to encode.</param>
         /// <returns>The number of tokens that the input text will be encoded to.</returns>
         public int CountTokens(ReadOnlySpan<char> text, bool addBeginningOfSentence, bool addEndOfSentence, bool considerPreTokenization, bool considerNormalization, out string? normalizedText, out int charsConsumed, int maxTokenCount = int.MaxValue)
-            => _model.CountTokens(null, text, addBeginningOfSentence, addEndOfSentence, considerNormalization, out normalizedText, out charsConsumed, maxTokenCount);
+            => _model.CountTokens(null, text, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out normalizedText, out charsConsumed, maxTokenCount);
 
         /// <summary>
         /// Find the index of the maximum encoding capacity without surpassing the token limit.
@@ -314,10 +314,10 @@ namespace Microsoft.ML.Tokenizers
         {
             if (fromEnd)
             {
-                return _model.GetIndexByTokenCountFromEnd(text, textSpan, AddBeginningOfSentence, AddEndOfSentence, settings.MaxTokenCount, settings.ConsiderNormalization, out normalizedText, out tokenCount);
+                return _model.GetIndexByTokenCountFromEnd(text, textSpan, AddBeginningOfSentence, AddEndOfSentence, settings.MaxTokenCount, settings.ConsiderPreTokenization, settings.ConsiderNormalization, out normalizedText, out tokenCount);
             }
 
-            tokenCount = _model.CountTokens(text, textSpan, AddBeginningOfSentence, AddEndOfSentence, settings.ConsiderNormalization, out normalizedText, out int charsConsumed, settings.MaxTokenCount);
+            tokenCount = _model.CountTokens(text, textSpan, AddBeginningOfSentence, AddEndOfSentence, settings.ConsiderPreTokenization, settings.ConsiderNormalization, out normalizedText, out int charsConsumed, settings.MaxTokenCount);
             return charsConsumed;
         }
 
@@ -339,7 +339,7 @@ namespace Microsoft.ML.Tokenizers
         /// </returns>
         public int GetIndexByTokenCount(string text, bool addBeginningOfSentence, bool addEndOfSentence, int maxTokenCount, out string? normalizedText, out int tokenCount, bool considerPreTokenization = true, bool considerNormalization = true)
         {
-            tokenCount = _model.CountTokens(text, ReadOnlySpan<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerNormalization, out normalizedText, out int charsConsumed, maxTokenCount);
+            tokenCount = _model.CountTokens(text, ReadOnlySpan<char>.Empty, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out normalizedText, out int charsConsumed, maxTokenCount);
             return charsConsumed;
         }
 
@@ -361,7 +361,7 @@ namespace Microsoft.ML.Tokenizers
         /// </returns>
         public int GetIndexByTokenCount(ReadOnlySpan<char> text, bool addBeginningOfSentence, bool addEndOfSentence, int maxTokenCount, out string? normalizedText, out int tokenCount, bool considerPreTokenization = true, bool considerNormalization = true)
         {
-            tokenCount = _model.CountTokens(null, text, addBeginningOfSentence, addEndOfSentence, considerNormalization, out normalizedText, out int charsConsumed, maxTokenCount);
+            tokenCount = _model.CountTokens(null, text, addBeginningOfSentence, addEndOfSentence, considerPreTokenization, considerNormalization, out normalizedText, out int charsConsumed, maxTokenCount);
             return charsConsumed;
         }
 
@@ -380,7 +380,7 @@ namespace Microsoft.ML.Tokenizers
         /// It represents the index at the first character to be included. In cases where no tokens fit, the result will be length of the <paramref name="normalizedText"/>; conversely, if all tokens fit, the result will be 0.
         /// </returns>
         public int GetIndexByTokenCountFromEnd(string text, bool addBeginningOfSentence, bool addEndOfSentence, int maxTokenCount, bool considerNormalization, out string? normalizedText, out int tokenCount)
-            => _model.GetIndexByTokenCountFromEnd(text, ReadOnlySpan<char>.Empty, addBeginningOfSentence, addEndOfSentence, maxTokenCount, considerNormalization, out normalizedText, out tokenCount);
+            => _model.GetIndexByTokenCountFromEnd(text, ReadOnlySpan<char>.Empty, addBeginningOfSentence, addEndOfSentence, maxTokenCount, considerPreTokenization: true, considerNormalization, out normalizedText, out tokenCount);
 
         /// <summary>
         /// Find the index of the maximum encoding capacity from the end within the text without surpassing the token limit.
@@ -397,7 +397,7 @@ namespace Microsoft.ML.Tokenizers
         /// It represents the index at the first character to be included. In cases where no tokens fit, the result will be length of the <paramref name="normalizedText"/>; conversely, if all tokens fit, the result will be 0.
         /// </returns>
         public int GetIndexByTokenCountFromEnd(ReadOnlySpan<char> text, bool addBeginningOfSentence, bool addEndOfSentence, int maxTokenCount, bool considerNormalization, out string? normalizedText, out int tokenCount)
-            => _model.GetIndexByTokenCountFromEnd(null, text, addBeginningOfSentence, addEndOfSentence, maxTokenCount, considerNormalization, out normalizedText, out tokenCount);
+            => _model.GetIndexByTokenCountFromEnd(null, text, addBeginningOfSentence, addEndOfSentence, maxTokenCount, considerPreTokenization: true, considerNormalization, out normalizedText, out tokenCount);
 
         /// <summary>
         /// Decode the given ids, back to a String.
@@ -545,7 +545,7 @@ namespace Microsoft.ML.Tokenizers
         ///   <item><description><c>model.byte_fallback</c> — whether unknown characters fall back to UTF-8 byte pieces.</description></item>
         ///   <item><description><c>added_tokens</c> — special tokens (those with <c>"special": true</c>) and their IDs.</description></item>
         ///   <item><description><c>normalizer.precompiled_charsmap</c> (base64) — normalization map; also searched inside a <c>Sequence</c> normalizer.</description></item>
-        ///   <item><description><c>pre_tokenizer</c> of type <c>Metaspace</c> — <c>add_prefix_space</c> and <c>replacement</c>; also searched inside a <c>Sequence</c> pre-tokenizer.</description></item>
+        ///   <item><description><c>pre_tokenizer</c> of type <c>Metaspace</c> — <c>add_prefix_space</c>, <c>replacement</c>, and <c>split</c>; also searched inside a <c>Sequence</c> pre-tokenizer.</description></item>
         ///   <item><description><c>post_processor</c> (<c>TemplateProcessing</c>, <c>RobertaProcessing</c>, <c>BertProcessing</c>, or a <c>Sequence</c> of these) — the special tokens that wrap a single sequence, gated by <paramref name="addBeginningOfSentence"/> (prefix) and <paramref name="addEndOfSentence"/> (suffix).</description></item>
         /// </list>
         /// <para>
@@ -564,10 +564,15 @@ namespace Microsoft.ML.Tokenizers
         /// silently ignored. The <c>decoder</c> section is not read.
         /// </para>
         /// <para>
-        /// Scores are read and accumulated in double precision, as in Hugging Face tokenizers. When several segmentations
-        /// have the same total score, the one chosen can therefore differ from
+        /// As in Hugging Face tokenizers, scores are read and accumulated in double precision, and each pre-tokenized word is
+        /// scored on its own. The text is split into words by a <c>Metaspace</c> pre-tokenizer whose <c>split</c> isn't
+        /// <see langword="false"/>, by a <c>Whitespace</c> pre-tokenizer, or by a <c>WhitespaceSplit</c> pre-tokenizer that
+        /// runs before <c>Metaspace</c>. <c>WhitespaceSplit</c> splits only at whitespace, so a U+2581 that was in the text
+        /// stays in its word. The result can therefore differ from
         /// <see cref="Create(Stream, bool, bool, IReadOnlyDictionary{string, int})"/> loading the equivalent SentencePiece
-        /// model, which follows SentencePiece's single-precision scoring.
+        /// model, which scores the whole text at once in single precision, for example when several segmentations have the
+        /// same total score. Encoding with <c>considerPreTokenization</c> set to <see langword="false"/> also scores the whole
+        /// text at once.
         /// </para>
         /// <para>
         /// When creating the tokenizer, ensure that the JSON stream is sourced from a trusted provider.
@@ -708,6 +713,12 @@ namespace Microsoft.ML.Tokenizers
             // stays at its default; it is still passed to the model which supports it.
             bool escapeWhiteSpaces = true;
             bool treatWhitespaceAsSuffix = false;
+            // Hugging Face tokenizers runs the model on each word from the pre-tokenizer separately. Without a pre-tokenizer
+            // that splits the text into words, the model sees the whole text as one word.
+            bool scoreWordsSeparately = false;
+            // Whether a U+2581 that was in the text also starts a word, as it does with Metaspace and Whitespace. WhitespaceSplit
+            // splits the text only at whitespace.
+            bool splitsAtEachMarker = false;
             if (root.TryGetProperty("pre_tokenizer", out JsonElement preTokenizerElement) &&
                 preTokenizerElement.ValueKind == JsonValueKind.Object)
             {
@@ -715,7 +726,8 @@ namespace Microsoft.ML.Tokenizers
                 // BertPreTokenizer) rather than silently ignoring them and mis-tokenizing, mirroring the normalizer chain.
                 ValidatePreTokenizer(preTokenizerElement);
 
-                ExtractMetaspaceSettings(preTokenizerElement, ref addDummyPrefix, ref escapeWhiteSpaces);
+                bool metaspaceSeen = false;
+                ExtractPreTokenizerSettings(preTokenizerElement, ref addDummyPrefix, ref escapeWhiteSpaces, ref scoreWordsSeparately, ref splitsAtEachMarker, ref metaspaceSeen);
 
                 // A WhitespaceSplit pre-tokenizer splits on whitespace and drops the empties, which collapses runs of
                 // whitespace and strips leading/trailing whitespace before Metaspace adds the dummy prefix. That is
@@ -756,13 +768,14 @@ namespace Microsoft.ML.Tokenizers
 
             int padId = mergedSpecialTokens.TryGetValue("<pad>", out int p) ? p : FindPieceId(vocab, "<pad>");
 
-            // Score in double precision, as Hugging Face tokenizers does.
+            // Score in double precision and segment each pre-tokenized word separately, as Hugging Face tokenizers does.
             SentencePieceUnigramModel model = new SentencePieceUnigramModel(
                 vocab, unkId, addBeginningOfSentence, addEndOfSentence,
                 precompiledCharsMap is not null ? precompiledCharsMap.AsSpan() : default,
                 addDummyPrefix, escapeWhiteSpaces, treatWhitespaceAsSuffix, removeExtraWhitespaces, byteFallback,
                 mergedSpecialTokens.Count > 0 ? mergedSpecialTokens : null,
-                prefixTokens, suffixTokens, padId, useDoublePrecisionScores: true);
+                prefixTokens, suffixTokens, padId, useDoublePrecisionScores: true, scoreWordsSeparately,
+                wordsSplitAtWhitespaceOnly: scoreWordsSeparately && !splitsAtEachMarker);
 
             if (chainNormalizer is not null)
             {
@@ -1225,7 +1238,11 @@ namespace Microsoft.ML.Tokenizers
                 $"The tokenizer.json pre_tokenizer type '{type ?? "<missing>"}' is not supported; only Metaspace, WhitespaceSplit, Whitespace, and Sequence are handled.");
         }
 
-        private static void ExtractMetaspaceSettings(JsonElement preTokenizer, ref bool addDummyPrefix, ref bool escapeWhiteSpaces)
+        // Reads the pre-tokenizer settings, walking a Sequence in order. splitsIntoWords is set when the text is split into
+        // words: by Metaspace unless its 'split' is false, by Whitespace, and by WhitespaceSplit when it runs before Metaspace.
+        // After Metaspace, the spaces are already replaced by U+2581, which WhitespaceSplit doesn't split at. splitsAtEachMarker
+        // is set when a U+2581 that was in the text also splits it, as with Metaspace and Whitespace but not WhitespaceSplit.
+        private static void ExtractPreTokenizerSettings(JsonElement preTokenizer, ref bool addDummyPrefix, ref bool escapeWhiteSpaces, ref bool splitsIntoWords, ref bool splitsAtEachMarker, ref bool metaspaceSeen)
         {
             if (preTokenizer.ValueKind != JsonValueKind.Object)
             {
@@ -1273,6 +1290,27 @@ namespace Microsoft.ML.Tokenizers
                         addDummyPrefix = false;
                     }
                 }
+
+                // HF Metaspace splits the text into words at each U+2581 unless 'split' is false; a missing or null 'split'
+                // means true.
+                bool split = true;
+                if (preTokenizer.TryGetProperty("split", out JsonElement splitElement) && splitElement.ValueKind != JsonValueKind.Null)
+                {
+                    if (splitElement.ValueKind != JsonValueKind.True && splitElement.ValueKind != JsonValueKind.False)
+                    {
+                        throw new InvalidDataException("The pre_tokenizer 'split' must be a boolean.");
+                    }
+
+                    split = splitElement.GetBoolean();
+                }
+
+                if (split)
+                {
+                    splitsIntoWords = true;
+                    splitsAtEachMarker = true;
+                }
+
+                metaspaceSeen = true;
             }
             else if (string.Equals(type, "Sequence", StringComparison.OrdinalIgnoreCase) &&
                      preTokenizer.TryGetProperty("pretokenizers", out JsonElement preTokenizersElement) &&
@@ -1280,8 +1318,21 @@ namespace Microsoft.ML.Tokenizers
             {
                 foreach (JsonElement inner in preTokenizersElement.EnumerateArray())
                 {
-                    ExtractMetaspaceSettings(inner, ref addDummyPrefix, ref escapeWhiteSpaces);
+                    ExtractPreTokenizerSettings(inner, ref addDummyPrefix, ref escapeWhiteSpaces, ref splitsIntoWords, ref splitsAtEachMarker, ref metaspaceSeen);
                 }
+            }
+            else if (string.Equals(type, "WhitespaceSplit", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!metaspaceSeen)
+                {
+                    splitsIntoWords = true;
+                }
+            }
+            else if (string.Equals(type, "Whitespace", StringComparison.OrdinalIgnoreCase))
+            {
+                // Whitespace also splits U+2581 from the letters next to it, so it splits the words even after Metaspace.
+                splitsIntoWords = true;
+                splitsAtEachMarker = true;
             }
         }
     }
