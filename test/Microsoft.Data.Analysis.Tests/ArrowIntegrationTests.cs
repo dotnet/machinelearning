@@ -125,6 +125,16 @@ namespace Microsoft.Data.Analysis.Tests
             Assert.Null(slice.GetDateTime(1));
         }
 
+        [Fact]
+        public void ArrowDateExportTreatsMissingValidityBitmapAsAllValid()
+        {
+            var column = new PrimitiveDataFrameColumn<DateTime>("Date", ReadOnlyMemory<byte>.Empty, ReadOnlyMemory<byte>.Empty, length: 1);
+            using var batch = new DataFrame(column).ToArrowRecordBatches().Single();
+            var dates = Assert.IsType<Date64Array>(batch.Column(0));
+            Assert.Equal(0, dates.NullCount);
+            Assert.Equal(DateTime.MinValue, dates.GetDateTime(0));
+        }
+
         private sealed class SliceablePrimitiveColumn<T> : PrimitiveDataFrameColumn<T> where T : unmanaged
         {
             public SliceablePrimitiveColumn(IEnumerable<T?> values) : base("Values", values)
