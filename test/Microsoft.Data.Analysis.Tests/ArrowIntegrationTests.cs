@@ -217,7 +217,7 @@ namespace Microsoft.Data.Analysis.Tests
             PrimitiveDataFrameColumn<int> ageColumn = new PrimitiveDataFrameColumn<int>("Age");
             PrimitiveDataFrameColumn<int> lengthColumn = new PrimitiveDataFrameColumn<int>("CharCount");
             ArrowStringDataFrameColumn stringColumn = new ArrowStringDataFrameColumn("Empty");
-            DataFrame df = new DataFrame(new List<DataFrameColumn>() { ageColumn, lengthColumn, stringColumn });
+            DataFrame df = new DataFrame(new List<DataFrameColumn>() { ageColumn, lengthColumn, stringColumn, new DateTimeDataFrameColumn("Date") });
 
             IEnumerable<RecordBatch> recordBatches = df.ToArrowRecordBatches();
             bool foundARecordBatch = false;
