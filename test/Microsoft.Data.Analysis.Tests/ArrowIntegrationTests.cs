@@ -71,6 +71,90 @@ namespace Microsoft.Data.Analysis.Tests
             originalBatch.Dispose();
         }
 
+        [Theory]
+        [InlineData(0, 2, 0)]
+        [InlineData(7, 3, 2)]
+        [InlineData(8, 2, 1)]
+        [InlineData(8, 1, 0)]
+        public void ArrowStringSlicePreservesNulls(int startIndex, int length, int expectedNullCount)
+        {
+            var source = new StringArray.Builder()
+                .AppendRange(Enumerable.Repeat("value", 7))
+                .AppendNull()
+                .Append(string.Empty)
+                .AppendNull()
+                .Append("last")
+                .Build();
+
+            using var slice = new SliceableArrowStringColumn(source).Slice(startIndex, length);
+            Assert.Equal(expectedNullCount, slice.NullCount);
+            for (int i = 0; i < length; i++)
+            {
+                Assert.Equal(source.IsNull(startIndex + i), slice.IsNull(i));
+                Assert.Equal(source.GetString(startIndex + i), slice.GetString(i));
+            }
+        }
+
+        [Theory]
+        [InlineData(0, 2, 0)]
+        [InlineData(7, 3, 2)]
+        [InlineData(8, 2, 1)]
+        [InlineData(8, 1, 0)]
+        [InlineData(8, 0, 0)]
+        public void ArrowPrimitiveSlicePreservesNulls(int startIndex, int length, int expectedNullCount)
+        {
+            int?[] values = { 0, 1, 2, 3, 4, 5, 6, null, 8, null, 10 };
+            using var slice = (Int32Array)new SliceablePrimitiveColumn<int>(values).Slice(startIndex, length);
+
+            Assert.Equal(length, slice.Length);
+            Assert.Equal(expectedNullCount, slice.NullCount);
+            for (int i = 0; i < length; i++)
+                Assert.Equal(values[startIndex + i], slice.GetValue(i));
+        }
+
+        [Fact]
+        public void ArrowDateSliceExportsOnlyRequestedValues()
+        {
+            var day = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            DateTime?[] values = { day, day.AddDays(1), null, day.AddDays(3) };
+            using var slice = (Date64Array)new SliceablePrimitiveColumn<DateTime>(values).Slice(1, 2);
+
+            Assert.Equal(2, slice.Length);
+            Assert.Equal(1, slice.NullCount);
+            Assert.Equal(values[1], slice.GetDateTime(0));
+            Assert.Null(slice.GetDateTime(1));
+        }
+
+        [Fact]
+        public void ArrowDateExportTreatsMissingValidityBitmapAsAllValid()
+        {
+            var column = new PrimitiveDataFrameColumn<DateTime>("Date", ReadOnlyMemory<byte>.Empty, ReadOnlyMemory<byte>.Empty, length: 1);
+            using var batch = new DataFrame(column).ToArrowRecordBatches().Single();
+            var dates = Assert.IsType<Date64Array>(batch.Column(0));
+            Assert.Equal(0, dates.NullCount);
+            Assert.Equal(DateTime.MinValue, dates.GetDateTime(0));
+        }
+
+        private sealed class SliceablePrimitiveColumn<T> : PrimitiveDataFrameColumn<T> where T : unmanaged
+        {
+            public SliceablePrimitiveColumn(IEnumerable<T?> values) : base("Values", values)
+            {
+            }
+
+            public Apache.Arrow.Array Slice(int startIndex, int length) => ToArrowArray(startIndex, length);
+        }
+
+        private sealed class SliceableArrowStringColumn : ArrowStringDataFrameColumn
+        {
+            public SliceableArrowStringColumn(StringArray array)
+                : base("Strings", array.ValueBuffer.Memory, array.ValueOffsetsBuffer.Memory,
+                    array.NullBitmapBuffer.Memory, array.Length, array.NullCount)
+            {
+            }
+
+            public StringArray Slice(int startIndex, int length) => (StringArray)ToArrowArray(startIndex, length);
+        }
+
         [Fact]
         public void TestRecordBatchWithStructArrays()
         {
@@ -143,7 +227,7 @@ namespace Microsoft.Data.Analysis.Tests
             PrimitiveDataFrameColumn<int> ageColumn = new PrimitiveDataFrameColumn<int>("Age");
             PrimitiveDataFrameColumn<int> lengthColumn = new PrimitiveDataFrameColumn<int>("CharCount");
             ArrowStringDataFrameColumn stringColumn = new ArrowStringDataFrameColumn("Empty");
-            DataFrame df = new DataFrame(new List<DataFrameColumn>() { ageColumn, lengthColumn, stringColumn });
+            DataFrame df = new DataFrame(new List<DataFrameColumn>() { ageColumn, lengthColumn, stringColumn, new DateTimeDataFrameColumn("Date") });
 
             IEnumerable<RecordBatch> recordBatches = df.ToArrowRecordBatches();
             bool foundARecordBatch = false;
