@@ -162,6 +162,8 @@ namespace Microsoft.ML.Trainers
 
         private protected override PredictionKind PredictionKind => PredictionKind.BinaryClassification;
 
+        private protected override bool SupportsOneDal => true;
+
         private protected override void CheckLabel(RoleMappedData data)
         {
             Contracts.AssertValue(data);
