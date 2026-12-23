@@ -2,8 +2,10 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
+using System;
 using System.Collections.Generic;
 using Microsoft.ML.Data;
+using Microsoft.ML.SearchSpace;
 using Microsoft.ML.TestFramework;
 using Xunit;
 using Xunit.Abstractions;
@@ -48,6 +50,32 @@ namespace Microsoft.ML.AutoML.Test
             var metricsAgent = new RegressionMetricsAgent(null, RegressionMetric.RSquared);
             var bestResult = BestResultUtil.GetBestRun(runResults, metricsAgent, true);
             Assert.Null(bestResult);
+        }
+
+        [Fact]
+        public void ToCrossValidationRunDetailWithFailedTrial()
+        {
+            var context = new MLContext(0);
+            var exception = new InvalidOperationException("trial failed");
+
+            // A failed trial is recorded with no metrics and no cross-validation results.
+            var result = new TrialResult<RegressionMetrics>()
+            {
+                TrialSettings = new TrialSettings() { Parameter = Parameter.CreateNestedParameter() },
+                Exception = exception,
+            };
+
+            var detail = BestResultUtil.ToCrossValidationRunDetail(context, result, new SweepablePipeline());
+
+            Assert.NotNull(detail.Results);
+            var foldResult = Assert.Single(detail.Results);
+            Assert.Same(exception, foldResult.Exception);
+            Assert.Null(foldResult.ValidationMetrics);
+            Assert.Null(foldResult.Model);
+
+            // A failed run still must not be picked as the best run.
+            var metricsAgent = new RegressionMetricsAgent(null, RegressionMetric.RSquared);
+            Assert.Null(BestResultUtil.GetBestRun(new[] { detail }, metricsAgent, true));
         }
 
         [Fact]

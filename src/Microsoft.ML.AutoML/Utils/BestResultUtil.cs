@@ -113,7 +113,14 @@ namespace Microsoft.ML.AutoML
         {
             var parameter = result.TrialSettings.Parameter;
             var trainerName = pipeline.ToString(parameter);
-            var crossValidationResult = result.CrossValidationMetrics.Select(m => new TrainResult<TMetrics>(new ModelContainer(context, m.Model), m.Metrics, result.Exception));
+
+            // A failed trial is recorded without cross-validation results, so report it as a single
+            // fold carrying the exception. That keeps failed runs visible in RunDetails, the way the
+            // train/validation overloads already report them through ToRunDetail.
+            IEnumerable<TrainResult<TMetrics>> crossValidationResult = result.CrossValidationMetrics == null
+                ? new[] { new TrainResult<TMetrics>(null, result.Metrics, result.Exception) }
+                : result.CrossValidationMetrics.Select(m => new TrainResult<TMetrics>(new ModelContainer(context, m.Model), m.Metrics, result.Exception));
+
             var detail = new CrossValidationRunDetail<TMetrics>(trainerName, result.Pipeline, null, crossValidationResult);
             detail.RuntimeInSeconds = result.DurationInMilliseconds / 1000;
 
