@@ -256,6 +256,14 @@ namespace Microsoft.Data.Analysis
                 return null;
             }
             var bytes = GetBytes(rowIndex);
+            if (bytes.IsEmpty)
+            {
+                // The reference of an empty span can be null, which happens when the column's values buffer is
+                // empty because every string in it is empty or null. Pinning such a span yields a null pointer,
+                // and Encoding.GetString(byte*, int) rejects a null pointer even when the length is 0.
+                return string.Empty;
+            }
+
             unsafe
             {
                 fixed (byte* data = &MemoryMarshal.GetReference(bytes))
