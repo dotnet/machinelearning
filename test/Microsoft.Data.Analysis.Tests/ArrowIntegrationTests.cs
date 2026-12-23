@@ -220,6 +220,32 @@ namespace Microsoft.Data.Analysis.Tests
         }
 
         [Fact]
+        public void TestArrowStringColumnWithOnlyEmptyValues()
+        {
+            // Arrow stores no bytes for a string column whose values are all empty or null, so the column's
+            // values buffer is empty. Reading such a column used to throw ArgumentNullException.
+            // DataFrame.FromArrowRecordBatch goes through the public ArrowStringDataFrameColumn constructor,
+            // so this covers that constructor with an empty values buffer as well.
+            StringArray strings = new StringArray.Builder().Append(string.Empty).AppendNull().Append(string.Empty).Build();
+            using RecordBatch batch = new RecordBatch.Builder().Append("Strings", true, strings).Build();
+            DataFrame df = DataFrame.FromArrowRecordBatch(batch);
+
+            ArrowStringDataFrameColumn column = Assert.IsType<ArrowStringDataFrameColumn>(df.Columns["Strings"]);
+            Assert.Equal(3, column.Length);
+            Assert.Equal(1, column.NullCount);
+
+            Assert.Equal(string.Empty, column[0]);
+            Assert.Null(column[1]);
+            Assert.Equal(string.Empty, column[2]);
+
+            Assert.Equal(new string[] { string.Empty, null, string.Empty }, column[0, 3]);
+            Assert.Equal(new object[] { string.Empty, null, string.Empty }, df.Columns["Strings"][0, 3]);
+
+            // ToString reads every value.
+            Assert.NotNull(df.ToString());
+        }
+
+        [Fact]
         public void TestInconsistentNullBitMapLength()
         {
             // Arrow allocates buffers of length 64 by default. 64 * 8 = 512 bits in the NullBitMapBuffer. Anything lesser than 512 will not trigger a throw
