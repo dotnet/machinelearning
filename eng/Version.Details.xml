@@ -36,5 +36,9 @@
       <Uri>https://github.com/dotnet/arcade</Uri>
       <Sha>5f02d1df5ffe9b527b61d270f2c9fd2ad9da95d8</Sha>
     </Dependency>
+    <Dependency Name="Microsoft.DotNet.Helix.JobMonitor" Version="11.0.0-beta.26614.3">
+      <Uri>https://github.com/dotnet/arcade</Uri>
+      <Sha>5f02d1df5ffe9b527b61d270f2c9fd2ad9da95d8</Sha>
+    </Dependency>
   </ToolsetDependencies>
 </Dependencies>
