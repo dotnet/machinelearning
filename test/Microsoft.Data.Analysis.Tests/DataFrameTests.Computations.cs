@@ -508,6 +508,57 @@ namespace Microsoft.Data.Analysis.Tests
                 }, (DateTimeDataFrameColumn)column.CumulativeMin());
         }
 
+        [Fact]
+        public void TestRowIndexComputations_OnEmptyColumn()
+        {
+            var rows = Array.Empty<long>();
+            var columns = new DataFrameColumn[]
+            {
+                new ByteDataFrameColumn("Byte"),
+                new CharDataFrameColumn("Char"),
+                new DecimalDataFrameColumn("Decimal"),
+                new DoubleDataFrameColumn("Double"),
+                new SingleDataFrameColumn("Float"),
+                new Int32DataFrameColumn("Int"),
+                new Int64DataFrameColumn("Long"),
+                new SByteDataFrameColumn("Sbyte"),
+                new Int16DataFrameColumn("Short"),
+                new UInt32DataFrameColumn("Uint"),
+                new UInt64DataFrameColumn("Ulong"),
+                new UInt16DataFrameColumn("Ushort"),
+            };
+
+            foreach (var column in columns)
+            {
+                Assert.Equal(0, column.CumulativeMax(rows).Length);
+                Assert.Equal(0, column.CumulativeMin(rows).Length);
+                Assert.Equal(0, column.CumulativeProduct(rows).Length);
+                Assert.Equal(0, column.CumulativeSum(rows).Length);
+
+                // What these return for an empty selection is tracked in #5704, here they just must not throw
+                column.Max(rows);
+                column.Min(rows);
+                column.Product(rows);
+                column.Sum(rows);
+            }
+
+            var dateTimeColumn = new DateTimeDataFrameColumn("DateTime");
+            Assert.Equal(0, dateTimeColumn.CumulativeMax(rows).Length);
+            Assert.Equal(0, dateTimeColumn.CumulativeMin(rows).Length);
+            Assert.Null(dateTimeColumn.Max(rows));
+            Assert.Null(dateTimeColumn.Min(rows));
+        }
+
+        [Fact]
+        public void TestRowIndexCumulativeMaxMin()
+        {
+            var rows = new long[] { 1, 2, 3 };
+            var column = new Int32DataFrameColumn("Int", new int[] { 3, -1, 5, 2 });
+
+            Assert.Equal(new int?[] { 3, -1, 5, 5 }, (Int32DataFrameColumn)column.CumulativeMax(rows));
+            Assert.Equal(new int?[] { 3, -1, -1, -1 }, (Int32DataFrameColumn)column.CumulativeMin(rows));
+        }
+
         private static void VerifyCumulativeMaxMin<T>(int?[] values, int?[] expectedMax, int?[] expectedMin)
             where T : unmanaged
         {

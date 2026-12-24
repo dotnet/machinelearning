@@ -294,11 +294,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<byte> column, IEnumerable<long> rows)
         {
             var ret = byte.MinValue;
-            var mutableBuffer = DataFrameBuffer<byte>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<byte> mutableBuffer;
+            Span<byte> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -358,11 +359,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<byte> column, IEnumerable<long> rows)
         {
             var ret = byte.MaxValue;
-            var mutableBuffer = DataFrameBuffer<byte>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<byte> mutableBuffer;
+            Span<byte> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -422,11 +424,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<byte> column, IEnumerable<long> rows)
         {
             var ret = default(byte);
-            var mutableBuffer = DataFrameBuffer<byte>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<byte> mutableBuffer;
+            Span<byte> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -486,11 +489,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<byte> column, IEnumerable<long> rows)
         {
             var ret = default(byte);
-            var mutableBuffer = DataFrameBuffer<byte>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<byte> mutableBuffer;
+            Span<byte> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -550,10 +554,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<byte> column, IEnumerable<long> rows, out byte? ret)
         {
             var value = byte.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<byte> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -598,10 +603,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<byte> column, IEnumerable<long> rows, out byte? ret)
         {
             var value = byte.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<byte> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -642,10 +648,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<byte> column, IEnumerable<long> rows, out byte? ret)
         {
             byte value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<byte> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -690,10 +697,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<byte> column, IEnumerable<long> rows, out byte? ret)
         {
             byte value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<byte> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<byte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -781,11 +789,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<char> column, IEnumerable<long> rows)
         {
             var ret = char.MinValue;
-            var mutableBuffer = DataFrameBuffer<char>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<char> mutableBuffer;
+            Span<char> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -845,11 +854,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<char> column, IEnumerable<long> rows)
         {
             var ret = char.MaxValue;
-            var mutableBuffer = DataFrameBuffer<char>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<char> mutableBuffer;
+            Span<char> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -909,11 +919,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<char> column, IEnumerable<long> rows)
         {
             var ret = default(char);
-            var mutableBuffer = DataFrameBuffer<char>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<char> mutableBuffer;
+            Span<char> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -973,11 +984,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<char> column, IEnumerable<long> rows)
         {
             var ret = default(char);
-            var mutableBuffer = DataFrameBuffer<char>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<char> mutableBuffer;
+            Span<char> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -1037,10 +1049,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<char> column, IEnumerable<long> rows, out char? ret)
         {
             var value = char.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<char> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -1085,10 +1098,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<char> column, IEnumerable<long> rows, out char? ret)
         {
             var value = char.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<char> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -1129,10 +1143,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<char> column, IEnumerable<long> rows, out char? ret)
         {
             char value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<char> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -1177,10 +1192,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<char> column, IEnumerable<long> rows, out char? ret)
         {
             char value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<char> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<char>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -1268,11 +1284,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<decimal> column, IEnumerable<long> rows)
         {
             var ret = decimal.MinValue;
-            var mutableBuffer = DataFrameBuffer<decimal>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<decimal> mutableBuffer;
+            Span<decimal> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -1332,11 +1349,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<decimal> column, IEnumerable<long> rows)
         {
             var ret = decimal.MaxValue;
-            var mutableBuffer = DataFrameBuffer<decimal>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<decimal> mutableBuffer;
+            Span<decimal> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -1396,11 +1414,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<decimal> column, IEnumerable<long> rows)
         {
             var ret = default(decimal);
-            var mutableBuffer = DataFrameBuffer<decimal>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<decimal> mutableBuffer;
+            Span<decimal> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -1460,11 +1479,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<decimal> column, IEnumerable<long> rows)
         {
             var ret = default(decimal);
-            var mutableBuffer = DataFrameBuffer<decimal>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<decimal> mutableBuffer;
+            Span<decimal> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -1524,10 +1544,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<decimal> column, IEnumerable<long> rows, out decimal? ret)
         {
             var value = decimal.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<decimal> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -1572,10 +1593,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<decimal> column, IEnumerable<long> rows, out decimal? ret)
         {
             var value = decimal.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<decimal> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -1616,10 +1638,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<decimal> column, IEnumerable<long> rows, out decimal? ret)
         {
             decimal value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<decimal> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -1664,10 +1687,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<decimal> column, IEnumerable<long> rows, out decimal? ret)
         {
             decimal value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<decimal> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<decimal>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -1755,11 +1779,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<double> column, IEnumerable<long> rows)
         {
             var ret = double.MinValue;
-            var mutableBuffer = DataFrameBuffer<double>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<double> mutableBuffer;
+            Span<double> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -1819,11 +1844,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<double> column, IEnumerable<long> rows)
         {
             var ret = double.MaxValue;
-            var mutableBuffer = DataFrameBuffer<double>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<double> mutableBuffer;
+            Span<double> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -1883,11 +1909,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<double> column, IEnumerable<long> rows)
         {
             var ret = default(double);
-            var mutableBuffer = DataFrameBuffer<double>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<double> mutableBuffer;
+            Span<double> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -1947,11 +1974,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<double> column, IEnumerable<long> rows)
         {
             var ret = default(double);
-            var mutableBuffer = DataFrameBuffer<double>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<double> mutableBuffer;
+            Span<double> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2011,10 +2039,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<double> column, IEnumerable<long> rows, out double? ret)
         {
             var value = double.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<double> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -2059,10 +2088,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<double> column, IEnumerable<long> rows, out double? ret)
         {
             var value = double.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<double> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -2103,10 +2133,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<double> column, IEnumerable<long> rows, out double? ret)
         {
             double value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<double> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -2151,10 +2182,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<double> column, IEnumerable<long> rows, out double? ret)
         {
             double value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<double> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<double>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -2242,11 +2274,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<float> column, IEnumerable<long> rows)
         {
             var ret = float.MinValue;
-            var mutableBuffer = DataFrameBuffer<float>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<float> mutableBuffer;
+            Span<float> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2306,11 +2339,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<float> column, IEnumerable<long> rows)
         {
             var ret = float.MaxValue;
-            var mutableBuffer = DataFrameBuffer<float>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<float> mutableBuffer;
+            Span<float> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2370,11 +2404,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<float> column, IEnumerable<long> rows)
         {
             var ret = default(float);
-            var mutableBuffer = DataFrameBuffer<float>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<float> mutableBuffer;
+            Span<float> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2434,11 +2469,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<float> column, IEnumerable<long> rows)
         {
             var ret = default(float);
-            var mutableBuffer = DataFrameBuffer<float>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<float> mutableBuffer;
+            Span<float> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2498,10 +2534,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<float> column, IEnumerable<long> rows, out float? ret)
         {
             var value = float.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<float> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -2546,10 +2583,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<float> column, IEnumerable<long> rows, out float? ret)
         {
             var value = float.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<float> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -2590,10 +2628,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<float> column, IEnumerable<long> rows, out float? ret)
         {
             float value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<float> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -2638,10 +2677,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<float> column, IEnumerable<long> rows, out float? ret)
         {
             float value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<float> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<float>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -2729,11 +2769,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<int> column, IEnumerable<long> rows)
         {
             var ret = int.MinValue;
-            var mutableBuffer = DataFrameBuffer<int>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<int> mutableBuffer;
+            Span<int> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2793,11 +2834,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<int> column, IEnumerable<long> rows)
         {
             var ret = int.MaxValue;
-            var mutableBuffer = DataFrameBuffer<int>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<int> mutableBuffer;
+            Span<int> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2857,11 +2899,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<int> column, IEnumerable<long> rows)
         {
             var ret = default(int);
-            var mutableBuffer = DataFrameBuffer<int>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<int> mutableBuffer;
+            Span<int> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2921,11 +2964,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<int> column, IEnumerable<long> rows)
         {
             var ret = default(int);
-            var mutableBuffer = DataFrameBuffer<int>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<int> mutableBuffer;
+            Span<int> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -2985,10 +3029,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<int> column, IEnumerable<long> rows, out int? ret)
         {
             var value = int.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<int> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -3033,10 +3078,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<int> column, IEnumerable<long> rows, out int? ret)
         {
             var value = int.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<int> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -3077,10 +3123,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<int> column, IEnumerable<long> rows, out int? ret)
         {
             int value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<int> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -3125,10 +3172,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<int> column, IEnumerable<long> rows, out int? ret)
         {
             int value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<int> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<int>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -3216,11 +3264,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<long> column, IEnumerable<long> rows)
         {
             var ret = long.MinValue;
-            var mutableBuffer = DataFrameBuffer<long>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<long> mutableBuffer;
+            Span<long> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -3280,11 +3329,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<long> column, IEnumerable<long> rows)
         {
             var ret = long.MaxValue;
-            var mutableBuffer = DataFrameBuffer<long>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<long> mutableBuffer;
+            Span<long> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -3344,11 +3394,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<long> column, IEnumerable<long> rows)
         {
             var ret = default(long);
-            var mutableBuffer = DataFrameBuffer<long>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<long> mutableBuffer;
+            Span<long> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -3408,11 +3459,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<long> column, IEnumerable<long> rows)
         {
             var ret = default(long);
-            var mutableBuffer = DataFrameBuffer<long>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<long> mutableBuffer;
+            Span<long> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -3472,10 +3524,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<long> column, IEnumerable<long> rows, out long? ret)
         {
             var value = long.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<long> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -3520,10 +3573,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<long> column, IEnumerable<long> rows, out long? ret)
         {
             var value = long.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<long> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -3564,10 +3618,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<long> column, IEnumerable<long> rows, out long? ret)
         {
             long value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<long> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -3612,10 +3667,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<long> column, IEnumerable<long> rows, out long? ret)
         {
             long value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<long> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<long>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -3703,11 +3759,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<sbyte> column, IEnumerable<long> rows)
         {
             var ret = sbyte.MinValue;
-            var mutableBuffer = DataFrameBuffer<sbyte>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<sbyte> mutableBuffer;
+            Span<sbyte> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -3767,11 +3824,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<sbyte> column, IEnumerable<long> rows)
         {
             var ret = sbyte.MaxValue;
-            var mutableBuffer = DataFrameBuffer<sbyte>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<sbyte> mutableBuffer;
+            Span<sbyte> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -3831,11 +3889,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<sbyte> column, IEnumerable<long> rows)
         {
             var ret = default(sbyte);
-            var mutableBuffer = DataFrameBuffer<sbyte>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<sbyte> mutableBuffer;
+            Span<sbyte> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -3895,11 +3954,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<sbyte> column, IEnumerable<long> rows)
         {
             var ret = default(sbyte);
-            var mutableBuffer = DataFrameBuffer<sbyte>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<sbyte> mutableBuffer;
+            Span<sbyte> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -3959,10 +4019,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<sbyte> column, IEnumerable<long> rows, out sbyte? ret)
         {
             var value = sbyte.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<sbyte> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4007,10 +4068,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<sbyte> column, IEnumerable<long> rows, out sbyte? ret)
         {
             var value = sbyte.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<sbyte> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4051,10 +4113,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<sbyte> column, IEnumerable<long> rows, out sbyte? ret)
         {
             sbyte value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<sbyte> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4099,10 +4162,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<sbyte> column, IEnumerable<long> rows, out sbyte? ret)
         {
             sbyte value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<sbyte> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<sbyte>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4190,11 +4254,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<short> column, IEnumerable<long> rows)
         {
             var ret = short.MinValue;
-            var mutableBuffer = DataFrameBuffer<short>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<short> mutableBuffer;
+            Span<short> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -4254,11 +4319,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<short> column, IEnumerable<long> rows)
         {
             var ret = short.MaxValue;
-            var mutableBuffer = DataFrameBuffer<short>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<short> mutableBuffer;
+            Span<short> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -4318,11 +4384,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<short> column, IEnumerable<long> rows)
         {
             var ret = default(short);
-            var mutableBuffer = DataFrameBuffer<short>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<short> mutableBuffer;
+            Span<short> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -4382,11 +4449,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<short> column, IEnumerable<long> rows)
         {
             var ret = default(short);
-            var mutableBuffer = DataFrameBuffer<short>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<short> mutableBuffer;
+            Span<short> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -4446,10 +4514,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<short> column, IEnumerable<long> rows, out short? ret)
         {
             var value = short.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<short> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4494,10 +4563,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<short> column, IEnumerable<long> rows, out short? ret)
         {
             var value = short.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<short> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4538,10 +4608,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<short> column, IEnumerable<long> rows, out short? ret)
         {
             short value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<short> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4586,10 +4657,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<short> column, IEnumerable<long> rows, out short? ret)
         {
             short value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<short> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<short>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4677,11 +4749,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<uint> column, IEnumerable<long> rows)
         {
             var ret = uint.MinValue;
-            var mutableBuffer = DataFrameBuffer<uint>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<uint> mutableBuffer;
+            Span<uint> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -4741,11 +4814,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<uint> column, IEnumerable<long> rows)
         {
             var ret = uint.MaxValue;
-            var mutableBuffer = DataFrameBuffer<uint>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<uint> mutableBuffer;
+            Span<uint> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -4805,11 +4879,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<uint> column, IEnumerable<long> rows)
         {
             var ret = default(uint);
-            var mutableBuffer = DataFrameBuffer<uint>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<uint> mutableBuffer;
+            Span<uint> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -4869,11 +4944,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<uint> column, IEnumerable<long> rows)
         {
             var ret = default(uint);
-            var mutableBuffer = DataFrameBuffer<uint>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<uint> mutableBuffer;
+            Span<uint> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -4933,10 +5009,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<uint> column, IEnumerable<long> rows, out uint? ret)
         {
             var value = uint.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<uint> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -4981,10 +5058,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<uint> column, IEnumerable<long> rows, out uint? ret)
         {
             var value = uint.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<uint> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5025,10 +5103,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<uint> column, IEnumerable<long> rows, out uint? ret)
         {
             uint value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<uint> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5073,10 +5152,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<uint> column, IEnumerable<long> rows, out uint? ret)
         {
             uint value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<uint> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<uint>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5164,11 +5244,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<ulong> column, IEnumerable<long> rows)
         {
             var ret = ulong.MinValue;
-            var mutableBuffer = DataFrameBuffer<ulong>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<ulong> mutableBuffer;
+            Span<ulong> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -5228,11 +5309,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<ulong> column, IEnumerable<long> rows)
         {
             var ret = ulong.MaxValue;
-            var mutableBuffer = DataFrameBuffer<ulong>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<ulong> mutableBuffer;
+            Span<ulong> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -5292,11 +5374,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<ulong> column, IEnumerable<long> rows)
         {
             var ret = default(ulong);
-            var mutableBuffer = DataFrameBuffer<ulong>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<ulong> mutableBuffer;
+            Span<ulong> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -5356,11 +5439,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<ulong> column, IEnumerable<long> rows)
         {
             var ret = default(ulong);
-            var mutableBuffer = DataFrameBuffer<ulong>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<ulong> mutableBuffer;
+            Span<ulong> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -5420,10 +5504,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<ulong> column, IEnumerable<long> rows, out ulong? ret)
         {
             var value = ulong.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<ulong> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5468,10 +5553,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<ulong> column, IEnumerable<long> rows, out ulong? ret)
         {
             var value = ulong.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<ulong> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5512,10 +5598,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<ulong> column, IEnumerable<long> rows, out ulong? ret)
         {
             ulong value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<ulong> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5560,10 +5647,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<ulong> column, IEnumerable<long> rows, out ulong? ret)
         {
             ulong value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<ulong> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ulong>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5651,11 +5739,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<ushort> column, IEnumerable<long> rows)
         {
             var ret = ushort.MinValue;
-            var mutableBuffer = DataFrameBuffer<ushort>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<ushort> mutableBuffer;
+            Span<ushort> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -5715,11 +5804,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<ushort> column, IEnumerable<long> rows)
         {
             var ret = ushort.MaxValue;
-            var mutableBuffer = DataFrameBuffer<ushort>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<ushort> mutableBuffer;
+            Span<ushort> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -5779,11 +5869,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeProduct(PrimitiveColumnContainer<ushort> column, IEnumerable<long> rows)
         {
             var ret = default(ushort);
-            var mutableBuffer = DataFrameBuffer<ushort>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<ushort> mutableBuffer;
+            Span<ushort> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -5843,11 +5934,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeSum(PrimitiveColumnContainer<ushort> column, IEnumerable<long> rows)
         {
             var ret = default(ushort);
-            var mutableBuffer = DataFrameBuffer<ushort>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<ushort> mutableBuffer;
+            Span<ushort> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -5907,10 +5999,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<ushort> column, IEnumerable<long> rows, out ushort? ret)
         {
             var value = ushort.MinValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<ushort> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5955,10 +6048,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<ushort> column, IEnumerable<long> rows, out ushort? ret)
         {
             var value = ushort.MaxValue;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<ushort> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -5999,10 +6093,11 @@ namespace Microsoft.Data.Analysis
         public void Product(PrimitiveColumnContainer<ushort> column, IEnumerable<long> rows, out ushort? ret)
         {
             ushort value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<ushort> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -6047,10 +6142,11 @@ namespace Microsoft.Data.Analysis
         public void Sum(PrimitiveColumnContainer<ushort> column, IEnumerable<long> rows, out ushort? ret)
         {
             ushort value = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<ushort> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<ushort>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {

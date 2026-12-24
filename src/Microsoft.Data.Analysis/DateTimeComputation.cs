@@ -58,11 +58,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMax(PrimitiveColumnContainer<DateTime> column, IEnumerable<long> rows)
         {
             var ret = default(DateTime);
-            var mutableBuffer = DataFrameBuffer<DateTime>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<DateTime> mutableBuffer;
+            Span<DateTime> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<DateTime>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<DateTime>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -134,11 +135,12 @@ namespace Microsoft.Data.Analysis
         public void CumulativeMin(PrimitiveColumnContainer<DateTime> column, IEnumerable<long> rows)
         {
             var ret = default(DateTime);
-            var mutableBuffer = DataFrameBuffer<DateTime>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<DateTime> mutableBuffer;
+            Span<DateTime> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<DateTime>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<DateTime>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -230,10 +232,11 @@ namespace Microsoft.Data.Analysis
         public void Max(PrimitiveColumnContainer<DateTime> column, IEnumerable<long> rows, out DateTime? ret)
         {
             ret = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<DateTime> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<DateTime>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<DateTime>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -288,10 +291,11 @@ namespace Microsoft.Data.Analysis
         public void Min(PrimitiveColumnContainer<DateTime> column, IEnumerable<long> rows, out DateTime? ret)
         {
             ret = default;
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<DateTime> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<DateTime>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<DateTime>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {

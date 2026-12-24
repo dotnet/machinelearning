@@ -96,10 +96,11 @@ namespace Microsoft.Data.Analysis
 <# } else { #>
             <#=type.TypeName#> value = default;
 <# } #>
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<<#=type.TypeName#>> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<<#=type.TypeName#>>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<<#=type.TypeName#>>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -135,11 +136,12 @@ namespace Microsoft.Data.Analysis
 <# } else { #>
             var ret = default(<#=type.TypeName#>);
 <# } #>
-            var mutableBuffer = DataFrameBuffer<<#=type.TypeName#>>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<<#=type.TypeName#>> mutableBuffer;
+            Span<<#=type.TypeName#>> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<<#=type.TypeName#>>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<<#=type.TypeName#>>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
