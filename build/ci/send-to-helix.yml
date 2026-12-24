@@ -12,7 +12,7 @@ parameters:
   TestTargetFramework: ''
   HelixConfiguration: ''                 # optional -- additional property attached to a job
   EnableXUnitReporter: true              # optional -- true enables XUnit result reporting to Mission Control
-  WaitForWorkItemCompletion: true        # optional -- true will make the task wait until work items have been completed and fail the build if work items fail. False is "fire and forget."
+  WaitForWorkItemCompletion: false       # optional -- true will make the task wait until work items have been completed and fail the build if work items fail. False is "fire and forget." The Helix job monitor job tracks completion and reports results.
   HelixBaseUri: 'https://helix.dot.net' # optional -- sets the Helix API base URI (allows targeting int)
   Creator: 'ML.NET'                      # optional -- if the build is external, use this to specify who is sending the job
   DisplayNamePrefix: 'Run Helix Tests'   # optional -- rename the beginning of the displayName of the steps in AzDO
@@ -36,11 +36,11 @@ steps:
             /p:EnableXUnitReporter=${{ parameters.EnableXUnitReporter }}
             /p:WaitForWorkItemCompletion=${{ parameters.WaitForWorkItemCompletion }}
             /p:HelixBaseUri=${{ parameters.HelixBaseUri }}
+            /p:EnableHelixJobMonitor=true
             ${{ parameters.WarnAsError }}
             ${{ parameters.TestTargetFramework }}
     displayName: "Helix Restore"
     env:
-      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
       Creator: ${{ parameters.Creator }}
       HelixTargetQueues: ${{ parameters.HelixTargetQueues }}
     continueOnError: ${{ parameters.continueOnError }}
@@ -61,11 +61,11 @@ steps:
             /p:EnableXUnitReporter=${{ parameters.EnableXUnitReporter }}
             /p:WaitForWorkItemCompletion=${{ parameters.WaitForWorkItemCompletion }}
             /p:HelixBaseUri=${{ parameters.HelixBaseUri }}
+            /p:EnableHelixJobMonitor=true
             ${{ parameters.WarnAsError }}
             ${{ parameters.TestTargetFramework }}
     displayName: ${{ parameters.DisplayNamePrefix }}
     env:
-      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
       Creator: ${{ parameters.Creator }}
       HelixTargetQueues: ${{ parameters.HelixTargetQueues }}
     continueOnError: ${{ parameters.continueOnError }}
