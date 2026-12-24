@@ -34,6 +34,9 @@ trigger:
     - LICENSE
     - THIRD-PARTY-NOTICES.TXT
 
+variables:
+- template: /eng/common/templates/variables/pool-providers.yml
+
 resources:
   containers:
   - container: CentosContainer
@@ -55,6 +58,8 @@ resources:
       LDFLAGS: -fuse-ld=lld
 
 jobs:
+- template: /eng/common/core-templates/job/helix-job-monitor.yml
+
 - template: /build/ci/job-template.yml
   parameters:
     architecture: arm
