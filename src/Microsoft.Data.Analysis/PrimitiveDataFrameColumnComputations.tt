@@ -96,10 +96,11 @@ namespace Microsoft.Data.Analysis
 <# } else { #>
             <#=type.TypeName#> value = default;
 <# } #>
-            var readOnlySpan = column.Buffers[0].ReadOnlySpan;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            ReadOnlySpan<<#=type.TypeName#>> readOnlySpan = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<<#=type.TypeName#>>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<<#=type.TypeName#>>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             while (enumerator.MoveNext())
             {
@@ -135,11 +136,12 @@ namespace Microsoft.Data.Analysis
 <# } else { #>
             var ret = default(<#=type.TypeName#>);
 <# } #>
-            var mutableBuffer = DataFrameBuffer<<#=type.TypeName#>>.GetMutableBuffer(column.Buffers[0]);
-            var span = mutableBuffer.Span;
+            // Start with an empty range so the first row loads its buffer. An empty column has no buffers.
+            DataFrameBuffer<<#=type.TypeName#>> mutableBuffer;
+            Span<<#=type.TypeName#>> span = default;
             long minRange = 0;
-            long maxRange = ReadOnlyDataFrameBuffer<<#=type.TypeName#>>.MaxCapacity;
-            long maxCapacity = maxRange;
+            long maxRange = 0;
+            long maxCapacity = ReadOnlyDataFrameBuffer<<#=type.TypeName#>>.MaxCapacity;
             IEnumerator<long> enumerator = rows.GetEnumerator();
             if (enumerator.MoveNext())
             {
@@ -183,8 +185,10 @@ namespace Microsoft.Data.Analysis
 <# } #>
             }
 <# } else if (method.MethodName == "CumulativeMax" || method.MethodName == "CumulativeMin" || method.MethodName == "CumulativeProduct" || method.MethodName == "CumulativeSum" || method.MethodName == "Max" || method.MethodName == "Min" || method.MethodName == "Product" || method.MethodName == "Sum") { #>
-<# if (method.MethodName == "CumulativeMax" || method.MethodName == "CumulativeMin") { #>
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+<# if (method.MethodName == "CumulativeMax") { #>
+            var ret = <#=type.TypeName#>.<#=(type.TypeName == "double" || type.TypeName == "float") ? "NegativeInfinity" : "MinValue"#>;
+<# } else if (method.MethodName == "CumulativeMin") { #>
+            var ret = <#=type.TypeName#>.<#=(type.TypeName == "double" || type.TypeName == "float") ? "PositiveInfinity" : "MaxValue"#>;
 <# } else if (method.MethodName == "Max" && method.SupportsRowSubsets == false) { #>
             var value = <#=type.TypeName#>.MinValue;
             bool hasValue = false;

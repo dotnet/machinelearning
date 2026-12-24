@@ -406,6 +406,173 @@ namespace Microsoft.Data.Analysis.Tests
             Assert.Equal(new DateTime(2023, 1, 1), dateTimeColumn.Max());
         }
 
+        private static readonly int?[] s_signedValues = { null, -5, -3, null, -7, -1 };
+        private static readonly int?[] s_signedCumulativeMax = { null, -5, -3, null, -3, -1 };
+        private static readonly int?[] s_signedCumulativeMin = { null, -5, -5, null, -7, -7 };
+
+        private static readonly int?[] s_unsignedValues = { null, 5, 7, null, 3, 9 };
+        private static readonly int?[] s_unsignedCumulativeMax = { null, 5, 7, null, 7, 9 };
+        private static readonly int?[] s_unsignedCumulativeMin = { null, 5, 5, null, 3, 3 };
+
+        [Fact]
+        public void TestCumulativeMaxMin_WithNulls()
+        {
+            VerifyCumulativeMaxMin<sbyte>(s_signedValues, s_signedCumulativeMax, s_signedCumulativeMin);
+            VerifyCumulativeMaxMin<short>(s_signedValues, s_signedCumulativeMax, s_signedCumulativeMin);
+            VerifyCumulativeMaxMin<int>(s_signedValues, s_signedCumulativeMax, s_signedCumulativeMin);
+            VerifyCumulativeMaxMin<long>(s_signedValues, s_signedCumulativeMax, s_signedCumulativeMin);
+            VerifyCumulativeMaxMin<float>(s_signedValues, s_signedCumulativeMax, s_signedCumulativeMin);
+            VerifyCumulativeMaxMin<double>(s_signedValues, s_signedCumulativeMax, s_signedCumulativeMin);
+            VerifyCumulativeMaxMin<decimal>(s_signedValues, s_signedCumulativeMax, s_signedCumulativeMin);
+
+            VerifyCumulativeMaxMin<byte>(s_unsignedValues, s_unsignedCumulativeMax, s_unsignedCumulativeMin);
+            VerifyCumulativeMaxMin<char>(s_unsignedValues, s_unsignedCumulativeMax, s_unsignedCumulativeMin);
+            VerifyCumulativeMaxMin<ushort>(s_unsignedValues, s_unsignedCumulativeMax, s_unsignedCumulativeMin);
+            VerifyCumulativeMaxMin<uint>(s_unsignedValues, s_unsignedCumulativeMax, s_unsignedCumulativeMin);
+            VerifyCumulativeMaxMin<ulong>(s_unsignedValues, s_unsignedCumulativeMax, s_unsignedCumulativeMin);
+        }
+
+        [Fact]
+        public void TestCumulativeMaxMin_OnColumnWithNullsOnly()
+        {
+            var allNulls = new int?[] { null, null, null };
+
+            VerifyCumulativeMaxMin<int>(allNulls, allNulls, allNulls);
+            VerifyCumulativeMaxMin<double>(allNulls, allNulls, allNulls);
+            VerifyCumulativeMaxMin<ulong>(allNulls, allNulls, allNulls);
+
+            var dateTimeColumn = new DateTimeDataFrameColumn("DateTime", new DateTime?[] { null, null, null });
+            Assert.Equal(new DateTime?[] { null, null, null }, (DateTimeDataFrameColumn)dateTimeColumn.CumulativeMax());
+            Assert.Equal(new DateTime?[] { null, null, null }, (DateTimeDataFrameColumn)dateTimeColumn.CumulativeMin());
+        }
+
+        [Fact]
+        public void TestCumulativeMaxMin_OnEmptyColumn()
+        {
+            VerifyCumulativeMaxMin<sbyte>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<short>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<int>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<long>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<float>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<double>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<decimal>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<byte>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<char>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<ushort>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<uint>(new int?[0], new int?[0], new int?[0]);
+            VerifyCumulativeMaxMin<ulong>(new int?[0], new int?[0], new int?[0]);
+
+            var dateTimeColumn = new DateTimeDataFrameColumn("DateTime");
+            Assert.Equal(0, dateTimeColumn.CumulativeMax().Length);
+            Assert.Equal(0, dateTimeColumn.CumulativeMin().Length);
+        }
+
+        [Fact]
+        public void TestCumulativeMaxMin_WithInfinity()
+        {
+            var doubleColumn = new DoubleDataFrameColumn("Double", new double?[] { double.NegativeInfinity, null, double.NegativeInfinity });
+            Assert.Equal(new double?[] { double.NegativeInfinity, null, double.NegativeInfinity }, (DoubleDataFrameColumn)doubleColumn.CumulativeMax());
+
+            var floatColumn = new SingleDataFrameColumn("Float", new float?[] { float.PositiveInfinity, null, float.PositiveInfinity });
+            Assert.Equal(new float?[] { float.PositiveInfinity, null, float.PositiveInfinity }, (SingleDataFrameColumn)floatColumn.CumulativeMin());
+        }
+
+        [Fact]
+        public void TestDateTimeCumulativeMaxMin_WithNulls()
+        {
+            var column = new DateTimeDataFrameColumn("DateTime", new DateTime?[]
+                {
+                    null,
+                    new DateTime(2021, 1, 1),
+                    new DateTime(2020, 1, 1),
+                    null,
+                    new DateTime(2022, 1, 1),
+                });
+
+            Assert.Equal(new DateTime?[]
+                {
+                    null,
+                    new DateTime(2021, 1, 1),
+                    new DateTime(2021, 1, 1),
+                    null,
+                    new DateTime(2022, 1, 1),
+                }, (DateTimeDataFrameColumn)column.CumulativeMax());
+
+            Assert.Equal(new DateTime?[]
+                {
+                    null,
+                    new DateTime(2021, 1, 1),
+                    new DateTime(2020, 1, 1),
+                    null,
+                    new DateTime(2020, 1, 1),
+                }, (DateTimeDataFrameColumn)column.CumulativeMin());
+        }
+
+        [Fact]
+        public void TestRowIndexComputations_OnEmptyColumn()
+        {
+            var rows = Array.Empty<long>();
+            var columns = new DataFrameColumn[]
+            {
+                new ByteDataFrameColumn("Byte"),
+                new CharDataFrameColumn("Char"),
+                new DecimalDataFrameColumn("Decimal"),
+                new DoubleDataFrameColumn("Double"),
+                new SingleDataFrameColumn("Float"),
+                new Int32DataFrameColumn("Int"),
+                new Int64DataFrameColumn("Long"),
+                new SByteDataFrameColumn("Sbyte"),
+                new Int16DataFrameColumn("Short"),
+                new UInt32DataFrameColumn("Uint"),
+                new UInt64DataFrameColumn("Ulong"),
+                new UInt16DataFrameColumn("Ushort"),
+            };
+
+            foreach (var column in columns)
+            {
+                Assert.Equal(0, column.CumulativeMax(rows).Length);
+                Assert.Equal(0, column.CumulativeMin(rows).Length);
+                Assert.Equal(0, column.CumulativeProduct(rows).Length);
+                Assert.Equal(0, column.CumulativeSum(rows).Length);
+
+                // What these return for an empty selection is tracked in #5704, here they just must not throw
+                column.Max(rows);
+                column.Min(rows);
+                column.Product(rows);
+                column.Sum(rows);
+            }
+
+            var dateTimeColumn = new DateTimeDataFrameColumn("DateTime");
+            Assert.Equal(0, dateTimeColumn.CumulativeMax(rows).Length);
+            Assert.Equal(0, dateTimeColumn.CumulativeMin(rows).Length);
+            Assert.Null(dateTimeColumn.Max(rows));
+            Assert.Null(dateTimeColumn.Min(rows));
+        }
+
+        [Fact]
+        public void TestRowIndexCumulativeMaxMin()
+        {
+            var rows = new long[] { 1, 2, 3 };
+            var column = new Int32DataFrameColumn("Int", new int[] { 3, -1, 5, 2 });
+
+            Assert.Equal(new int?[] { 3, -1, 5, 5 }, (Int32DataFrameColumn)column.CumulativeMax(rows));
+            Assert.Equal(new int?[] { 3, -1, -1, -1 }, (Int32DataFrameColumn)column.CumulativeMin(rows));
+        }
+
+        private static void VerifyCumulativeMaxMin<T>(int?[] values, int?[] expectedMax, int?[] expectedMin)
+            where T : unmanaged
+        {
+            static T? ToT(int? value) => value.HasValue ? (T)Convert.ChangeType(value.Value, typeof(T)) : null;
+
+            var column = new PrimitiveDataFrameColumn<T>("Column", values.Select(ToT));
+
+            Assert.Equal(expectedMax.Select(ToT), (PrimitiveDataFrameColumn<T>)column.CumulativeMax());
+            Assert.Equal(expectedMin.Select(ToT), (PrimitiveDataFrameColumn<T>)column.CumulativeMin());
+
+            column.CumulativeMax(inPlace: true);
+            Assert.Equal(expectedMax.Select(ToT), column);
+        }
+
         [Theory]
         [InlineData(5, 10)]
         [InlineData(-15, 10)]
