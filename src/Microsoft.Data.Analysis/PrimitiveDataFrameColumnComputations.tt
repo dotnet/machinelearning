@@ -183,8 +183,10 @@ namespace Microsoft.Data.Analysis
 <# } #>
             }
 <# } else if (method.MethodName == "CumulativeMax" || method.MethodName == "CumulativeMin" || method.MethodName == "CumulativeProduct" || method.MethodName == "CumulativeSum" || method.MethodName == "Max" || method.MethodName == "Min" || method.MethodName == "Product" || method.MethodName == "Sum") { #>
-<# if (method.MethodName == "CumulativeMax" || method.MethodName == "CumulativeMin") { #>
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+<# if (method.MethodName == "CumulativeMax") { #>
+            var ret = <#=type.TypeName#>.<#=(type.TypeName == "double" || type.TypeName == "float") ? "NegativeInfinity" : "MinValue"#>;
+<# } else if (method.MethodName == "CumulativeMin") { #>
+            var ret = <#=type.TypeName#>.<#=(type.TypeName == "double" || type.TypeName == "float") ? "PositiveInfinity" : "MaxValue"#>;
 <# } else if (method.MethodName == "Max" && method.SupportsRowSubsets == false) { #>
             var value = <#=type.TypeName#>.MinValue;
             bool hasValue = false;

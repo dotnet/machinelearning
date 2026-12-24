@@ -29,15 +29,19 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<DateTime> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = DateTime.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
                 var mutableBuffer = DataFrameBuffer<DateTime>.GetMutableBuffer(buffer);
                 var mutableSpan = mutableBuffer.Span;
                 var readOnlySpan = buffer.ReadOnlySpan;
+                var bitmapSpan = column.NullBitMapBuffers[b].ReadOnlySpan;
                 for (int i = 0; i < readOnlySpan.Length; i++)
                 {
+                    if (!BitUtility.IsValid(bitmapSpan, i))
+                        continue;
+
                     var val = readOnlySpan[i];
 
                     if (val > ret)
@@ -101,15 +105,19 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<DateTime> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = DateTime.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
                 var mutableBuffer = DataFrameBuffer<DateTime>.GetMutableBuffer(buffer);
                 var mutableSpan = mutableBuffer.Span;
                 var readOnlySpan = buffer.ReadOnlySpan;
+                var bitmapSpan = column.NullBitMapBuffers[b].ReadOnlySpan;
                 for (int i = 0; i < readOnlySpan.Length; i++)
                 {
+                    if (!BitUtility.IsValid(bitmapSpan, i))
+                        continue;
+
                     var val = readOnlySpan[i];
 
                     if (val < ret)

@@ -270,7 +270,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<byte> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = byte.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -334,7 +334,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<byte> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = byte.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -757,7 +757,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<char> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = char.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -821,7 +821,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<char> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = char.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -1244,7 +1244,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<decimal> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = decimal.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -1308,7 +1308,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<decimal> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = decimal.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -1731,7 +1731,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<double> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = double.NegativeInfinity;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -1795,7 +1795,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<double> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = double.PositiveInfinity;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -2218,7 +2218,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<float> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = float.NegativeInfinity;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -2282,7 +2282,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<float> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = float.PositiveInfinity;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -2705,7 +2705,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<int> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = int.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -2769,7 +2769,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<int> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = int.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -3192,7 +3192,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<long> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = long.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -3256,7 +3256,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<long> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = long.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -3679,7 +3679,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<sbyte> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = sbyte.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -3743,7 +3743,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<sbyte> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = sbyte.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -4166,7 +4166,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<short> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = short.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -4230,7 +4230,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<short> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = short.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -4653,7 +4653,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<uint> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = uint.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -4717,7 +4717,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<uint> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = uint.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -5140,7 +5140,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<ulong> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = ulong.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -5204,7 +5204,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<ulong> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = ulong.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -5627,7 +5627,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMax(PrimitiveColumnContainer<ushort> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = ushort.MinValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
@@ -5691,7 +5691,7 @@ namespace Microsoft.Data.Analysis
 
         public void CumulativeMin(PrimitiveColumnContainer<ushort> column)
         {
-            var ret = column.Buffers[0].ReadOnlySpan[0];
+            var ret = ushort.MaxValue;
             for (int b = 0; b < column.Buffers.Count; b++)
             {
                 var buffer = column.Buffers[b];
