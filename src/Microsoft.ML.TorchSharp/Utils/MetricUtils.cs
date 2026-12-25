@@ -48,5 +48,18 @@ namespace Microsoft.ML.TorchSharp.Utils
             topK = topK.OrderByDescending(tuple => tuple.score).Take(k).ToList();
             return topK;
         }
+
+        /// <summary>
+        /// Get the context tokens covered by a span from <see cref="ComputeTopKSpansWithScore"/>.
+        /// </summary>
+        /// <param name="contextIds">Token ids of the context</param>
+        /// <param name="start">Position of the first answer token in the model input</param>
+        /// <param name="end">Position of the last answer token in the model input, inclusive</param>
+        /// <param name="input0Len">Number of question tokens</param>
+        public static ReadOnlySpan<int> GetAnswerTokens(ReadOnlySpan<int> contextIds, int start, int end, int input0Len)
+        {
+            // The context follows the init token, the question and a separator token.
+            return contextIds.Slice(start - input0Len - 2, end - start + 1);
+        }
     }
 }
