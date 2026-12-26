@@ -123,7 +123,7 @@ namespace Microsoft.ML.Tests.TrainerEstimators
         private static LbfgsExample[] CreateLbfgsExamples()
         {
             var random = new Random(1);
-            return Enumerable.Range(0, 1000).Select(_ =>
+            return Enumerable.Range(0, 1000).Select(i =>
             {
                 var features = new[] { (float)random.NextDouble(), (float)random.NextDouble() };
                 var label = random.NextDouble() < Math.Exp(-1 + 0.8 * features[0] - 0.5 * features[1]);
