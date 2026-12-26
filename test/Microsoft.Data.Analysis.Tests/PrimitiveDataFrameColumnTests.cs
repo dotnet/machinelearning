@@ -140,6 +140,46 @@ namespace Microsoft.Data.Analysis.Tests
             }
         }
 
+        [Theory]
+        [InlineData(7)]
+        [InlineData(8)]
+        public void AppendToColumnWithReadOnlyValidityBitmap(int length)
+        {
+            byte[] values = Enumerable.Range(1, length).Select(i => (byte)i).ToArray();
+            byte[] validity = { (byte)((1 << length) - 2) }; // Only the first row is null.
+            byte originalValidity = validity[0];
+            var column = new PrimitiveDataFrameColumn<byte>("Bytes", values, validity, length, nullCount: 1);
+
+            column.Append(42);
+            column.Append(null);
+
+            Assert.Equal(length + 2, column.Length);
+            Assert.Equal(2, column.NullCount);
+            Assert.Null(column[0]);
+            Assert.Equal(values[length - 1], column[length - 1]);
+            Assert.Equal((byte)42, column[length]);
+            Assert.Null(column[length + 1]);
+            Assert.Equal(originalValidity, validity[0]);
+        }
+
+        [Fact]
+        public void SetValueInColumnWithReadOnlyValidityBitmap()
+        {
+            byte[] values = { 1, 2 };
+            byte[] validity = { 1 };
+            var column = new PrimitiveDataFrameColumn<byte>("Bytes", values, validity, length: 2, nullCount: 1);
+
+            column[1] = 42;
+            Assert.Equal(0, column.NullCount);
+            Assert.Equal((byte)42, column[1]);
+
+            column[0] = null;
+            Assert.Equal(1, column.NullCount);
+            Assert.Null(column[0]);
+            Assert.Equal(new byte[] { 1, 2 }, values);
+            Assert.Equal((byte)1, validity[0]);
+        }
+
         [Fact]
         public void TestAppendNullToEmptyColumn()
         {
