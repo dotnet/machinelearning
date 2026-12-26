@@ -313,7 +313,7 @@ namespace Microsoft.Data.Analysis
             // First find the right bitMapBuffer
             int bitMapIndex = (int)(index / ReadOnlyDataFrameBuffer<T>.MaxCapacity);
             Debug.Assert(NullBitMapBuffers.Count > bitMapIndex);
-            DataFrameBuffer<byte> bitMapBuffer = (DataFrameBuffer<byte>)NullBitMapBuffers[bitMapIndex];
+            DataFrameBuffer<byte> bitMapBuffer = NullBitMapBuffers.GetOrCreateMutable(bitMapIndex);
 
             // Set the bit
             index -= bitMapIndex * ReadOnlyDataFrameBuffer<T>.MaxCapacity;
@@ -397,7 +397,6 @@ namespace Microsoft.Data.Analysis
                 var bufferOffset = (int)(rowIndex % ReadOnlyDataFrameBuffer<T>.MaxCapacity);
 
                 Buffers.GetOrCreateMutable(bufferIndex);
-                NullBitMapBuffers.GetOrCreateMutable(bufferIndex);
 
                 if (value.HasValue)
                 {
