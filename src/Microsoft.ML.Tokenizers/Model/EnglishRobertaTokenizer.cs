@@ -385,9 +385,11 @@ namespace Microsoft.ML.Tokenizers
 
             if (_cache.TryGetValue(text, out List<EncodedToken>? hit))
             {
+                // Read indexMapping before returning it: once it is back in the pool, another thread can rent it and overwrite it.
+                IReadOnlyList<EncodedToken> tokens = ModifyTokenListOffsets(hit, indexMapping);
                 ArrayPool<char>.Shared.Return(token);
                 ArrayPool<int>.Shared.Return(indexMapping);
-                return ModifyTokenListOffsets(hit, indexMapping);
+                return tokens;
             }
 
             List<EncodedToken> result = EncodeToTokens(token.AsSpan().Slice(0, newTokenIndex), indexMapping);
