@@ -137,6 +137,16 @@ namespace Microsoft.ML.Internal.CpuMath
             return Sse.And(Sse.Subtract(xDst1, x2), xCond);
         }
 
+        [MethodImplAttribute(MethodImplOptions.AggressiveInlining)]
+        private static Vector128<float> HorizontalAdd(Vector128<float> left, Vector128<float> right)
+        {
+            if (Sse3.IsSupported)
+                return Sse3.HorizontalAdd(left, right);
+
+            // Add even and odd lanes in pairs, keeping the two sums from left before those from right.
+            return Sse.Add(Sse.Shuffle(left, right, 0x88), Sse.Shuffle(left, right, 0xDD));
+        }
+
         // Multiply matrix times vector into vector.
         public static unsafe void MatMul(AlignedArray mat, AlignedArray src, AlignedArray dst, int crow, int ccol)
         {
@@ -186,9 +196,9 @@ namespace Microsoft.ML.Internal.CpuMath
                     }
 
                     // Add up the entries of each, with the 4 results in res0
-                    res0 = Sse3.HorizontalAdd(res0, res1);
-                    res2 = Sse3.HorizontalAdd(res2, res3);
-                    res0 = Sse3.HorizontalAdd(res0, res2);
+                    res0 = HorizontalAdd(res0, res1);
+                    res2 = HorizontalAdd(res2, res3);
+                    res0 = HorizontalAdd(res0, res2);
 
                     Sse.StoreAligned(pDstCurrent, res0);
 

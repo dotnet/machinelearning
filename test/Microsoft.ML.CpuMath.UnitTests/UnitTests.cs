@@ -11,6 +11,7 @@ using System.Runtime.InteropServices;
 using Microsoft.DotNet.RemoteExecutor;
 using Microsoft.ML.Internal.CpuMath;
 using Microsoft.ML.TestFramework;
+using Microsoft.ML.TestFramework.Attributes;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -228,6 +229,46 @@ namespace Microsoft.ML.CpuMath.UnitTests
                 };
             }
         }
+
+#if NET10_0
+        [X86X64Fact("Requires SSE with SSE3 disabled.")]
+        public void MatMulWithoutSse3()
+        {
+            var options = new RemoteInvokeOptions();
+            UpdateEnvVars(options, new Dictionary<string, string>
+            {
+                // .NET 10 groups SSE3 through SSE4.2 under one JIT setting.
+                { "COMPlus_EnableSSE42", "0" }
+            });
+
+            RemoteExecutor.Invoke(() =>
+            {
+                CheckProperFlag(_disableAvx);
+                Assert.False(System.Runtime.Intrinsics.X86.Sse3.IsSupported);
+
+                var mat = new AlignedArray(16, _vectorAlignment);
+                var src = new AlignedArray(4, _vectorAlignment);
+                var dst = new AlignedArray(4, _vectorAlignment);
+                mat.CopyFrom(new float[]
+                {
+                    // The first row distinguishes adjacent pair sums from cross-lane sums.
+                    1e20f, -1e20f, 3, 4,
+                    1, 2, 3, 4,
+                    -1, -2, -3, -4,
+                    2, 4, 6, 8
+                });
+                src.CopyFrom(new float[] { 1, 1, 1, 1 });
+
+                CpuMathUtils.MatrixTimesSource(false, mat, src, dst, dst.Size);
+
+                Assert.Equal(7f, dst[0]);
+                Assert.Equal(10f, dst[1]);
+                Assert.Equal(-10f, dst[2]);
+                Assert.Equal(20f, dst[3]);
+                return RemoteExecutor.SuccessExitCode;
+            }, options).Dispose();
+        }
+#endif
 
         [Theory]
         [MemberData(nameof(MatMulData))]
