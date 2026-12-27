@@ -316,6 +316,13 @@ namespace Microsoft.ML.Trainers
         }
 
         private protected virtual int ClassCount => 1;
+
+        /// <summary>
+        /// Whether <see cref="TrainCoreOneDal"/> can train this model. It minimizes the logistic or cross-entropy loss,
+        /// so only the trainers that use those losses should opt in.
+        /// </summary>
+        private protected virtual bool SupportsOneDal => false;
+
         private protected int BiasCount => ClassCount;
         private protected int WeightCount => ClassCount * NumFeatures;
         private protected virtual Optimizer InitializeOptimizer(IChannel ch, FloatLabelCursor.Factory cursorFactory,
@@ -457,7 +464,8 @@ namespace Microsoft.ML.Trainers
 
             using (var ch = Host.Start("Training"))
             {
-                if (Environment.GetEnvironmentVariable("MLNET_BACKEND") == "ONEDAL" &&
+                if (SupportsOneDal &&
+                    Environment.GetEnvironmentVariable("MLNET_BACKEND") == "ONEDAL" &&
                     System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64)
                 {
                     TrainCoreOneDal(ch, data);

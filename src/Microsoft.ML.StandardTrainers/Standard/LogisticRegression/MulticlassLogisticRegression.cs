@@ -127,6 +127,8 @@ namespace Microsoft.ML.Trainers
 
         private protected override int ClassCount => _numClasses;
 
+        private protected override bool SupportsOneDal => true;
+
         /// <summary>
         /// Initializes a new instance of <see cref="LbfgsMaximumEntropyMulticlassTrainer"/>.
         /// </summary>
