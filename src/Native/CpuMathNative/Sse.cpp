@@ -87,10 +87,9 @@ EXPORT_API(void) MatMul(_In_ const float * pmat, _In_ const float * psrc, _Inout
             res3 = _mm_add_ps(res3, x31);
         }
 
-        // Add up the entries of each, with the 4 results in res0
-        res0 = _mm_hadd_ps(res0, res1);
-        res2 = _mm_hadd_ps(res2, res3);
-        res0 = _mm_hadd_ps(res0, res2);
+        // Sum adjacent columns in pairs to preserve the SSE3 reduction order.
+        _MM_TRANSPOSE4_PS(res0, res1, res2, res3);
+        res0 = _mm_add_ps(_mm_add_ps(res0, res1), _mm_add_ps(res2, res3));
 
         _mm_store_ps(pd, res0);
     }
