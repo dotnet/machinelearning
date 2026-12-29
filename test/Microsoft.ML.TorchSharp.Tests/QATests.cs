@@ -7,6 +7,8 @@ using System.Collections.Generic;
 using Microsoft.ML.Data;
 using Microsoft.ML.RunTests;
 using Microsoft.ML.TorchSharp;
+using Microsoft.ML.TorchSharp.Utils;
+using TorchSharp;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -24,6 +26,28 @@ namespace Microsoft.ML.TorchSharp.Tests
             public string Question;
             public string TrainingAnswer;
             public int AnswerIndex;
+        }
+
+        [Theory]
+        [InlineData(0, 0, new[] { 10 })]
+        [InlineData(1, 2, new[] { 11, 12 })]
+        [InlineData(3, 3, new[] { 13 })]
+        [InlineData(0, 3, new[] { 10, 11, 12, 13 })]
+        public void TestAnswerIncludesLastToken(int first, int last, int[] expected)
+        {
+            // Model input: init token, question, separator token, context.
+            const int questionLength = 3;
+            var contextIds = new[] { 10, 11, 12, 13 };
+            const int contextOffset = questionLength + 2;
+
+            // Training labels the first and the last token of the answer, so a trained model scores those two highest.
+            var scores = new float[contextOffset + contextIds.Length, 2];
+            scores[contextOffset + first, 0] = 1;
+            scores[contextOffset + last, 1] = 1;
+            using var logits = torch.tensor(scores);
+
+            var span = Assert.Single(MetricUtils.ComputeTopKSpansWithScore(logits, 1, questionLength, contextIds.Length));
+            Assert.Equal(expected, MetricUtils.GetAnswerTokens(contextIds, span.start, span.end, questionLength).ToArray());
         }
 
         [Fact(Skip = "Skip in CI build, uses too much memory.")]

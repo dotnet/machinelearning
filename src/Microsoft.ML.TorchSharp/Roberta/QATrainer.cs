@@ -931,7 +931,8 @@ namespace Microsoft.ML.TorchSharp.Roberta
                             var predictStart = topKSpan.start;
                             var predictEnd = topKSpan.end;
                             var score = topKSpan.score;
-                            outputCache.PredictedAnswersBuffer[index] = new ReadOnlyMemory<char>(_parent.Tokenizer.Decode(_parent.Tokenizer.RobertaModel().ConvertOccurrenceRanksToIds(contextIds).ToArray().AsSpan(predictStart - questionLength - 2, predictEnd - predictStart).ToArray()).Trim().ToCharArray());
+                            var answerIds = MetricUtils.GetAnswerTokens(_parent.Tokenizer.RobertaModel().ConvertOccurrenceRanksToIds(contextIds).ToArray(), predictStart, predictEnd, questionLength);
+                            outputCache.PredictedAnswersBuffer[index] = new ReadOnlyMemory<char>(_parent.Tokenizer.Decode(answerIds.ToArray()).Trim().ToCharArray());
                             outputCache.ScoresBuffer[index++] = score;
                         }
 
